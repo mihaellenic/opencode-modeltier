@@ -241,11 +241,18 @@ export function wrapSubagent(
     })
     const signal: AbortSignal | undefined = context?.signal
     signal?.addEventListener("abort", exit, { once: true })
+    // A background spawn returns before its child starts, so the protection must outlive the call
+    // (until the store's TTL); otherwise a later same-key tier spawn could lend its reservation to
+    // this child. Only failure or abort proves no child is coming and drops it early.
+    const background = p.background === true
+    let ok = false
     try {
-      return await original(input, context)
+      const result = await original(input, context)
+      ok = true
+      return result
     } finally {
       signal?.removeEventListener("abort", exit)
-      exit()
+      if (!ok || !background) exit()
     }
   }
   const execute = async (input: any, context: any) => {

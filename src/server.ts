@@ -1,1 +1,310 @@
-export default { id: "modeltier", async setup() {} }
+import { homedir } from "node:os"
+import { dirname } from "node:path"
+import type { Plugin } from "@opencode/plugin"
+import { createBindingStore } from "./binding"
+import { readAgentDecl } from "./config/agents"
+import { globalTierFile, loadTiers, projectTierFile, type TierMap } from "./config/tiers"
+import { createContextGuard, createPromptHook } from "./hooks/prompt"
+import { createRetryHook } from "./hooks/retry"
+import { createSessionSerial } from "./hooks/serial"
+import { createReservations, wrapSubagent } from "./hooks/subagent"
+import { createLogger, defaultLogPath } from "./log"
+import { type ModelRef, modelString } from "./marker"
+import { type AgentOverlay, registerAgentOverlay, registerMarkers } from "./overlay"
+
+type Disposer = () => Promise<void> | void
+
+// Guard against a refresh loop in case the host emits `agent.updated` for our own agent reload:
+// more than this many re-registrations inside the window pauses handling (and logs once).
+const MAX_REAPPLY = 20
+const REAPPLY_WINDOW_MS = 10_000
+const LISTENER_STOP_MS = 1_000
+
+async function setup(ctx: Plugin.Context): Promise<() => Promise<void>> {
+  const env = process.env
+  const home = homedir()
+  const logger = createLogger(defaultLogPath(env, home))
+  const globalDir = dirname(globalTierFile(env, home))
+  const projectDir = dirname(projectTierFile(ctx.location.directory))
+
+  const disposers: Disposer[] = []
+  let disposed = false
+  const controller = new AbortController()
+
+  // Events are consumed from the very start of setup so an `agent.updated` emitted while the
+  // registrations below are still being installed is remembered (not lost) and replayed once ready.
+  let ready = false
+  let dirty = false
+  let force = false
+  let kick: () => void = () => {}
+  const listener = (async () => {
+    try {
+      for await (const event of ctx.event.subscribe({ signal: controller.signal })) {
+        if (controller.signal.aborted) break
+        if ((event as { type?: string }).type !== "agent.updated") continue
+        dirty = true
+        if (!ready) force = true
+        kick()
+      }
+    } catch (e) {
+      if (!controller.signal.aborted) {
+        logger("error", "event_subscription_failed", { message: (e as Error).message })
+      }
+    }
+  })()
+
+  let running: Promise<void> | undefined
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let disposing: Promise<void> | undefined
+  const doDispose = async () => {
+    disposed = true
+    controller.abort()
+    if (timer) clearTimeout(timer)
+    timer = undefined
+    // A host iterator that ignores abort must not hang shutdown.
+    let stuck: ReturnType<typeof setTimeout> | undefined
+    const timedOut = await Promise.race([
+      listener.then(() => false),
+      new Promise<boolean>((r) => {
+        stuck = setTimeout(() => r(true), LISTENER_STOP_MS)
+      }),
+    ])
+    if (stuck) clearTimeout(stuck)
+    if (timedOut) logger("warn", "event_listener_stuck", {})
+    await running?.catch(() => {})
+    for (const d of disposers.splice(0).reverse()) {
+      try {
+        await d()
+      } catch (e) {
+        logger("warn", "dispose_failed", { message: (e as Error).message })
+      }
+    }
+  }
+  // Every caller (including concurrent ones) awaits the same cleanup.
+  const dispose = () => {
+    disposing ??= doDispose()
+    return disposing
+  }
+
+  try {
+    const loadCurrentTiers = () => loadTiers({ globalDir, projectDir, logger })
+    const readDecl = (agentID: string) => readAgentDecl({ agentID, projectDir, globalDir, logger })
+    const serial = createSessionSerial()
+    const store = createBindingStore(ctx.storage)
+    const reservations = createReservations()
+    const rng = Math.random
+
+    // Known-real catalog snapshot. Registered markers are models of a real provider too, so they
+    // are always excluded through the live registration index, never by id prefix. The snapshot
+    // fails closed: a failed refresh empties it, a snapshot older than the latest started refresh
+    // is discarded, and a snapshot taken under a different marker index is not trusted.
+    let catalog = new Set<string>()
+    let catalogIndexSig = ""
+    let markerIndex: () => ReadonlyMap<string, string> = () => new Map()
+    const indexSig = () => JSON.stringify([...markerIndex()].sort())
+    let generation = 0
+    let latest: Promise<boolean> = Promise.resolve(true)
+    // A superseded refresh resolves with the outcome of the newest one, so its caller never
+    // evaluates against a snapshot older than the latest started refresh.
+    const refreshCatalog = () => {
+      const gen = ++generation
+      const run = runRefresh(gen)
+      latest = run
+      return run
+    }
+    const runRefresh = async (gen: number): Promise<boolean> => {
+      const before = markerIndex()
+      const beforeSig = indexSig()
+      const stale = new Set(before.keys())
+      let next = new Set<string>()
+      let failure: Error | undefined
+      try {
+        const res = await ctx.model.list()
+        for (const m of res?.data ?? []) {
+          if ((m as { enabled?: boolean }).enabled === false) continue
+          next.add(`${String(m.providerID)}/${String(m.id)}`)
+        }
+      } catch (e) {
+        failure = e as Error
+        next = new Set()
+      }
+      if (gen !== generation) return latest
+      for (const k of markerIndex().keys()) stale.add(k)
+      for (const k of stale) next.delete(k)
+      catalog = next
+      // Tagged with the index the snapshot was taken under: if markers changed while it was in
+      // flight it is untrusted until the change-triggered refresh replaces it.
+      catalogIndexSig = beforeSig
+      if (failure) logger("warn", "catalog_refresh_failed", { message: failure.message })
+      return !failure
+    }
+    const isReal = (text: string) =>
+      catalogIndexSig === indexSig() && catalog.has(text) && !markerIndex().has(text)
+    const knownReal = (model: ModelRef) => isReal(modelString(model))
+    const available = async (model: string) => {
+      if (!(await refreshCatalog())) return false
+      return isReal(model)
+    }
+
+    let overlay: AgentOverlay | undefined
+    const markers = await registerMarkers(ctx, await loadCurrentTiers(), {
+      logger,
+      onChange: async () => {
+        await refreshCatalog()
+        await overlay?.refresh({ reread: false })
+      },
+    })
+    disposers.push(() => markers.dispose())
+    markerIndex = markers.index
+    await refreshCatalog()
+
+    const overlayOptions = async () => ({
+      readDecl,
+      tiers: await loadCurrentTiers(),
+      markers: markers.markers,
+      logger,
+    })
+    overlay = await registerAgentOverlay(ctx, await overlayOptions())
+    disposers.push(() => overlay?.dispose())
+
+    // Hooks. Host event types are branded; the runtime shapes are structurally identical.
+    const session = ctx.session as unknown as Parameters<typeof createPromptHook>[0]["session"]
+    const promptHook = createPromptHook({
+      session,
+      store,
+      tiers: loadCurrentTiers,
+      markers: markers.index,
+      available,
+      claimReservation: (k, model) => reservations.claim(k, model),
+      serial,
+      knownReal,
+      rng,
+      logger,
+    })
+    const retryHook = createRetryHook({
+      session,
+      store,
+      available,
+      rng,
+      logger,
+      serial,
+    })
+    const guard = createContextGuard({ markers: markers.index, knownReal })
+    for (const reg of [
+      await ctx.session.hook("prompt", (e) => promptHook(e as never)),
+      await ctx.session.hook("retry", (e) => retryHook(e as never)),
+      await ctx.session.hook("context", (e) => guard(e as never)),
+    ]) {
+      disposers.push(() => reg.dispose())
+    }
+
+    const toolReg = await ctx.tool.transform((editor) => {
+      if (!editor.get("subagent")) {
+        logger("warn", "subagent_tool_missing", {})
+        return
+      }
+      editor.update("subagent", (tool) => {
+        wrapSubagent(tool as never, {
+          readDecl,
+          tiers: loadCurrentTiers,
+          available,
+          reservations,
+          rng,
+          logger,
+        })
+      })
+    })
+    disposers.push(() => toolReg.dispose())
+
+    // Re-register the overlay when agents change (mirrors the gate4 fixture): the new
+    // registration is installed before the previous one is disposed. Events are coalesced into a
+    // single drain loop so a change arriving mid-run always gets a trailing run; unchanged state
+    // is skipped; the loop guard defers (never drops) work once the cap is hit.
+    const stateSig = async (tiers: TierMap) => {
+      try {
+        const res = await ctx.agent.list()
+        const list = (res?.data ?? []) as { id?: unknown }[]
+        const decls = await Promise.all(list.map((a) => readDecl(String(a.id))))
+        return JSON.stringify([tiers, list, decls, indexSig()])
+      } catch {
+        return undefined
+      }
+    }
+    let lastSig: string | undefined
+    const reapplied: number[] = []
+    let capLogged = false
+    const runOnce = async (forced: boolean) => {
+      const options = await overlayOptions()
+      const sig = await stateSig(options.tiers)
+      if (disposed) return
+      if (!forced && sig !== undefined && sig === lastSig) return
+      await markers.setTiers(options.tiers)
+      if (disposed) return
+      // Baseline = the state this run applies, captured before registering. The host's own
+      // `agent.updated` for our registration then compares equal and is skipped, while a real
+      // change made during the run differs from it and gets a trailing apply.
+      const applied = await stateSig(options.tiers)
+      if (disposed) return
+      const previous = overlay
+      const next = await registerAgentOverlay(ctx, options)
+      if (disposed) {
+        await next.dispose()
+        return
+      }
+      overlay = next
+      lastSig = applied
+      await previous?.dispose()
+    }
+    const drain = async () => {
+      await Promise.resolve()
+      try {
+        while (dirty && !disposed) {
+          const now = Date.now()
+          while (reapplied.length && now - (reapplied[0] as number) > REAPPLY_WINDOW_MS) {
+            reapplied.shift()
+          }
+          if (reapplied.length >= MAX_REAPPLY) {
+            if (!capLogged) logger("error", "agent_updated_loop", { limit: MAX_REAPPLY })
+            capLogged = true
+            const wait = (reapplied[0] as number) + REAPPLY_WINDOW_MS - now + 1
+            timer = setTimeout(
+              () => {
+                timer = undefined
+                kick()
+              },
+              Math.max(wait, 1),
+            )
+            return
+          }
+          capLogged = false
+          dirty = false
+          const forced = force
+          force = false
+          reapplied.push(now)
+          try {
+            await runOnce(forced)
+          } catch (e) {
+            logger("error", "agent_overlay_reregister_failed", { message: (e as Error).message })
+          }
+        }
+      } finally {
+        running = undefined
+      }
+    }
+    kick = () => {
+      if (!ready || disposed || running || timer) return
+      running = drain()
+    }
+    lastSig = await stateSig(await loadCurrentTiers())
+    ready = true
+    kick()
+
+    return dispose
+  } catch (e) {
+    await dispose()
+    throw e
+  }
+}
+
+export type { TierMap }
+export default { id: "modeltier", setup } satisfies Plugin.Plugin

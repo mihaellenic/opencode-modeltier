@@ -949,4 +949,63 @@ describe("round 5", () => {
       expect([name, during]).toEqual([name, false])
     }
   })
+
+  describe("background foreign protection", () => {
+    const wrapBg = (decl: AgentDecl | undefined, o: { fail?: boolean } = {}) => {
+      let t = 0
+      const reservations = createReservations({ ttlMs: 100, now: () => t })
+      const tool = {
+        async execute(_i: any, _c: any) {
+          if (o.fail) throw new Error("boom")
+          return {}
+        },
+      }
+      wrapSubagent(tool, {
+        readDecl: async () => decl,
+        tiers: async () => ({}),
+        available: async () => true,
+        reservations,
+        rng: () => 0,
+        logger: () => {},
+      })
+      const tierSpawnClaim = () => {
+        reservations.add(key(), { tier: "std", pool: ["a/one"], agentID: "worker", model: "a/one" })
+        return !!reservations.claim(key(), "a/one")
+      }
+      return { tool, tierSpawnClaim, advance: (ms: number) => (t += ms) }
+    }
+
+    test("background explicit-model spawn stays foreign after it returns, until ttl", async () => {
+      const w = wrapBg(undefined)
+      await w.tool.execute(
+        { agent: "worker", prompt: "do it", model: "z/z", background: true },
+        ctx(),
+      )
+      expect(w.tierSpawnClaim()).toBe(false)
+      w.advance(101)
+      expect(w.tierSpawnClaim()).toBe(true)
+    })
+
+    test("background passthrough without a tier keeps protection on the other passthrough paths", async () => {
+      for (const decl of [{ model: "q/q" }, undefined, { tier: "zz" }]) {
+        const w = wrapBg(decl)
+        await w.tool.execute({ agent: "worker", prompt: "do it", background: true }, ctx())
+        expect(w.tierSpawnClaim()).toBe(false)
+      }
+    })
+
+    test("foreground passthrough still exits on return", async () => {
+      const w = wrapBg(undefined)
+      await w.tool.execute({ agent: "worker", prompt: "do it", model: "z/z" }, ctx())
+      expect(w.tierSpawnClaim()).toBe(true)
+    })
+
+    test("failed background passthrough drops protection", async () => {
+      const w = wrapBg(undefined, { fail: true })
+      await w.tool
+        .execute({ agent: "worker", prompt: "do it", model: "z/z", background: true }, ctx())
+        .catch(() => {})
+      expect(w.tierSpawnClaim()).toBe(true)
+    })
+  })
 })

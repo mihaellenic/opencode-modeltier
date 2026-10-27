@@ -4,13 +4,14 @@ import type { Plugin } from "@opencode/plugin"
 import { createBindingStore } from "./binding"
 import { readAgentDecl } from "./config/agents"
 import { globalTierFile, loadTiers, projectTierFile, type TierMap } from "./config/tiers"
-import { createContextGuard, createPromptHook } from "./hooks/prompt"
+import { createContextGuard, createPromptHook, createTitleGuard } from "./hooks/prompt"
 import { createRetryHook } from "./hooks/retry"
 import { createSessionSerial } from "./hooks/serial"
 import { createReservations, wrapSubagent } from "./hooks/subagent"
 import { createLogger, defaultLogPath } from "./log"
 import { type ModelRef, modelString } from "./marker"
 import { type AgentOverlay, registerAgentOverlay, registerMarkers } from "./overlay"
+import { rngFromEnv } from "./policy/select"
 
 type Disposer = () => Promise<void> | void
 
@@ -23,7 +24,11 @@ const LISTENER_STOP_MS = 1_000
 async function setup(ctx: Plugin.Context): Promise<() => Promise<void>> {
   const env = process.env
   const home = homedir()
-  const logger = createLogger(defaultLogPath(env, home))
+  // Every line carries the process and a per-instance id so a log can be correlated per instance.
+  const base = createLogger(defaultLogPath(env, home))
+  const instance = crypto.randomUUID()
+  const logger: typeof base = (level, event, data) =>
+    base(level, event, { pid: process.pid, instance, ...data })
   const globalDir = dirname(globalTierFile(env, home))
   const projectDir = dirname(projectTierFile(ctx.location.directory))
 
@@ -79,6 +84,8 @@ async function setup(ctx: Plugin.Context): Promise<() => Promise<void>> {
         logger("warn", "dispose_failed", { message: (e as Error).message })
       }
     }
+    // Written last: its presence proves the host really invoked disposal and it ran to the end.
+    logger("info", "plugin_disposed", {})
   }
   // Every caller (including concurrent ones) awaits the same cleanup.
   const dispose = () => {
@@ -92,7 +99,7 @@ async function setup(ctx: Plugin.Context): Promise<() => Promise<void>> {
     const serial = createSessionSerial()
     const store = createBindingStore(ctx.storage)
     const reservations = createReservations()
-    const rng = Math.random
+    const rng = rngFromEnv(env)
 
     // Known-real catalog snapshot. Registered markers are models of a real provider too, so they
     // are always excluded through the live registration index, never by id prefix. The snapshot
@@ -174,6 +181,14 @@ async function setup(ctx: Plugin.Context): Promise<() => Promise<void>> {
       store,
       tiers: loadCurrentTiers,
       markers: markers.index,
+      // Mirrors the overlay's own condition for giving an agent its tier marker.
+      agentMarker: async (agentID) => {
+        const tier = (await readDecl(agentID))?.tier
+        if (typeof tier !== "string" || tier === "") return undefined
+        const tiers = await loadCurrentTiers()
+        const pool = Object.hasOwn(tiers, tier) ? tiers[tier] : undefined
+        return Array.isArray(pool) && pool.length > 0 ? markers.markers().get(tier) : undefined
+      },
       available,
       claimReservation: (k, model) => reservations.claim(k, model),
       serial,
@@ -190,10 +205,16 @@ async function setup(ctx: Plugin.Context): Promise<() => Promise<void>> {
       serial,
     })
     const guard = createContextGuard({ markers: markers.index, knownReal })
+    const titleGuard = createTitleGuard(guard, "New session")
     for (const reg of [
       await ctx.session.hook("prompt", (e) => promptHook(e as never)),
       await ctx.session.hook("retry", (e) => retryHook(e as never)),
       await ctx.session.hook("context", (e) => guard(e as never)),
+      // Every other path that sends a request on the session model must also refuse a marker.
+      await ctx.session.hook("compaction", (e) => guard(e as never)),
+      await ctx.session.hook("generate", (e) => guard(e as never)),
+      await ctx.session.hook("title", (e) => titleGuard(e as never)),
+      await ctx.session.hook("model.request", (e) => guard(e as never)),
     ]) {
       disposers.push(() => reg.dispose())
     }
@@ -297,10 +318,12 @@ async function setup(ctx: Plugin.Context): Promise<() => Promise<void>> {
     }
     lastSig = await stateSig(await loadCurrentTiers())
     ready = true
+    logger("info", "plugin_ready", {})
     kick()
 
     return dispose
   } catch (e) {
+    logger("error", "plugin_setup_failed", { message: (e as Error).message })
     await dispose()
     throw e
   }

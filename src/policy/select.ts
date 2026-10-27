@@ -42,3 +42,23 @@ export function resolvePrecedence(i: {
   if (i.agentModel) return { source: "agent-model", model: i.agentModel }
   return { source: "native" }
 }
+
+/**
+ * Random source. `MODELTIER_SEED` makes it deterministic, but only under NODE_ENV=test so a
+ * stray variable can never make production selection predictable.
+ */
+export function rngFromEnv(env: NodeJS.ProcessEnv): Rng {
+  const seed = env.NODE_ENV === "test" ? Number(env.MODELTIER_SEED) : Number.NaN
+  if (env.MODELTIER_SEED === undefined || env.MODELTIER_SEED === "" || !Number.isFinite(seed)) {
+    return Math.random
+  }
+  // mulberry32
+  let s = seed >>> 0
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0
+    let t = s
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}

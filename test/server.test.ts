@@ -189,11 +189,58 @@ describe("server plugin", () => {
     expect(typeof server.setup).toBe("function")
   })
 
+  test("every request path refuses a registered marker; titles are answered locally", async () => {
+    const h = makeCtx({
+      models: [{ providerID: "p", id: "one" }],
+      projectFiles: {
+        ".opencode/agents/worker.md": "---\nmodelTier: standard\n---\nhi\n",
+        ".opencode/modeltier.jsonc": '{ "tiers": { "standard": ["p/one"] } }',
+      },
+    })
+    await server.setup(h.ctx)
+    const marker = { providerID: "p", id: "tier-standard" }
+    for (const name of ["compaction", "generate", "model.request"]) {
+      expect(() => h.hooks[name]?.({ sessionID: "s", model: marker })).toThrow(/tier marker/)
+    }
+    const title: { sessionID: string; model: unknown; result?: string } = {
+      sessionID: "s",
+      model: marker,
+    }
+    h.hooks.title?.(title)
+    expect(typeof title.result).toBe("string")
+    const real: { sessionID: string; model: unknown; result?: string } = {
+      sessionID: "s",
+      model: { providerID: "p", id: "one" },
+    }
+    h.hooks.title?.(real)
+    expect(real.result).toBeUndefined()
+  })
+
+  test("logs one clean plugin_disposed info event after cleanup, even for concurrent callers", async () => {
+    const h = makeCtx()
+    const dispose = (await server.setup(h.ctx)) as () => Promise<void>
+    expect(logLines().filter((l) => l.event === "plugin_ready")).toHaveLength(1)
+    expect(logLines().some((l) => l.event === "plugin_disposed")).toBe(false)
+    await Promise.all([dispose(), dispose()])
+    const events = logLines().filter((l) => l.event === "plugin_disposed")
+    expect(events).toHaveLength(1)
+    expect(events[0].level).toBe("info")
+    expect(logLines().filter((l) => l.level === "warn")).toEqual([])
+  })
+
   test("registers hooks, transforms and subscription once", async () => {
     const h = makeCtx()
     const dispose = await server.setup(h.ctx)
     expect(typeof dispose).toBe("function")
-    expect(Object.keys(h.hooks).sort()).toEqual(["context", "prompt", "retry"])
+    expect(Object.keys(h.hooks).sort()).toEqual([
+      "compaction",
+      "context",
+      "generate",
+      "model.request",
+      "prompt",
+      "retry",
+      "title",
+    ])
     const names = h.regs.map((r) => r.name)
     expect(names.filter((n) => n.startsWith("agent.transform"))).toHaveLength(1)
     expect(names.filter((n) => n === "model.transform")).toHaveLength(1)

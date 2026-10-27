@@ -1,5 +1,11 @@
 import { expect, test } from "bun:test"
-import { dedupe, nextUntried, pickRandom, resolvePrecedence } from "../src/policy/select"
+import {
+  dedupe,
+  nextUntried,
+  pickRandom,
+  resolvePrecedence,
+  rngFromEnv,
+} from "../src/policy/select"
 
 function seeded(seed: number) {
   let s = seed
@@ -61,4 +67,19 @@ test("resolvePrecedence", () => {
   })
   expect(resolvePrecedence({ agentModel: "m/n" })).toEqual({ source: "agent-model", model: "m/n" })
   expect(resolvePrecedence({})).toEqual({ source: "native" })
+})
+
+test("rngFromEnv: seeded only under NODE_ENV=test, deterministic per seed", () => {
+  const draw = (rng: () => number) => [rng(), rng(), rng()]
+  const a = draw(rngFromEnv({ NODE_ENV: "test", MODELTIER_SEED: "7" }))
+  const b = draw(rngFromEnv({ NODE_ENV: "test", MODELTIER_SEED: "7" }))
+  const c = draw(rngFromEnv({ NODE_ENV: "test", MODELTIER_SEED: "8" }))
+  expect(a).toEqual(b)
+  expect(a).not.toEqual(c)
+  for (const v of a) expect(v >= 0 && v < 1).toBe(true)
+  // Outside NODE_ENV=test the override is ignored and the real random source is used.
+  expect(rngFromEnv({ MODELTIER_SEED: "7" })).toBe(Math.random)
+  expect(rngFromEnv({ NODE_ENV: "production", MODELTIER_SEED: "7" })).toBe(Math.random)
+  expect(rngFromEnv({ NODE_ENV: "test" })).toBe(Math.random)
+  expect(rngFromEnv({ NODE_ENV: "test", MODELTIER_SEED: "nope" })).toBe(Math.random)
 })

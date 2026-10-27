@@ -42,6 +42,12 @@ export type PromptDeps = {
   ) => ReservationClaim | undefined
   /** Share one instance with the retry hook (Task 9); defaults to a private one. */
   serial?: SessionSerial
+  /**
+   * The tier marker the overlay gave an agent, if any. Some hosts create a session with no model
+   * (e.g. `run --agent X`) and resolve the agent's model only when the request is built, after
+   * this hook; an unbound session with no model then starts on that marker.
+   */
+  agentMarker?: (agentID: string) => Promise<ModelRef | undefined>
   /** Positive host-registry evidence that a reserved-looking id is a real model. */
   knownReal?: (model: ModelRef) => boolean
   rng: Rng
@@ -66,12 +72,21 @@ export function createPromptHook(
     const { sessionID } = event
     const now = Date.now()
     const session = await d.session.get({ sessionID })
-    const sessionModel = asModel(session?.model)
+    let sessionModel = asModel(session?.model)
     const parentID: string | undefined =
       typeof session?.parentID === "string" && session.parentID ? session.parentID : undefined
     // Storage errors propagate: fail closed rather than treat as unbound.
     const binding = await d.store.get(sessionID)
     const managed = binding ? true : await d.store.isManaged(sessionID)
+    if (
+      !sessionModel &&
+      !binding &&
+      !managed &&
+      typeof session?.agent === "string" &&
+      session.agent
+    ) {
+      sessionModel = await d.agentMarker?.(session.agent)
+    }
     const decision = decidePrompt({
       binding,
       managed,
@@ -288,6 +303,23 @@ export function createContextGuard(
       throw new Error(
         `ModelTier: tier marker ${modelString(model)} cannot be used as a model; start a new session or choose a concrete model`,
       )
+    }
+  }
+}
+
+/**
+ * Title requests are made on the session model outside the primary request path. When that model
+ * is a marker, answer with a placeholder instead of dispatching the request.
+ */
+export function createTitleGuard(
+  guard: (event: { sessionID: string; model?: ModelRef }) => void,
+  placeholder: string,
+): (event: { sessionID: string; model?: ModelRef; result?: string }) => void {
+  return (event) => {
+    try {
+      guard(event)
+    } catch {
+      event.result = placeholder
     }
   }
 }

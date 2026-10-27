@@ -1,0 +1,10 @@
+test_evidence_failure_still_cleans_workspace_and_shuts_down_provider (test_evidence_cleanup.EvidenceCleanupTests.test_evidence_failure_still_cleans_workspace_and_shuts_down_provider) ... ok
+test_cleanup_timeout_leaves_no_marked_child (test_guard.GuardTests.test_cleanup_timeout_leaves_no_marked_child) ... ok
+test_database_outside_root_is_rejected (test_guard.GuardTests.test_database_outside_root_is_rejected) ... ok
+test_home_outside_root_is_rejected (test_guard.GuardTests.test_home_outside_root_is_rejected) ... ok
+test_second_provider_policy_is_rejected (test_guard.GuardTests.test_second_provider_policy_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.739s
+
+OK

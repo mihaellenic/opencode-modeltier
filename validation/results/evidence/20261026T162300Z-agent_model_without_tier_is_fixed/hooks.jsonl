@@ -1,0 +1,6 @@
+{"event":"overlay_registered","phase":"setup"}
+{"event":"overlay","phase":"post-config","agent":"worker","tier":"standard","rawModel":"fake/model-c","before":{"id":"model-c","providerID":"fake"},"effective":{"providerID":"fake","id":"tier-standard"}}
+{"event":"overlay_registered","phase":"post-config","reason":"agent.updated"}
+{"event":"overlay","phase":"post-config","agent":"worker","tier":"standard","rawModel":"fake/model-c","before":{"id":"model-c","providerID":"fake"},"effective":{"providerID":"fake","id":"tier-standard"}}
+{"event":"prompt","sessionID":"ses_e86fa3c80ffewCEy6cUe9HI6rj","messageID":"msg_17905c388001VIJNBtwgWEcEav","agent":"fixed","agentTier":null,"agentModel":"fake/model-c","effectiveAgentModel":{"id":"model-c","providerID":"fake"},"text":"\"GATE2 FIXED MODEL\"","observedModel":null,"action":"preserve-native","tier":null,"resolvedModel":null}
+{"event":"title","kind":"title","sessionID":"ses_e86fa3c80ffewCEy6cUe9HI6rj","model":{"id":"model-c","providerID":"fake"}}

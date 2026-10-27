@@ -1,0 +1,4 @@
+{"event":"overlay_registered","phase":"setup"}
+{"event":"overlay_registered","phase":"post-config","reason":"agent.updated"}
+{"event":"prompt","sessionID":"ses_e8701da6cffeZOB4bwADa4ZBvp","messageID":"msg_178fe2594001XtiXBHgq4OhyHj","agent":"worker","agentTier":"standard","agentModel":"fake/model-c","effectiveAgentModel":null,"text":"GATE2 PICKER TIER","observedModel":{"id":"tier-lowCost","providerID":"fake","variant":"default"},"origin":"native","action":"resolve-tier","tier":"lowCost","resolvedModel":{"providerID":"fake","id":"model-b"}}
+{"event":"title","sessionID":"ses_e8701da6cffeZOB4bwADa4ZBvp","model":{"id":"model-b","providerID":"fake","variant":"default"}}

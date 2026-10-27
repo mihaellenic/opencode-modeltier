@@ -1,0 +1,16 @@
+[
+  {
+    "sequence": 1,
+    "model": "model-c",
+    "behavior": "ok",
+    "status": 200,
+    "tool_calls": false
+  },
+  {
+    "sequence": 2,
+    "model": "model-c",
+    "behavior": "ok",
+    "status": 200,
+    "tool_calls": false
+  }
+]

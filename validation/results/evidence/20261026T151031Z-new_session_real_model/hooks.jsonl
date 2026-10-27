@@ -1,0 +1,1 @@
+{"event":"prompt","sessionID":"ses_e873c9650ffem1MsKiFwvcH41L","parentID":null,"agent":"gate1","text":"GATE1 NEW SESSION REAL MODEL","observedModel":{"id":"model-a","providerID":"fake","variant":"modeltier-terminal-origin"},"origin":"tui","action":"strip-origin","tier":null,"resolvedModel":{"providerID":"fake","id":"model-a"}}

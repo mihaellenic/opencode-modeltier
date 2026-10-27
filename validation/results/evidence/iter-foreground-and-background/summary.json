@@ -1,0 +1,12 @@
+{
+  "gate": 3,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate3-foreground-background-49_qrrqy",
+  "error": "TimeoutExpired: Command '['opencode', 'run', '--server', 'http://127.0.0.1:52827', '--session', 'ses_e86ec1f6affegnpDdq2xzNMFPh', '--agent', 'build', '--auto', 'GATE3 FOREGROUND BACKGROUND']' timed out after 75 seconds",
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

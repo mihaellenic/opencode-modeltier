@@ -1,0 +1,72 @@
+{
+  "gate": 5,
+  "status": "pass",
+  "cases": [
+    {
+      "name": "main_choose_tier",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T182120Z-main_choose_tier",
+      "stop_reason": null
+    },
+    {
+      "name": "main_choose_model",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T182120Z-main_choose_model",
+      "stop_reason": null
+    },
+    {
+      "name": "child_choose_model",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T182120Z-child_choose_model",
+      "stop_reason": null
+    },
+    {
+      "name": "replacement_is_session_local",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T182120Z-replacement_is_session_local",
+      "stop_reason": null
+    },
+    {
+      "name": "cancel_no_dispatch",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T182120Z-cancel_no_dispatch",
+      "stop_reason": null
+    },
+    {
+      "name": "long_wait_then_choose",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T182120Z-long_wait_then_choose",
+      "stop_reason": null
+    },
+    {
+      "name": "missed_event_still_pending",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T182120Z-missed_event_still_pending",
+      "stop_reason": null
+    },
+    {
+      "name": "disconnect_cancels",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T182120Z-disconnect_cancels",
+      "stop_reason": null
+    },
+    {
+      "name": "reload_cancels",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T182120Z-reload_cancels",
+      "stop_reason": null
+    },
+    {
+      "name": "server_restart_cancels",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T182120Z-server_restart_cancels",
+      "stop_reason": null
+    },
+    {
+      "name": "no_late_dispatch",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T182120Z-no_late_dispatch",
+      "stop_reason": null
+    }
+  ]
+}

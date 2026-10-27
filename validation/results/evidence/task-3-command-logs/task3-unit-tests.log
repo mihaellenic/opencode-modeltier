@@ -1,0 +1,21 @@
+test_blank_evidence_is_rejected (test_check_results.CheckResultsTests.test_blank_evidence_is_rejected) ... ok
+test_complete_six_gate_pass_and_calibration (test_check_results.CheckResultsTests.test_complete_six_gate_pass_and_calibration) ... ok
+test_duplicate_case_is_rejected (test_check_results.CheckResultsTests.test_duplicate_case_is_rejected) ... ok
+test_empty_case_list_is_rejected (test_check_results.CheckResultsTests.test_empty_case_list_is_rejected) ... ok
+test_malformed_json_is_rejected (test_check_results.CheckResultsTests.test_malformed_json_is_rejected) ... ok
+test_missing_calibration_is_rejected (test_check_results.CheckResultsTests.test_missing_calibration_is_rejected) ... ok
+test_missing_expected_case_is_rejected (test_check_results.CheckResultsTests.test_missing_expected_case_is_rejected) ... ok
+test_missing_gate_is_rejected (test_check_results.CheckResultsTests.test_missing_gate_is_rejected) ... ok
+test_nonpass_status_is_rejected (test_check_results.CheckResultsTests.test_nonpass_status_is_rejected) ... ok
+test_stop_reason_on_pass_is_rejected (test_check_results.CheckResultsTests.test_stop_reason_on_pass_is_rejected) ... ok
+test_wrong_gate_number_is_rejected (test_check_results.CheckResultsTests.test_wrong_gate_number_is_rejected) ... ok
+test_evidence_failure_still_cleans_workspace_and_shuts_down_provider (test_evidence_cleanup.EvidenceCleanupTests.test_evidence_failure_still_cleans_workspace_and_shuts_down_provider) ... ok
+test_cleanup_timeout_leaves_no_marked_child (test_guard.GuardTests.test_cleanup_timeout_leaves_no_marked_child) ... ok
+test_database_outside_root_is_rejected (test_guard.GuardTests.test_database_outside_root_is_rejected) ... ok
+test_home_outside_root_is_rejected (test_guard.GuardTests.test_home_outside_root_is_rejected) ... ok
+test_second_provider_policy_is_rejected (test_guard.GuardTests.test_second_provider_policy_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 1.139s
+
+OK

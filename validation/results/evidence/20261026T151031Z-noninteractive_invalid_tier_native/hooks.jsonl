@@ -1,0 +1,3 @@
+{"event":"prompt","sessionID":"ses_e873c6122ffesCjou9x9boGTKI","parentID":null,"agent":"gate1-invalid","text":"\"GATE1 NATIVE INVALID TIER\"","observedModel":null,"origin":"native","action":"preserve-native","tier":null,"resolvedModel":null}
+{"event":"prompt","sessionID":"ses_e873c5e23ffecDDhHeOlwIfgeT","parentID":null,"agent":"gate1-empty","text":"\"GATE1 NATIVE EMPTY TIER\"","observedModel":null,"origin":"native","action":"preserve-native","tier":null,"resolvedModel":null}
+{"event":"prompt","sessionID":"ses_e873c5cbbffeU9ziTP4i8Gwdnl","parentID":null,"agent":"gate1-none","text":"\"GATE1 NATIVE NO SELECTION\"","observedModel":null,"origin":"native","action":"preserve-native","tier":null,"resolvedModel":null}

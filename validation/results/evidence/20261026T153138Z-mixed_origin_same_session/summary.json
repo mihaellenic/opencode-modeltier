@@ -1,0 +1,12 @@
+{
+  "gate": 1,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate1-mixed-5k58neht",
+  "error": "AssertionError: overlapping same-session admissions lost per-submission identity: tui-first: TUI origin became 'cli'; tui-first: TUI intent model-c became 'model-a' | evidence=[{\"barrier_files\": [\"active\", \"entered-msg_178d713e5001HhwchjxlmMcW0B\", \"entered-msg_178d714570015WRPN78RIJi1J3\", \"release-msg_178d713e5001HhwchjxlmMcW0B\", \"release-msg_178d714570015WRPN78RIJi1J3\"], \"cli\": {\"process\": {\"returncode\": 0, \"stderr\": \"\", \"stdout\": \"FAKE_OK\\n\"}}, \"cli_text\": \"GATE1 OVERLAP CLI TUI-FIRST\", \"order\": \"tui-first\", \"requests\": [\"model-a\", \"model-a\"], \"rows\": [{\"action\": \"preserve-explicit\", \"agent\": \"gate1\", \"agentModel\": \"fake/tier-lowCost\", \"agentTier\": \"lowCost\", \"event\": \"prompt\", \"messageID\": \"msg_178d713e5001HhwchjxlmMcW0B\", \"observedModel\": {\"id\": \"model-a\", \"providerID\": \"fake\", \"variant\": \"default\"}, \"origin\": \"cli\", \"parentID\": null, \"parentMessageID\": null, \"parentOrigin\": null, \"resolvedModel\": {\"id\": \"model-a\", \"providerID\": \"fake\", \"variant\": \"default\"}, \"sessionID\": \"ses_e87291857ffeyoh19Fv29cFi2n\", \"text\": \"GATE1 OVERLAP TUI TUI-FIRST\", \"tier\": null}, {\"action\": \"preserve-explicit\", \"agent\": \"gate1\", \"agentModel\": \"fake/tier-lowCost\", \"agentTier\": \"lowCost\", \"event\": \"prompt\", \"messageID\": \"msg_178d714570015WRPN78RIJi1J3\", \"observedModel\": {\"id\": \"model-a\", \"providerID\": \"fake\", \"variant\": \"default\"}, \"origin\": \"cli\", \"parentID\": null, \"parentMessageID\": null, \"parentOrigin\": null, \"resolvedModel\": {\"id\": \"model-a\", \"providerID\": \"fake\", \"variant\": \"default\"}, \"sessionID\": \"ses_e87291857ffeyoh19Fv29cFi2n\", \"text\": \"\\\"GATE1 OVERLAP CLI TUI-FIRST\\\"\", \"tier\": null}], \"tui_text\": \"GATE1 OVERLAP TUI TUI-FIRST\"}]",
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

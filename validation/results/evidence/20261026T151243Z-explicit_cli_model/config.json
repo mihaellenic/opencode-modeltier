@@ -1,0 +1,42 @@
+{
+  "model": "fake/model-c",
+  "policies": [
+    {
+      "action": "provider.use",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "provider.use",
+      "resource": "fake",
+      "effect": "allow"
+    }
+  ],
+  "providers": {
+    "fake": {
+      "name": "ModelTier local fake",
+      "env": [
+        "FAKE_API_KEY"
+      ],
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:58956/v1"
+      },
+      "models": {
+        "model-a": {
+          "name": "model-a"
+        },
+        "model-b": {
+          "name": "model-b"
+        },
+        "model-c": {
+          "name": "model-c"
+        }
+      }
+    }
+  },
+  "plugins": [
+    "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate1-explicit-5zlzvrop/project/.opencode/plugins/modeltier"
+  ],
+  "default_agent": "gate1"
+}

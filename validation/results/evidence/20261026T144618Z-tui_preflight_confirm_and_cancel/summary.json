@@ -1,0 +1,42 @@
+{
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate0-tui-aaug95lb",
+  "case": "tui_preflight_confirm_and_cancel",
+  "observations": {
+    "confirm": {
+      "hooks": [
+        {
+          "event": "prompt",
+          "text": "GATE0 TUI confirm",
+          "observedModel": {
+            "id": "model-c",
+            "providerID": "fake",
+            "variant": "default"
+          }
+        }
+      ],
+      "requests": [
+        "model-c"
+      ],
+      "choices": [
+        "continue"
+      ]
+    },
+    "cancel": {
+      "hooks": [],
+      "requests": [],
+      "choices": [
+        null
+      ]
+    }
+  },
+  "requests": [
+    "model-c"
+  ],
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

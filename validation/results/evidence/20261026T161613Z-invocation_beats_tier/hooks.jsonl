@@ -1,0 +1,4 @@
+{"event":"overlay_registered","phase":"setup"}
+{"event":"overlay_registered","phase":"post-config","reason":"agent.updated"}
+{"event":"prompt","sessionID":"ses_e86ff7eb3ffemFtmRtsshU4fO4","messageID":"msg_17900815a0019SxshXa5Z9MDNS","agent":"worker","agentTier":"standard","agentModel":"fake/model-c","effectiveAgentModel":{"id":"model-c","providerID":"fake"},"text":"\"GATE2 INVOCATION MODEL\"","observedModel":{"id":"model-a","providerID":"fake","variant":"default"},"origin":"native","action":"preserve-invocation","tier":null,"resolvedModel":{"id":"model-a","providerID":"fake","variant":"default"}}
+{"event":"title","sessionID":"ses_e86ff7eb3ffemFtmRtsshU4fO4","model":{"id":"model-a","providerID":"fake","variant":"default"}}

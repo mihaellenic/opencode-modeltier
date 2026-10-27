@@ -1,0 +1,6 @@
+test_evidence_failure_still_cleans_workspace_and_shuts_down_provider (validation.tests.test_evidence_cleanup.EvidenceCleanupTests.test_evidence_failure_still_cleans_workspace_and_shuts_down_provider) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.008s
+
+OK

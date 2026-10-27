@@ -1,0 +1,9 @@
+{"at":1793039737661,"event":"tool_registered","tool":"gate6_side_effect"}
+{"at":1793039737662,"event":"ready","rpc":"modeltier-gate6-sessions","tiers":{"standard":["model-a","model-b"],"lowCost":["model-b"]},"models":["model-a","model-b","model-c"],"tiersPath":"/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate6-queued-re31w0pd/project/.opencode/modeltier-tiers.json"}
+{"at":1793039737710,"event":"agent_overlay","phase":"post-config","agent":"worker","tier":"standard","before":null,"effective":{"providerID":"fake","id":"tier-standard"}}
+{"at":1793039737710,"event":"agent_overlay_registered","phase":"post-config"}
+{"at":1793039737710,"event":"agent_overlay","phase":"post-config","agent":"worker","tier":"standard","before":null,"effective":{"providerID":"fake","id":"tier-standard"}}
+{"at":1793039737723,"event":"prompt_enter","sessionID":"ses_e8680dc8fffeKhIy2Y8UuVReQm","messageID":"msg_1797f23790010biYJthJESlqq1","agent":"worker","text":"MT6-QUEUE FIRST","model":"tier-standard","markerTier":"standard","managed":false,"bindingMode":null}
+{"at":1793039737726,"event":"binding_created","sessionID":"ses_e8680dc8fffeKhIy2Y8UuVReQm","tier":"standard","pool":["model-a","model-b"],"selected":"model-a","recoveryModel":"model-a","recoveryTierSnapshot":["model-a","model-b"]}
+{"at":1793039737954,"event":"prompt_enter","sessionID":"ses_e8680dc8fffeKhIy2Y8UuVReQm","messageID":"msg_1797f2461001jDqBflmVjTI4q7","agent":"worker","text":"MT6-QUEUE SECOND","model":"model-a","markerTier":null,"managed":true,"bindingMode":"tier"}
+{"at":1793039737958,"event":"binding_continuation","sessionID":"ses_e8680dc8fffeKhIy2Y8UuVReQm","model":"model-a","mode":"tier"}

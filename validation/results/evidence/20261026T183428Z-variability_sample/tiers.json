@@ -1,0 +1,10 @@
+{
+  "standard": [
+    "model-a",
+    "model-b",
+    "model-c"
+  ],
+  "lowCost": [
+    "model-b"
+  ]
+}

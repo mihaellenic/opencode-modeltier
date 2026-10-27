@@ -1,0 +1,13 @@
+{"at":1793038911071,"event":"ready","rpc":"modeltier-gate5-recovery","tiers":{"standard":["model-a","model-b"],"lowCost":["model-b"]},"models":["model-a","model-b","model-c"]}
+{"at":1793038911106,"event":"wrapper_transform","found":true}
+{"at":1793038912442,"event":"client_registered","clientID":"tui-cancel","sessionID":"ses_e868d78c2ffe6VF4Y2DcQX29aO","headless":false,"submitting":false}
+{"at":1793038915475,"event":"prompt_hook","sessionID":"ses_e868d78c2ffe6VF4Y2DcQX29aO","messageID":"msg_1797297860019YwA2vskxUXiBC","agent":"invalid","tier":"missingTier","promptText":"MT5-CANCEL original prompt","observedModel":{"id":"model-a","providerID":"fake","variant":"default"},"requiresRecovery":true}
+{"at":1793038915475,"event":"pending_created","requestID":"mt5-1-1793038915475","kind":"prompt","sessionID":"ses_e868d78c2ffe6VF4Y2DcQX29aO","originSessionID":"ses_e868d78c2ffe6VF4Y2DcQX29aO","originClientID":"tui-cancel","agent":"invalid","tier":"missingTier","promptText":"MT5-CANCEL original prompt","options":[{"kind":"tier","tier":"standard","model":"model-a","title":"Tier standard -> model-a","description":"Replacement pool: model-a, model-b"},{"kind":"tier","tier":"lowCost","model":"model-b","title":"Tier lowCost -> model-b","description":"Replacement pool: model-b"},{"kind":"model","model":"model-a","title":"Model model-a","description":"Concrete replacement model"},{"kind":"model","model":"model-b","title":"Model model-b","description":"Concrete replacement model"},{"kind":"model","model":"model-c","title":"Model model-c","description":"Concrete replacement model"}]}
+{"at":1793038915475,"event":"admission_waiting","requestID":"mt5-1-1793038915475","sessionID":"ses_e868d78c2ffe6VF4Y2DcQX29aO","originClientID":"tui-cancel"}
+{"at":1793038915478,"event":"pending_poll","clientID":"controller","sessionID":null,"requestIDs":["mt5-1-1793038915475"]}
+{"at":1793038915704,"event":"pending_poll","clientID":"tui-cancel","sessionID":"ses_e868d78c2ffe6VF4Y2DcQX29aO","requestIDs":["mt5-1-1793038915475"]}
+{"at":1793038915952,"event":"pending_poll","clientID":"tui-cancel","sessionID":"ses_e868d78c2ffe6VF4Y2DcQX29aO","requestIDs":["mt5-1-1793038915475"]}
+{"at":1793038916203,"event":"pending_poll","clientID":"tui-cancel","sessionID":"ses_e868d78c2ffe6VF4Y2DcQX29aO","requestIDs":["mt5-1-1793038915475"]}
+{"at":1793038916427,"event":"cancel_received","clientID":"tui-cancel","requestID":"mt5-1-1793038915475","reason":"escape"}
+{"at":1793038916427,"event":"pending_settled","requestID":"mt5-1-1793038915475","kind":"prompt","reason":"cancel"}
+{"at":1793038916427,"event":"admission_cancelled","requestID":"mt5-1-1793038915475","kind":"prompt","reason":"escape","promptText":"MT5-CANCEL original prompt"}

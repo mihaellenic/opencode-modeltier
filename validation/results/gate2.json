@@ -1,0 +1,42 @@
+{
+  "gate": 2,
+  "status": "pass",
+  "cases": [
+    {
+      "name": "post_config_tier_beats_model",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T162719Z-post_config_tier_beats_model",
+      "stop_reason": null
+    },
+    {
+      "name": "agent_model_without_tier_is_fixed",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T162719Z-agent_model_without_tier_is_fixed",
+      "stop_reason": null
+    },
+    {
+      "name": "invocation_beats_tier",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T162719Z-invocation_beats_tier",
+      "stop_reason": null
+    },
+    {
+      "name": "picker_marker_beats_agent_tier",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T162719Z-picker_marker_beats_agent_tier",
+      "stop_reason": null
+    },
+    {
+      "name": "reload_preserves_precedence",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T162719Z-reload_preserves_precedence",
+      "stop_reason": null
+    },
+    {
+      "name": "noninteractive_aux_no_marker",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T162719Z-noninteractive_aux_no_marker",
+      "stop_reason": null
+    }
+  ]
+}

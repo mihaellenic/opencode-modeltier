@@ -1,0 +1,54 @@
+{
+  "gate": 5,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate5-main-model-cmfje87s",
+  "case": "main_choose_model",
+  "session": "ses_e868dcbecffeemcTGq7U9W0IcT",
+  "notice": {
+    "agent": "empty",
+    "tier": "",
+    "message": "Agent empty references undefined or empty modelTier \"\". Choose a tier or concrete model; the original request stays pending."
+  },
+  "dialog": {
+    "at": 1793038894671,
+    "event": "dialog_open",
+    "requestID": "mt5-1-1793038894396",
+    "clientID": "tui-main-model",
+    "originSessionID": "ses_e868dcbecffeemcTGq7U9W0IcT",
+    "focusedSessionID": "ses_e868dcbecffeemcTGq7U9W0IcT",
+    "kind": "prompt",
+    "notice": {
+      "agent": "empty",
+      "tier": "",
+      "message": "Agent empty references undefined or empty modelTier \"\". Choose a tier or concrete model; the original request stays pending."
+    },
+    "options": [
+      "Tier standard -> model-a",
+      "Tier lowCost -> model-b",
+      "Model model-a",
+      "Model model-b",
+      "Model model-c"
+    ]
+  },
+  "choice": {
+    "kind": "model",
+    "model": "model-b",
+    "title": "Model model-b",
+    "description": "Concrete replacement model"
+  },
+  "provider_models": [
+    "model-b"
+  ],
+  "inbox": [],
+  "pending_after": [],
+  "source_vs_observed": {
+    "source": "empty tier must show the notice and remain pending",
+    "observed": "concrete model choice applied; unchanged prompt admitted once"
+  },
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

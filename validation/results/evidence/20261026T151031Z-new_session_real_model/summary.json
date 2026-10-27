@@ -1,0 +1,47 @@
+{
+  "gate": 1,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate1-new-real-aeh1_35l",
+  "case": "new_session_real_model",
+  "intercepts": [
+    {
+      "event": "intercept",
+      "agent": "gate1",
+      "providerID": "fake",
+      "modelID": "model-a",
+      "variant": null,
+      "tier": null,
+      "agentModel": "fake/model-a"
+    }
+  ],
+  "hooks": [
+    {
+      "event": "prompt",
+      "sessionID": "ses_e873c9650ffem1MsKiFwvcH41L",
+      "parentID": null,
+      "agent": "gate1",
+      "text": "GATE1 NEW SESSION REAL MODEL",
+      "observedModel": {
+        "id": "model-a",
+        "providerID": "fake",
+        "variant": "modeltier-terminal-origin"
+      },
+      "origin": "tui",
+      "action": "strip-origin",
+      "tier": null,
+      "resolvedModel": {
+        "providerID": "fake",
+        "id": "model-a"
+      }
+    }
+  ],
+  "requests": [
+    "model-a"
+  ],
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

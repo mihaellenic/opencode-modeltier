@@ -1,0 +1,6 @@
+FAIL gate 1: status is 'fail', expected 'pass'
+FAIL gate 1: case 'new_session_real_model' status is 'fail', expected 'pass'
+FAIL gate 1: case 'mixed_origin_same_session' status is 'fail', expected 'pass'
+FAIL gate 4: missing result file gate4.json
+FAIL gate 5: missing result file gate5.json
+FAIL gate 6: missing result file gate6.json

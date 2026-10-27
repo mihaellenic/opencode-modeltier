@@ -1,0 +1,34 @@
+{
+  "gate": 2,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate2-fixed-mjd6kwq0",
+  "case": "agent_model_without_tier_is_fixed",
+  "exit": 0,
+  "hook": {
+    "event": "prompt",
+    "sessionID": "ses_e86fa3c80ffewCEy6cUe9HI6rj",
+    "messageID": "msg_17905c388001VIJNBtwgWEcEav",
+    "agent": "fixed",
+    "agentTier": null,
+    "agentModel": "fake/model-c",
+    "effectiveAgentModel": {
+      "id": "model-c",
+      "providerID": "fake"
+    },
+    "text": "\"GATE2 FIXED MODEL\"",
+    "observedModel": null,
+    "action": "preserve-native",
+    "tier": null,
+    "resolvedModel": null
+  },
+  "main_request_model": "model-c",
+  "requests": [
+    "model-c"
+  ],
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

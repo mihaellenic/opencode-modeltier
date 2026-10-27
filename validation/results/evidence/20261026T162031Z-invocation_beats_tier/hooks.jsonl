@@ -1,0 +1,6 @@
+{"event":"overlay_registered","phase":"setup"}
+{"event":"overlay","phase":"post-config","agent":"worker","tier":"standard","rawModel":"fake/model-c","before":{"id":"model-c","providerID":"fake"},"effective":{"providerID":"fake","id":"tier-standard"}}
+{"event":"overlay_registered","phase":"post-config","reason":"agent.updated"}
+{"event":"overlay","phase":"post-config","agent":"worker","tier":"standard","rawModel":"fake/model-c","before":{"id":"model-c","providerID":"fake"},"effective":{"providerID":"fake","id":"tier-standard"}}
+{"event":"prompt","sessionID":"ses_e86fc7aa4ffeoC58pNNuq162Og","messageID":"msg_179038568001HMYa8kx0Hj3qpj","agent":"worker","agentTier":"standard","agentModel":"fake/model-c","effectiveAgentModel":{"id":"tier-standard","providerID":"fake"},"text":"\"GATE2 INVOCATION MODEL\"","observedModel":{"id":"model-a","providerID":"fake","variant":"default"},"origin":"native","action":"preserve-invocation","tier":null,"resolvedModel":{"id":"model-a","providerID":"fake","variant":"default"}}
+{"event":"title","kind":"title","sessionID":"ses_e86fc7aa4ffeoC58pNNuq162Og","model":{"id":"model-a","providerID":"fake","variant":"default"}}

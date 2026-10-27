@@ -1,0 +1,12 @@
+{
+  "gate": 1,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate1-native-o86ieuol",
+  "error": "AssertionError: ('gate1-invalid', {'event': 'prompt', 'sessionID': 'ses_e8747f937ffeRrAbxZf6Q5DdJP', 'text': '\"GATE1 NATIVE INVALID TIER\"', 'observedModel': None})",
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

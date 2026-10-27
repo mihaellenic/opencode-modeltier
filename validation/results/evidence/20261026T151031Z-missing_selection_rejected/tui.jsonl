@@ -1,0 +1,4 @@
+{"event":"setup"}
+{"event":"intercept","agent":"gate1","providerID":"fake","modelID":"model-c","variant":null,"tier":null,"agentModel":null}
+{"event":"blocked","message":"Select an explicit model or configure a nonempty tier before submitting.","agent":"gate1","modelID":"model-c"}
+{"event":"blocked_closed","agent":"gate1"}

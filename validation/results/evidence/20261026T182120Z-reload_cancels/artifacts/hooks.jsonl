@@ -1,0 +1,17 @@
+{"at":1793039042164,"event":"ready","rpc":"modeltier-gate5-recovery","tiers":{"standard":["model-a","model-b"],"lowCost":["model-b"]},"models":["model-a","model-b","model-c"]}
+{"at":1793039042193,"event":"wrapper_transform","found":true}
+{"at":1793039043523,"event":"client_registered","clientID":"tui-reload","sessionID":"ses_e868b7945ffe8UlUDJB6t6YX6Y","headless":false,"submitting":false}
+{"at":1793039046364,"event":"prompt_hook","sessionID":"ses_e868b7945ffe8UlUDJB6t6YX6Y","messageID":"msg_1797496cf001O79zJ5kHbcdsNw","agent":"invalid","tier":"missingTier","promptText":"MT5-RELOAD original prompt","observedModel":{"id":"model-a","providerID":"fake","variant":"default"},"requiresRecovery":true}
+{"at":1793039046364,"event":"pending_created","requestID":"mt5-1-1793039046364","kind":"prompt","sessionID":"ses_e868b7945ffe8UlUDJB6t6YX6Y","originSessionID":"ses_e868b7945ffe8UlUDJB6t6YX6Y","originClientID":"tui-reload","agent":"invalid","tier":"missingTier","promptText":"MT5-RELOAD original prompt","options":[{"kind":"tier","tier":"standard","model":"model-a","title":"Tier standard -> model-a","description":"Replacement pool: model-a, model-b"},{"kind":"tier","tier":"lowCost","model":"model-b","title":"Tier lowCost -> model-b","description":"Replacement pool: model-b"},{"kind":"model","model":"model-a","title":"Model model-a","description":"Concrete replacement model"},{"kind":"model","model":"model-b","title":"Model model-b","description":"Concrete replacement model"},{"kind":"model","model":"model-c","title":"Model model-c","description":"Concrete replacement model"}]}
+{"at":1793039046364,"event":"admission_waiting","requestID":"mt5-1-1793039046364","sessionID":"ses_e868b7945ffe8UlUDJB6t6YX6Y","originClientID":"tui-reload"}
+{"at":1793039046397,"event":"pending_poll","clientID":"controller","sessionID":null,"requestIDs":["mt5-1-1793039046364"]}
+{"at":1793039046593,"event":"pending_poll","clientID":"tui-reload","sessionID":"ses_e868b7945ffe8UlUDJB6t6YX6Y","requestIDs":["mt5-1-1793039046364"]}
+{"at":1793039046844,"event":"pending_poll","clientID":"tui-reload","sessionID":"ses_e868b7945ffe8UlUDJB6t6YX6Y","requestIDs":["mt5-1-1793039046364"]}
+{"at":1793039047094,"event":"pending_poll","clientID":"tui-reload","sessionID":"ses_e868b7945ffe8UlUDJB6t6YX6Y","requestIDs":["mt5-1-1793039046364"]}
+{"at":1793039047333,"event":"ready","rpc":"modeltier-gate5-recovery","tiers":{"standard":["model-a","model-b"],"lowCost":["model-b"]},"models":["model-a","model-b","model-c"]}
+{"at":1793039047354,"event":"wrapper_transform","found":true}
+{"at":1793039052181,"event":"admission_cancelled","requestID":"mt5-1-1793039046364","kind":"prompt","reason":"client-disconnect","silent_ms":5087}
+{"at":1793039052181,"event":"pending_settled","requestID":"mt5-1-1793039046364","kind":"prompt","reason":"client-disconnect"}
+{"at":1793039052181,"event":"admission_cancelled","requestID":"mt5-1-1793039046364","kind":"prompt","reason":"client-disconnect","promptText":"MT5-RELOAD original prompt"}
+{"at":1793039052189,"event":"wrapper_transform","found":true}
+{"at":1793039052204,"event":"plugin_dispose","pending":0}

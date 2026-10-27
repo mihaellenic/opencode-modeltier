@@ -1,0 +1,141 @@
+{
+  "gate": 6,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate6-config-txtj01io",
+  "case": "config_change_does_not_reroll",
+  "session": "ses_e8683a80fffelMwPD1F9CUxNzX",
+  "binding_before": {
+    "sessionID": "ses_e8683a80fffelMwPD1F9CUxNzX",
+    "mode": "tier",
+    "source": "marker",
+    "tier": "standard",
+    "pool": [
+      "model-a",
+      "model-b"
+    ],
+    "selected": "model-a",
+    "attempted": [
+      "model-a"
+    ],
+    "recoveryModel": "model-a",
+    "recoveryTierSnapshot": [
+      "model-a",
+      "model-b"
+    ],
+    "createdAt": 1793039554625,
+    "updatedAt": 1793039554625
+  },
+  "binding_after": {
+    "sessionID": "ses_e8683a80fffelMwPD1F9CUxNzX",
+    "mode": "tier",
+    "source": "marker",
+    "tier": "standard",
+    "pool": [
+      "model-a",
+      "model-b"
+    ],
+    "selected": "model-a",
+    "attempted": [
+      "model-a"
+    ],
+    "recoveryModel": "model-a",
+    "recoveryTierSnapshot": [
+      "model-a",
+      "model-b"
+    ],
+    "createdAt": 1793039554625,
+    "updatedAt": 1793039554625
+  },
+  "new_session": "ses_e8683a52affeC9EI7o4rD9RxBn",
+  "new_binding": {
+    "sessionID": "ses_e8683a52affeC9EI7o4rD9RxBn",
+    "mode": "tier",
+    "source": "agent-tier",
+    "tier": "lowCost",
+    "pool": [
+      "model-c"
+    ],
+    "selected": "model-c",
+    "attempted": [
+      "model-c"
+    ],
+    "recoveryModel": "model-c",
+    "recoveryTierSnapshot": [
+      "model-c"
+    ],
+    "createdAt": 1793039555296,
+    "updatedAt": 1793039555296
+  },
+  "provider_models": [
+    "model-a",
+    "model-a",
+    "model-c"
+  ],
+  "agent_declaration_after": "worker:lowCost",
+  "tier_file_after": {
+    "standard": [
+      "model-c"
+    ],
+    "lowCost": [
+      "model-c"
+    ]
+  },
+  "bindings": [
+    {
+      "key": "binding:ses_e8683a52affeC9EI7o4rD9RxBn",
+      "value": {
+        "sessionID": "ses_e8683a52affeC9EI7o4rD9RxBn",
+        "mode": "tier",
+        "source": "agent-tier",
+        "tier": "lowCost",
+        "pool": [
+          "model-c"
+        ],
+        "selected": "model-c",
+        "attempted": [
+          "model-c"
+        ],
+        "recoveryModel": "model-c",
+        "recoveryTierSnapshot": [
+          "model-c"
+        ],
+        "createdAt": 1793039555296,
+        "updatedAt": 1793039555296
+      }
+    },
+    {
+      "key": "binding:ses_e8683a80fffelMwPD1F9CUxNzX",
+      "value": {
+        "sessionID": "ses_e8683a80fffelMwPD1F9CUxNzX",
+        "mode": "tier",
+        "source": "marker",
+        "tier": "standard",
+        "pool": [
+          "model-a",
+          "model-b"
+        ],
+        "selected": "model-a",
+        "attempted": [
+          "model-a"
+        ],
+        "recoveryModel": "model-a",
+        "recoveryTierSnapshot": [
+          "model-a",
+          "model-b"
+        ],
+        "createdAt": 1793039554625,
+        "updatedAt": 1793039554625
+      }
+    }
+  ],
+  "source_vs_observed": {
+    "source": "tier-file and agent-declaration changes affect only new sessions",
+    "observed": "managed session kept pool [model-a, model-b] and model-a; new session resolved [model-c] once"
+  },
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

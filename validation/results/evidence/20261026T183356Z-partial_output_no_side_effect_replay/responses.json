@@ -1,0 +1,17 @@
+[
+  {
+    "sequence": 1,
+    "model": "model-a",
+    "behavior": "ok",
+    "status": 200,
+    "tool_calls": true
+  },
+  {
+    "sequence": 2,
+    "model": "model-a",
+    "behavior": "partial_then_rate_limit",
+    "status": 200,
+    "partial_text": "PARTIAL",
+    "error_after_partial": true
+  }
+]

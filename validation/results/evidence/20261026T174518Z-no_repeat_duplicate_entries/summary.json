@@ -1,0 +1,58 @@
+{
+  "gate": 4,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate4-duplicates-41tiex4y",
+  "case": "no_repeat_duplicate_entries",
+  "exit": 0,
+  "request_models": [
+    "model-a",
+    "model-b"
+  ],
+  "pool_saved": {
+    "at": 1793036721238,
+    "event": "pool_saved",
+    "sessionID": "ses_e86aee3b6ffetzkfgK8mY3TTEi",
+    "tier": "standard",
+    "pool": [
+      "model-a",
+      "model-b",
+      "model-a",
+      "model-b"
+    ],
+    "order": [
+      "model-a",
+      "model-b",
+      "model-a",
+      "model-b"
+    ],
+    "registry": [
+      "model-a",
+      "model-b",
+      "tier-standard"
+    ],
+    "first": "model-a",
+    "mechanism": "test fixture; pool from MODELTIER_GATE4_POOL"
+  },
+  "fallback": {
+    "at": 1793036721265,
+    "event": "fallback_selected",
+    "sessionID": "ses_e86aee3b6ffetzkfgK8mY3TTEi",
+    "from": "model-a",
+    "model": "model-b",
+    "attempted": [
+      "model-a",
+      "model-b"
+    ],
+    "registry": [
+      "model-a",
+      "model-b",
+      "tier-standard"
+    ]
+  },
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

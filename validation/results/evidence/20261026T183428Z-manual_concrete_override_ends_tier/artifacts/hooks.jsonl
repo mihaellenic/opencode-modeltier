@@ -1,0 +1,11 @@
+{"at":1793039677229,"event":"tool_registered","tool":"gate6_side_effect"}
+{"at":1793039677230,"event":"ready","rpc":"modeltier-gate6-sessions","tiers":{"standard":["model-a","model-b"],"lowCost":["model-b"]},"models":["model-a","model-b","model-c"],"tiersPath":"/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate6-manual-h8ctr41l/project/.opencode/modeltier-tiers.json"}
+{"at":1793039677272,"event":"agent_overlay","phase":"post-config","agent":"worker","tier":"standard","before":null,"effective":{"providerID":"fake","id":"tier-standard"}}
+{"at":1793039677272,"event":"agent_overlay_registered","phase":"post-config"}
+{"at":1793039677273,"event":"agent_overlay","phase":"post-config","agent":"worker","tier":"standard","before":null,"effective":{"providerID":"fake","id":"tier-standard"}}
+{"at":1793039677282,"event":"prompt_enter","sessionID":"ses_e8681c8a5ffepm3KRRZRb9uMyB","messageID":"msg_1797e3760001XerVus8phsI3A6","agent":"worker","text":"MT6-MANUAL TIER","model":"tier-standard","markerTier":"standard","managed":false,"bindingMode":null}
+{"at":1793039677283,"event":"binding_created","sessionID":"ses_e8681c8a5ffepm3KRRZRb9uMyB","tier":"standard","pool":["model-a","model-b"],"selected":"model-a","recoveryModel":"model-a","recoveryTierSnapshot":["model-a","model-b"]}
+{"at":1793039677551,"event":"prompt_enter","sessionID":"ses_e8681c8a5ffepm3KRRZRb9uMyB","messageID":"msg_1797e386e00130XZvcbZcdklbi","agent":"worker","text":"MT6-MANUAL CONCRETE","model":"model-c","markerTier":null,"managed":true,"bindingMode":"tier"}
+{"at":1793039677551,"event":"binding_fixed","sessionID":"ses_e8681c8a5ffepm3KRRZRb9uMyB","model":"model-c","previousTier":"standard","previousPool":["model-a","model-b"],"reason":"manual-override"}
+{"at":1793039677621,"event":"prompt_enter","sessionID":"ses_e8681c8a5ffepm3KRRZRb9uMyB","messageID":"msg_1797e38b4001HVFDg3OfNcEJzM","agent":"worker","text":"MT6-MANUAL CONTINUE","model":"model-c","markerTier":null,"managed":true,"bindingMode":"fixed"}
+{"at":1793039677621,"event":"binding_continuation","sessionID":"ses_e8681c8a5ffepm3KRRZRb9uMyB","model":"model-c","mode":"fixed"}

@@ -1,0 +1,14 @@
+{"at":1793036725896,"event":"tool_registered","tool":"gate4_step"}
+{"at":1793036725896,"event":"ready","pool":["model-a","model-b","model-c"],"order":["model-a","model-b","model-c"],"seeded":false,"controlDir":true}
+{"at":1793036725938,"event":"agent_overlay","phase":"post-config","agent":"gate4","tier":"standard","rawModel":"fake/model-a","before":{"id":"model-a","providerID":"fake"},"effective":{"providerID":"fake","id":"tier-standard"}}
+{"at":1793036725938,"event":"agent_overlay_registered","phase":"post-config"}
+{"at":1793036725938,"event":"agent_overlay","phase":"post-config","agent":"gate4","tier":"standard","rawModel":"fake/model-a","before":{"id":"model-a","providerID":"fake"},"effective":{"providerID":"fake","id":"tier-standard"}}
+{"at":1793036726190,"event":"prompt_enter","sessionID":"ses_e86aed05fffeCNf1dI3yxOnqaC","model":null,"agent":"gate4","directory":"/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate4-exhaustion-p1hez5fb/project"}
+{"at":1793036726191,"event":"pool_saved","sessionID":"ses_e86aed05fffeCNf1dI3yxOnqaC","tier":"standard","pool":["model-a","model-b","model-c"],"order":["model-a","model-b","model-c"],"registry":["model-a","model-b","model-c","tier-standard"],"first":"model-a","mechanism":"test fixture; pool from MODELTIER_GATE4_POOL"}
+{"at":1793036726193,"event":"selected","sessionID":"ses_e86aed05fffeCNf1dI3yxOnqaC","model":"model-a","reason":"initial-tier-selection"}
+{"at":1793036726238,"event":"retry_observed","sessionID":"ses_e86aed05fffeCNf1dI3yxOnqaC","model":"model-a","attempt":2,"error":"local test rate limit","attempted":["model-a"]}
+{"at":1793036726240,"event":"fallback_selected","sessionID":"ses_e86aed05fffeCNf1dI3yxOnqaC","from":"model-a","model":"model-b","attempted":["model-a","model-b"],"registry":["model-a","model-b","model-c","tier-standard"]}
+{"at":1793036726253,"event":"retry_observed","sessionID":"ses_e86aed05fffeCNf1dI3yxOnqaC","model":"model-b","attempt":3,"error":"local test rate limit","attempted":["model-a","model-b"]}
+{"at":1793036726255,"event":"fallback_selected","sessionID":"ses_e86aed05fffeCNf1dI3yxOnqaC","from":"model-b","model":"model-c","attempted":["model-a","model-b","model-c"],"registry":["model-a","model-b","model-c","tier-standard"]}
+{"at":1793036726266,"event":"retry_observed","sessionID":"ses_e86aed05fffeCNf1dI3yxOnqaC","model":"model-c","attempt":4,"error":"local test rate limit","attempted":["model-a","model-b","model-c"]}
+{"at":1793036726267,"event":"exhausted","sessionID":"ses_e86aed05fffeCNf1dI3yxOnqaC","pool":["model-a","model-b","model-c"],"attempted":["model-a","model-b","model-c"],"registry":["model-a","model-b","model-c","tier-standard"],"decision":"retry:false"}

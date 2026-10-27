@@ -1,0 +1,74 @@
+{
+  "gate": 5,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate5-restart-awfpbmsm",
+  "case": "server_restart_cancels",
+  "session": "ses_e868b367fffeWL9PKLUCqH9f2v",
+  "pending": {
+    "requestID": "mt5-1-1793039063509",
+    "kind": "prompt",
+    "sessionID": "ses_e868b367fffeWL9PKLUCqH9f2v",
+    "originSessionID": "ses_e868b367fffeWL9PKLUCqH9f2v",
+    "originClientID": "tui-restart",
+    "agent": "invalid",
+    "tier": "missingTier",
+    "promptText": "MT5-RESTART original prompt",
+    "options": [
+      {
+        "kind": "tier",
+        "tier": "standard",
+        "model": "model-a",
+        "title": "Tier standard -> model-a",
+        "description": "Replacement pool: model-a, model-b"
+      },
+      {
+        "kind": "tier",
+        "tier": "lowCost",
+        "model": "model-b",
+        "title": "Tier lowCost -> model-b",
+        "description": "Replacement pool: model-b"
+      },
+      {
+        "kind": "model",
+        "model": "model-a",
+        "title": "Model model-a",
+        "description": "Concrete replacement model"
+      },
+      {
+        "kind": "model",
+        "model": "model-b",
+        "title": "Model model-b",
+        "description": "Concrete replacement model"
+      },
+      {
+        "kind": "model",
+        "model": "model-c",
+        "title": "Model model-c",
+        "description": "Concrete replacement model"
+      }
+    ],
+    "createdAt": 1793039063509,
+    "notice": {
+      "agent": "invalid",
+      "tier": "missingTier",
+      "message": "Agent invalid references undefined or empty modelTier \"missingTier\". Choose a tier or concrete model; the original request stays pending."
+    }
+  },
+  "stop_seconds": 0.037524665938690305,
+  "cancellation_seconds": 0.037712416029535234,
+  "cancellation_reason": "plugin-reload",
+  "restart_seconds": 1.007317665964365,
+  "provider_requests_after_wait": [],
+  "inbox_after": [],
+  "pending_after": [],
+  "source_vs_observed": {
+    "source": "private-server restart cancels the affected execution",
+    "observed": "server stop settled the original admission via plugin-reload in 0.04s; no late provider dispatch after restart"
+  },
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

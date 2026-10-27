@@ -1,0 +1,5 @@
+{"event":"setup"}
+{"event":"intercept","agent":"gate1-parent","providerID":"fake","modelID":"tier-lowCost","variant":null,"tier":"lowCost","agentModel":"fake/tier-lowCost"}
+{"event":"choice","choice":"continue"}
+{"event":"tagged","tagged":true,"modelID":"tier-lowCost","variant":"modeltier-terminal-origin"}
+{"event":"cleared","modelID":"tier-lowCost"}

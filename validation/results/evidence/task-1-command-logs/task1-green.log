@@ -1,0 +1,9 @@
+test_cleanup_timeout_leaves_no_marked_child (test_guard.GuardTests.test_cleanup_timeout_leaves_no_marked_child) ... ok
+test_database_outside_root_is_rejected (test_guard.GuardTests.test_database_outside_root_is_rejected) ... ok
+test_home_outside_root_is_rejected (test_guard.GuardTests.test_home_outside_root_is_rejected) ... ok
+test_second_provider_policy_is_rejected (test_guard.GuardTests.test_second_provider_policy_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.775s
+
+OK

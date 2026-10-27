@@ -1,0 +1,17 @@
+{"at":1793038889918,"event":"ready","rpc":"modeltier-gate5-recovery","tiers":{"standard":["model-a","model-b"],"lowCost":["model-b"]},"models":["model-a","model-b","model-c"]}
+{"at":1793038889951,"event":"wrapper_transform","found":true}
+{"at":1793038891319,"event":"client_registered","clientID":"tui-main-model","sessionID":"ses_e868dcbecffeemcTGq7U9W0IcT","headless":false,"submitting":false}
+{"at":1793038894395,"event":"prompt_hook","sessionID":"ses_e868dcbecffeemcTGq7U9W0IcT","messageID":"msg_179724517001yZ7rvtRukMyET7","agent":"empty","tier":"","promptText":"MT5-MODEL original prompt","observedModel":{"id":"model-a","providerID":"fake","variant":"default"},"requiresRecovery":true}
+{"at":1793038894396,"event":"pending_created","requestID":"mt5-1-1793038894396","kind":"prompt","sessionID":"ses_e868dcbecffeemcTGq7U9W0IcT","originSessionID":"ses_e868dcbecffeemcTGq7U9W0IcT","originClientID":"tui-main-model","agent":"empty","tier":"","promptText":"MT5-MODEL original prompt","options":[{"kind":"tier","tier":"standard","model":"model-a","title":"Tier standard -> model-a","description":"Replacement pool: model-a, model-b"},{"kind":"tier","tier":"lowCost","model":"model-b","title":"Tier lowCost -> model-b","description":"Replacement pool: model-b"},{"kind":"model","model":"model-a","title":"Model model-a","description":"Concrete replacement model"},{"kind":"model","model":"model-b","title":"Model model-b","description":"Concrete replacement model"},{"kind":"model","model":"model-c","title":"Model model-c","description":"Concrete replacement model"}]}
+{"at":1793038894396,"event":"admission_waiting","requestID":"mt5-1-1793038894396","sessionID":"ses_e868dcbecffeemcTGq7U9W0IcT","originClientID":"tui-main-model"}
+{"at":1793038894460,"event":"pending_poll","clientID":"controller","sessionID":null,"requestIDs":["mt5-1-1793038894396"]}
+{"at":1793038894587,"event":"pending_poll","clientID":"tui-main-model","sessionID":"ses_e868dcbecffeemcTGq7U9W0IcT","requestIDs":["mt5-1-1793038894396"]}
+{"at":1793038894837,"event":"pending_poll","clientID":"tui-main-model","sessionID":"ses_e868dcbecffeemcTGq7U9W0IcT","requestIDs":["mt5-1-1793038894396"]}
+{"at":1793038895087,"event":"pending_poll","clientID":"tui-main-model","sessionID":"ses_e868dcbecffeemcTGq7U9W0IcT","requestIDs":["mt5-1-1793038894396"]}
+{"at":1793038895338,"event":"pending_poll","clientID":"tui-main-model","sessionID":"ses_e868dcbecffeemcTGq7U9W0IcT","requestIDs":["mt5-1-1793038894396"]}
+{"at":1793038895589,"event":"pending_poll","clientID":"tui-main-model","sessionID":"ses_e868dcbecffeemcTGq7U9W0IcT","requestIDs":["mt5-1-1793038894396"]}
+{"at":1793038895840,"event":"pending_poll","clientID":"tui-main-model","sessionID":"ses_e868dcbecffeemcTGq7U9W0IcT","requestIDs":["mt5-1-1793038894396"]}
+{"at":1793038896055,"event":"choice_received","clientID":"tui-main-model","requestID":"mt5-1-1793038894396","choice":{"kind":"model","model":"model-b","title":"Model model-b","description":"Concrete replacement model"}}
+{"at":1793038896056,"event":"pending_settled","requestID":"mt5-1-1793038894396","kind":"prompt","reason":"choice"}
+{"at":1793038896088,"event":"choice_applied","requestID":"mt5-1-1793038894396","sessionID":"ses_e868dcbecffeemcTGq7U9W0IcT","choice":{"kind":"model","model":"model-b","title":"Model model-b","description":"Concrete replacement model"},"model":"model-b"}
+{"at":1793038896088,"event":"admission_resumed","requestID":"mt5-1-1793038894396","sessionID":"ses_e868dcbecffeemcTGq7U9W0IcT","promptText":"MT5-MODEL original prompt","model":"model-b"}

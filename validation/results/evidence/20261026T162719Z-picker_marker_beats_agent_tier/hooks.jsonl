@@ -1,0 +1,6 @@
+{"event":"overlay_registered","phase":"setup"}
+{"event":"overlay","phase":"post-config","agent":"worker","tier":"standard","rawModel":"fake/model-c","before":{"id":"model-c","providerID":"fake"},"effective":{"providerID":"fake","id":"tier-standard"}}
+{"event":"overlay_registered","phase":"post-config","reason":"agent.updated"}
+{"event":"overlay","phase":"post-config","agent":"worker","tier":"standard","rawModel":"fake/model-c","before":{"id":"model-c","providerID":"fake"},"effective":{"providerID":"fake","id":"tier-standard"}}
+{"event":"prompt","sessionID":"ses_e86f60277ffeb1OUs47CAX89qz","messageID":"msg_17909fd8a0015N2WMgsCSTGZ03","agent":"worker","agentTier":"standard","agentModel":"fake/model-c","effectiveAgentModel":{"id":"tier-standard","providerID":"fake"},"text":"GATE2 PICKER TIER","observedModel":{"id":"tier-lowCost","providerID":"fake","variant":"default"},"action":"resolve-tier","tier":"lowCost","resolvedModel":{"providerID":"fake","id":"model-b"}}
+{"event":"title","kind":"title","sessionID":"ses_e86f60277ffeb1OUs47CAX89qz","model":{"id":"model-b","providerID":"fake","variant":"default"}}

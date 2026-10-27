@@ -1,0 +1,23 @@
+{"at":1793032708177,"event":"ready","wrapper":true}
+{"at":1793032708217,"event":"wrapper_transform","found":true}
+{"at":1793032708520,"event":"parent_prompt","sessionID":"ses_e86ec1f6affegnpDdq2xzNMFPh","messageID":"msg_17913e19d0013pWI4NT6A0OcCd","model":{"id":"model-a","providerID":"fake","variant":"default"},"promptText":"\"GATE3 FOREGROUND BACKGROUND\""}
+{"at":1793032708540,"event":"model_request","sessionID":"ses_e86ec1f6affegnpDdq2xzNMFPh","agent":"build","model":{"id":"model-a","providerID":"fake","variant":"default"},"kind":"primary"}
+{"at":1793032708563,"event":"retry","sessionID":"ses_e86ec1f6affegnpDdq2xzNMFPh","agent":"build","model":{"id":"model-a","providerID":"fake","variant":"default"},"attempt":2,"decision":{"retry":true,"delay":2309}}
+{"at":1793032710887,"event":"model_request","sessionID":"ses_e86ec1f6affegnpDdq2xzNMFPh","agent":"build","model":{"id":"model-a","providerID":"fake","variant":"default"},"kind":"primary"}
+{"at":1793032710891,"event":"retry","sessionID":"ses_e86ec1f6affegnpDdq2xzNMFPh","agent":"build","model":{"id":"model-a","providerID":"fake","variant":"default"},"attempt":3,"decision":{"retry":true,"delay":3531}}
+{"at":1793032714435,"event":"model_request","sessionID":"ses_e86ec1f6affegnpDdq2xzNMFPh","agent":"build","model":{"id":"model-a","providerID":"fake","variant":"default"},"kind":"primary"}
+{"at":1793032714439,"event":"retry","sessionID":"ses_e86ec1f6affegnpDdq2xzNMFPh","agent":"build","model":{"id":"model-a","providerID":"fake","variant":"default"},"attempt":4,"decision":{"retry":true,"delay":9163}}
+{"at":1793032723614,"event":"model_request","sessionID":"ses_e86ec1f6affegnpDdq2xzNMFPh","agent":"build","model":{"id":"model-a","providerID":"fake","variant":"default"},"kind":"primary"}
+{"at":1793032723618,"event":"retry","sessionID":"ses_e86ec1f6affegnpDdq2xzNMFPh","agent":"build","model":{"id":"model-a","providerID":"fake","variant":"default"},"attempt":5,"decision":{"retry":true,"delay":8492}}
+{"at":1793032732121,"event":"model_request","sessionID":"ses_e86ec1f6affegnpDdq2xzNMFPh","agent":"build","model":{"id":"model-a","providerID":"fake","variant":"default"},"kind":"primary"}
+{"at":1793032732125,"event":"retry","sessionID":"ses_e86ec1f6affegnpDdq2xzNMFPh","agent":"build","model":{"id":"model-a","providerID":"fake","variant":"default"},"attempt":6,"decision":{"retry":true,"delay":8262}}
+{"at":1793032740400,"event":"model_request","sessionID":"ses_e86ec1f6affegnpDdq2xzNMFPh","agent":"build","model":{"id":"model-a","providerID":"fake","variant":"default"},"kind":"primary"}
+{"at":1793032740404,"event":"retry","sessionID":"ses_e86ec1f6affegnpDdq2xzNMFPh","agent":"build","model":{"id":"model-a","providerID":"fake","variant":"default"},"attempt":7,"decision":{"retry":true,"delay":9397}}
+{"at":1793032749830,"event":"model_request","sessionID":"ses_e86ec1f6affegnpDdq2xzNMFPh","agent":"build","model":{"id":"model-a","providerID":"fake","variant":"default"},"kind":"primary"}
+{"at":1793032749840,"event":"retry","sessionID":"ses_e86ec1f6affegnpDdq2xzNMFPh","agent":"build","model":{"id":"model-a","providerID":"fake","variant":"default"},"attempt":8,"decision":{"retry":true,"delay":8888}}
+{"at":1793032758749,"event":"model_request","sessionID":"ses_e86ec1f6affegnpDdq2xzNMFPh","agent":"build","model":{"id":"model-a","providerID":"fake","variant":"default"},"kind":"primary"}
+{"at":1793032758752,"event":"retry","sessionID":"ses_e86ec1f6affegnpDdq2xzNMFPh","agent":"build","model":{"id":"model-a","providerID":"fake","variant":"default"},"attempt":9,"decision":{"retry":true,"delay":11004}}
+{"at":1793032769780,"event":"model_request","sessionID":"ses_e86ec1f6affegnpDdq2xzNMFPh","agent":"build","model":{"id":"model-a","providerID":"fake","variant":"default"},"kind":"primary"}
+{"at":1793032769787,"event":"retry","sessionID":"ses_e86ec1f6affegnpDdq2xzNMFPh","agent":"build","model":{"id":"model-a","providerID":"fake","variant":"default"},"attempt":10,"decision":{"retry":true,"delay":10788}}
+{"at":1793032780591,"event":"model_request","sessionID":"ses_e86ec1f6affegnpDdq2xzNMFPh","agent":"build","model":{"id":"model-a","providerID":"fake","variant":"default"},"kind":"primary"}
+{"at":1793032780596,"event":"retry","sessionID":"ses_e86ec1f6affegnpDdq2xzNMFPh","agent":"build","model":{"id":"model-a","providerID":"fake","variant":"default"},"attempt":11,"decision":{"retry":true,"delay":11226}}

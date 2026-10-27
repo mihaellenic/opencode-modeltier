@@ -1,0 +1,10 @@
+{"at":1793039683205,"event":"tool_registered","tool":"gate6_side_effect"}
+{"at":1793039683205,"event":"ready","rpc":"modeltier-gate6-sessions","tiers":{"standard":["model-a","model-b"],"lowCost":["model-b"]},"models":["model-a","model-b","model-c"],"tiersPath":"/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate6-aux-l4obh67b/project/.opencode/modeltier-tiers.json"}
+{"at":1793039683249,"event":"agent_overlay","phase":"post-config","agent":"worker","tier":"standard","before":null,"effective":{"providerID":"fake","id":"tier-standard"}}
+{"at":1793039683250,"event":"agent_overlay_registered","phase":"post-config"}
+{"at":1793039683250,"event":"agent_overlay","phase":"post-config","agent":"worker","tier":"standard","before":null,"effective":{"providerID":"fake","id":"tier-standard"}}
+{"at":1793039683443,"event":"prompt_enter","sessionID":"ses_e8681b14bffeqIPrg7HC9IqFjf","messageID":"msg_1797e4f72001K3S9sitc7Pon0n","agent":"worker","text":"MT6-AUX BASE","model":"tier-standard","markerTier":"standard","managed":false,"bindingMode":null}
+{"at":1793039683448,"event":"binding_created","sessionID":"ses_e8681b14bffeqIPrg7HC9IqFjf","tier":"standard","pool":["model-a","model-b"],"selected":"model-a","recoveryModel":"model-a","recoveryTierSnapshot":["model-a","model-b"]}
+{"at":1793039683471,"event":"auxiliary","kind":"title","sessionID":"ses_e8681b14bffeqIPrg7HC9IqFjf","model":"model-a","bindingMode":"tier","bindingModel":"model-a"}
+{"at":1793039683530,"event":"auxiliary","kind":"compaction","sessionID":"ses_e8681b14bffeqIPrg7HC9IqFjf","model":"model-a","bindingMode":"tier","bindingModel":"model-a"}
+{"at":1793039683585,"event":"auxiliary","kind":"generate","sessionID":"ses_e8681b14bffeqIPrg7HC9IqFjf","model":"model-a","bindingMode":"tier","bindingModel":"model-a"}

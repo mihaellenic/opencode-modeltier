@@ -1,0 +1,119 @@
+{
+  "gate": 6,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate6-aux-zsrt20zn",
+  "case": "auxiliary_no_marker",
+  "session": "ses_e86812a09ffe9VWQ6DoZvTP5zG",
+  "binding": {
+    "sessionID": "ses_e86812a09ffe9VWQ6DoZvTP5zG",
+    "mode": "tier",
+    "source": "marker",
+    "tier": "standard",
+    "pool": [
+      "model-a",
+      "model-b"
+    ],
+    "selected": "model-a",
+    "attempted": [
+      "model-a"
+    ],
+    "recoveryModel": "model-a",
+    "recoveryTierSnapshot": [
+      "model-a",
+      "model-b"
+    ],
+    "createdAt": 1793039717886,
+    "updatedAt": 1793039717886
+  },
+  "title_rows": [
+    {
+      "at": 1793039717910,
+      "event": "auxiliary",
+      "kind": "title",
+      "sessionID": "ses_e86812a09ffe9VWQ6DoZvTP5zG",
+      "model": "model-a",
+      "bindingMode": "tier",
+      "bindingModel": "model-a"
+    }
+  ],
+  "title_request_models": [
+    "model-a"
+  ],
+  "compact_error": null,
+  "compact_request_models": [
+    "model-a",
+    "model-a"
+  ],
+  "generate_request_models": [
+    "model-a"
+  ],
+  "generate_response": {
+    "text": "FAKE_OK"
+  },
+  "auxiliary_rows": [
+    {
+      "at": 1793039717910,
+      "event": "auxiliary",
+      "kind": "title",
+      "sessionID": "ses_e86812a09ffe9VWQ6DoZvTP5zG",
+      "model": "model-a",
+      "bindingMode": "tier",
+      "bindingModel": "model-a"
+    },
+    {
+      "at": 1793039718132,
+      "event": "auxiliary",
+      "kind": "compaction",
+      "sessionID": "ses_e86812a09ffe9VWQ6DoZvTP5zG",
+      "model": "model-a",
+      "bindingMode": "tier",
+      "bindingModel": "model-a"
+    },
+    {
+      "at": 1793039718205,
+      "event": "auxiliary",
+      "kind": "generate",
+      "sessionID": "ses_e86812a09ffe9VWQ6DoZvTP5zG",
+      "model": "model-a",
+      "bindingMode": "tier",
+      "bindingModel": "model-a"
+    }
+  ],
+  "bindings": [
+    {
+      "key": "binding:ses_e86812a09ffe9VWQ6DoZvTP5zG",
+      "value": {
+        "sessionID": "ses_e86812a09ffe9VWQ6DoZvTP5zG",
+        "mode": "tier",
+        "source": "marker",
+        "tier": "standard",
+        "pool": [
+          "model-a",
+          "model-b"
+        ],
+        "selected": "model-a",
+        "attempted": [
+          "model-a"
+        ],
+        "recoveryModel": "model-a",
+        "recoveryTierSnapshot": [
+          "model-a",
+          "model-b"
+        ],
+        "createdAt": 1793039717886,
+        "updatedAt": 1793039717886
+      }
+    }
+  ],
+  "source_vs_observed": {
+    "source": "title, compaction, and generate never dispatch a marker and use the session binding or fail closed",
+    "observed": "each auxiliary path used model-a from the binding; no marker reached the provider",
+    "boundary": "compaction was requested through the public /compact endpoint; a non-dispatched failure would be recorded explicitly"
+  },
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

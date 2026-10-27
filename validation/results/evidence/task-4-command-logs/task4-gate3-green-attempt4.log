@@ -1,0 +1,7 @@
+PASS concurrent_siblings_first_retry: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T173207Z-concurrent_siblings_first_retry
+PASS foreground_and_background: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T173207Z-foreground_and_background
+PASS cancel_one_sibling: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T173207Z-cancel_one_sibling
+PASS interrupt_pending_spawn: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T173207Z-interrupt_pending_spawn
+PASS explicit_child_model: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T173207Z-explicit_child_model
+PASS existing_child_sticky: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T173207Z-existing_child_sticky
+GATE 3 PASS (OpenCode opencode v2.1.4, source v2.1.4)

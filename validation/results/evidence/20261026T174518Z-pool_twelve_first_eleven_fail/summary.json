@@ -1,0 +1,570 @@
+{
+  "gate": 4,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate4-pool-twelve-9_u8pzj1",
+  "error": "AssertionError: same-tier pool was not exhausted exhaustively: attempted 11/12 distinct candidates; missing=['model-12']; exit=1; stderr=\u001b[0m\n> gate4 \u00b7 model-01\n> gate4 \u00b7 model-02\n> gate4 \u00b7 model-03\n> gate4 \u00b7 model-04\n> gate4 \u00b7 model-05\n> gate4 \u00b7 model-06\n> gate4 \u00b7 model-07\n> gate4 \u00b7 model-08\n> gate4 \u00b7 model-09\n> gate4 \u00b7 model-10\n\u001b[91m\u001b[1mError: \u001b[0mlocal test rate limit\n",
+  "request_models": [
+    "model-01",
+    "model-02",
+    "model-03",
+    "model-04",
+    "model-05",
+    "model-06",
+    "model-07",
+    "model-08",
+    "model-09",
+    "model-10",
+    "model-11"
+  ],
+  "request_sequences": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "pool_saved": [
+    {
+      "at": 1793036719638,
+      "event": "pool_saved",
+      "sessionID": "ses_e86aee9f6ffeQq23Wch92EbQXf",
+      "tier": "standard",
+      "pool": [
+        "model-01",
+        "model-02",
+        "model-03",
+        "model-04",
+        "model-05",
+        "model-06",
+        "model-07",
+        "model-08",
+        "model-09",
+        "model-10",
+        "model-11",
+        "model-12"
+      ],
+      "order": [
+        "model-01",
+        "model-02",
+        "model-03",
+        "model-04",
+        "model-05",
+        "model-06",
+        "model-07",
+        "model-08",
+        "model-09",
+        "model-10",
+        "model-11",
+        "model-12"
+      ],
+      "registry": [
+        "model-01",
+        "model-02",
+        "model-03",
+        "model-04",
+        "model-05",
+        "model-06",
+        "model-07",
+        "model-08",
+        "model-09",
+        "model-10",
+        "model-11",
+        "model-12",
+        "tier-standard"
+      ],
+      "first": "model-01",
+      "mechanism": "test fixture; pool from MODELTIER_GATE4_POOL"
+    }
+  ],
+  "selected": [
+    {
+      "at": 1793036719639,
+      "event": "selected",
+      "sessionID": "ses_e86aee9f6ffeQq23Wch92EbQXf",
+      "model": "model-01",
+      "reason": "initial-tier-selection"
+    }
+  ],
+  "retry_observed": [
+    {
+      "at": 1793036719670,
+      "event": "retry_observed",
+      "sessionID": "ses_e86aee9f6ffeQq23Wch92EbQXf",
+      "model": "model-01",
+      "attempt": 2,
+      "error": "local test rate limit",
+      "attempted": [
+        "model-01"
+      ]
+    },
+    {
+      "at": 1793036719686,
+      "event": "retry_observed",
+      "sessionID": "ses_e86aee9f6ffeQq23Wch92EbQXf",
+      "model": "model-02",
+      "attempt": 3,
+      "error": "local test rate limit",
+      "attempted": [
+        "model-01",
+        "model-02"
+      ]
+    },
+    {
+      "at": 1793036719699,
+      "event": "retry_observed",
+      "sessionID": "ses_e86aee9f6ffeQq23Wch92EbQXf",
+      "model": "model-03",
+      "attempt": 4,
+      "error": "local test rate limit",
+      "attempted": [
+        "model-01",
+        "model-02",
+        "model-03"
+      ]
+    },
+    {
+      "at": 1793036719716,
+      "event": "retry_observed",
+      "sessionID": "ses_e86aee9f6ffeQq23Wch92EbQXf",
+      "model": "model-04",
+      "attempt": 5,
+      "error": "local test rate limit",
+      "attempted": [
+        "model-01",
+        "model-02",
+        "model-03",
+        "model-04"
+      ]
+    },
+    {
+      "at": 1793036719728,
+      "event": "retry_observed",
+      "sessionID": "ses_e86aee9f6ffeQq23Wch92EbQXf",
+      "model": "model-05",
+      "attempt": 6,
+      "error": "local test rate limit",
+      "attempted": [
+        "model-01",
+        "model-02",
+        "model-03",
+        "model-04",
+        "model-05"
+      ]
+    },
+    {
+      "at": 1793036719740,
+      "event": "retry_observed",
+      "sessionID": "ses_e86aee9f6ffeQq23Wch92EbQXf",
+      "model": "model-06",
+      "attempt": 7,
+      "error": "local test rate limit",
+      "attempted": [
+        "model-01",
+        "model-02",
+        "model-03",
+        "model-04",
+        "model-05",
+        "model-06"
+      ]
+    },
+    {
+      "at": 1793036719754,
+      "event": "retry_observed",
+      "sessionID": "ses_e86aee9f6ffeQq23Wch92EbQXf",
+      "model": "model-07",
+      "attempt": 8,
+      "error": "local test rate limit",
+      "attempted": [
+        "model-01",
+        "model-02",
+        "model-03",
+        "model-04",
+        "model-05",
+        "model-06",
+        "model-07"
+      ]
+    },
+    {
+      "at": 1793036719765,
+      "event": "retry_observed",
+      "sessionID": "ses_e86aee9f6ffeQq23Wch92EbQXf",
+      "model": "model-08",
+      "attempt": 9,
+      "error": "local test rate limit",
+      "attempted": [
+        "model-01",
+        "model-02",
+        "model-03",
+        "model-04",
+        "model-05",
+        "model-06",
+        "model-07",
+        "model-08"
+      ]
+    },
+    {
+      "at": 1793036719779,
+      "event": "retry_observed",
+      "sessionID": "ses_e86aee9f6ffeQq23Wch92EbQXf",
+      "model": "model-09",
+      "attempt": 10,
+      "error": "local test rate limit",
+      "attempted": [
+        "model-01",
+        "model-02",
+        "model-03",
+        "model-04",
+        "model-05",
+        "model-06",
+        "model-07",
+        "model-08",
+        "model-09"
+      ]
+    },
+    {
+      "at": 1793036719791,
+      "event": "retry_observed",
+      "sessionID": "ses_e86aee9f6ffeQq23Wch92EbQXf",
+      "model": "model-10",
+      "attempt": 11,
+      "error": "local test rate limit",
+      "attempted": [
+        "model-01",
+        "model-02",
+        "model-03",
+        "model-04",
+        "model-05",
+        "model-06",
+        "model-07",
+        "model-08",
+        "model-09",
+        "model-10"
+      ]
+    }
+  ],
+  "fallback_selected": [
+    {
+      "at": 1793036719673,
+      "event": "fallback_selected",
+      "sessionID": "ses_e86aee9f6ffeQq23Wch92EbQXf",
+      "from": "model-01",
+      "model": "model-02",
+      "attempted": [
+        "model-01",
+        "model-02"
+      ],
+      "registry": [
+        "model-01",
+        "model-02",
+        "model-03",
+        "model-04",
+        "model-05",
+        "model-06",
+        "model-07",
+        "model-08",
+        "model-09",
+        "model-10",
+        "model-11",
+        "model-12",
+        "tier-standard"
+      ]
+    },
+    {
+      "at": 1793036719688,
+      "event": "fallback_selected",
+      "sessionID": "ses_e86aee9f6ffeQq23Wch92EbQXf",
+      "from": "model-02",
+      "model": "model-03",
+      "attempted": [
+        "model-01",
+        "model-02",
+        "model-03"
+      ],
+      "registry": [
+        "model-01",
+        "model-02",
+        "model-03",
+        "model-04",
+        "model-05",
+        "model-06",
+        "model-07",
+        "model-08",
+        "model-09",
+        "model-10",
+        "model-11",
+        "model-12",
+        "tier-standard"
+      ]
+    },
+    {
+      "at": 1793036719703,
+      "event": "fallback_selected",
+      "sessionID": "ses_e86aee9f6ffeQq23Wch92EbQXf",
+      "from": "model-03",
+      "model": "model-04",
+      "attempted": [
+        "model-01",
+        "model-02",
+        "model-03",
+        "model-04"
+      ],
+      "registry": [
+        "model-01",
+        "model-02",
+        "model-03",
+        "model-04",
+        "model-05",
+        "model-06",
+        "model-07",
+        "model-08",
+        "model-09",
+        "model-10",
+        "model-11",
+        "model-12",
+        "tier-standard"
+      ]
+    },
+    {
+      "at": 1793036719718,
+      "event": "fallback_selected",
+      "sessionID": "ses_e86aee9f6ffeQq23Wch92EbQXf",
+      "from": "model-04",
+      "model": "model-05",
+      "attempted": [
+        "model-01",
+        "model-02",
+        "model-03",
+        "model-04",
+        "model-05"
+      ],
+      "registry": [
+        "model-01",
+        "model-02",
+        "model-03",
+        "model-04",
+        "model-05",
+        "model-06",
+        "model-07",
+        "model-08",
+        "model-09",
+        "model-10",
+        "model-11",
+        "model-12",
+        "tier-standard"
+      ]
+    },
+    {
+      "at": 1793036719730,
+      "event": "fallback_selected",
+      "sessionID": "ses_e86aee9f6ffeQq23Wch92EbQXf",
+      "from": "model-05",
+      "model": "model-06",
+      "attempted": [
+        "model-01",
+        "model-02",
+        "model-03",
+        "model-04",
+        "model-05",
+        "model-06"
+      ],
+      "registry": [
+        "model-01",
+        "model-02",
+        "model-03",
+        "model-04",
+        "model-05",
+        "model-06",
+        "model-07",
+        "model-08",
+        "model-09",
+        "model-10",
+        "model-11",
+        "model-12",
+        "tier-standard"
+      ]
+    },
+    {
+      "at": 1793036719741,
+      "event": "fallback_selected",
+      "sessionID": "ses_e86aee9f6ffeQq23Wch92EbQXf",
+      "from": "model-06",
+      "model": "model-07",
+      "attempted": [
+        "model-01",
+        "model-02",
+        "model-03",
+        "model-04",
+        "model-05",
+        "model-06",
+        "model-07"
+      ],
+      "registry": [
+        "model-01",
+        "model-02",
+        "model-03",
+        "model-04",
+        "model-05",
+        "model-06",
+        "model-07",
+        "model-08",
+        "model-09",
+        "model-10",
+        "model-11",
+        "model-12",
+        "tier-standard"
+      ]
+    },
+    {
+      "at": 1793036719755,
+      "event": "fallback_selected",
+      "sessionID": "ses_e86aee9f6ffeQq23Wch92EbQXf",
+      "from": "model-07",
+      "model": "model-08",
+      "attempted": [
+        "model-01",
+        "model-02",
+        "model-03",
+        "model-04",
+        "model-05",
+        "model-06",
+        "model-07",
+        "model-08"
+      ],
+      "registry": [
+        "model-01",
+        "model-02",
+        "model-03",
+        "model-04",
+        "model-05",
+        "model-06",
+        "model-07",
+        "model-08",
+        "model-09",
+        "model-10",
+        "model-11",
+        "model-12",
+        "tier-standard"
+      ]
+    },
+    {
+      "at": 1793036719767,
+      "event": "fallback_selected",
+      "sessionID": "ses_e86aee9f6ffeQq23Wch92EbQXf",
+      "from": "model-08",
+      "model": "model-09",
+      "attempted": [
+        "model-01",
+        "model-02",
+        "model-03",
+        "model-04",
+        "model-05",
+        "model-06",
+        "model-07",
+        "model-08",
+        "model-09"
+      ],
+      "registry": [
+        "model-01",
+        "model-02",
+        "model-03",
+        "model-04",
+        "model-05",
+        "model-06",
+        "model-07",
+        "model-08",
+        "model-09",
+        "model-10",
+        "model-11",
+        "model-12",
+        "tier-standard"
+      ]
+    },
+    {
+      "at": 1793036719781,
+      "event": "fallback_selected",
+      "sessionID": "ses_e86aee9f6ffeQq23Wch92EbQXf",
+      "from": "model-09",
+      "model": "model-10",
+      "attempted": [
+        "model-01",
+        "model-02",
+        "model-03",
+        "model-04",
+        "model-05",
+        "model-06",
+        "model-07",
+        "model-08",
+        "model-09",
+        "model-10"
+      ],
+      "registry": [
+        "model-01",
+        "model-02",
+        "model-03",
+        "model-04",
+        "model-05",
+        "model-06",
+        "model-07",
+        "model-08",
+        "model-09",
+        "model-10",
+        "model-11",
+        "model-12",
+        "tier-standard"
+      ]
+    },
+    {
+      "at": 1793036719792,
+      "event": "fallback_selected",
+      "sessionID": "ses_e86aee9f6ffeQq23Wch92EbQXf",
+      "from": "model-10",
+      "model": "model-11",
+      "attempted": [
+        "model-01",
+        "model-02",
+        "model-03",
+        "model-04",
+        "model-05",
+        "model-06",
+        "model-07",
+        "model-08",
+        "model-09",
+        "model-10",
+        "model-11"
+      ],
+      "registry": [
+        "model-01",
+        "model-02",
+        "model-03",
+        "model-04",
+        "model-05",
+        "model-06",
+        "model-07",
+        "model-08",
+        "model-09",
+        "model-10",
+        "model-11",
+        "model-12",
+        "tier-standard"
+      ]
+    }
+  ],
+  "exhausted": [],
+  "catalog_reload": [],
+  "registry_removed": [],
+  "tool_execute": [],
+  "tool_released": [],
+  "control_error": [],
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

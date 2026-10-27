@@ -1,0 +1,22 @@
+{
+  "gate": 1,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate1-missing-gxd4w0w7",
+  "case": "missing_selection_rejected",
+  "blocked": [
+    {
+      "event": "blocked",
+      "message": "Select an explicit model or configure a nonempty tier before submitting.",
+      "agent": "gate1",
+      "modelID": "model-c"
+    }
+  ],
+  "hooks": [],
+  "requests": [],
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

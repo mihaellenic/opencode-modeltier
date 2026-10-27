@@ -1,0 +1,5 @@
+{"event":"setup"}
+{"event":"intercept","agent":"gate1","providerID":"fake","modelID":"model-a","variant":null,"tier":null,"agentModel":"fake/model-a"}
+{"event":"choice","choice":"continue"}
+{"event":"tagged","tagged":true,"modelID":"model-a","variant":"modeltier-terminal-origin"}
+{"event":"cleared","modelID":"model-a"}

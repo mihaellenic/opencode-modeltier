@@ -1,0 +1,2 @@
+{"event":"prompt","text":"\"GATE0 RETRY\"","observedModel":null}
+{"event":"retry","model":{"id":"model-a","providerID":"fake","variant":"default"},"status":429,"attempt":2}

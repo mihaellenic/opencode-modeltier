@@ -1,0 +1,1 @@
+{"event":"prompt","sessionID":"ses_e873c1868ffeeP2FSAUMoKB8ZA","parentID":null,"agent":"gate1","text":"\"GATE1 EXPLICIT CLI\"","observedModel":{"id":"model-c","providerID":"fake","variant":"default"},"origin":"cli","action":"preserve-explicit","tier":null,"resolvedModel":{"id":"model-c","providerID":"fake","variant":"default"}}

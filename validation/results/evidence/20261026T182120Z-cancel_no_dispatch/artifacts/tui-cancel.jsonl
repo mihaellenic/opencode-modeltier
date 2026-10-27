@@ -1,0 +1,10 @@
+{"at":1793038912440,"event":"setup","clientID":"tui-cancel","sessionID":"ses_e868d78c2ffe6VF4Y2DcQX29aO","missFirst":false}
+{"at":1793038912451,"event":"client_ready","clientID":"tui-cancel","sessionID":"ses_e868d78c2ffe6VF4Y2DcQX29aO","response":{"ok":true}}
+{"at":1793038915267,"event":"submit_seen","clientID":"tui-cancel","sessionID":"ses_e868d78c2ffe6VF4Y2DcQX29aO"}
+{"at":1793038915451,"event":"native_submit_dispatch","clientID":"tui-cancel","sessionID":"ses_e868d78c2ffe6VF4Y2DcQX29aO"}
+{"at":1793038915457,"event":"native_submit_dispatched","clientID":"tui-cancel","sessionID":"ses_e868d78c2ffe6VF4Y2DcQX29aO"}
+{"at":1793038915707,"event":"notice","requestID":"mt5-1-1793038915475","agent":"invalid","tier":"missingTier","message":"Agent invalid references undefined or empty modelTier \"missingTier\". Choose a tier or concrete model; the original request stays pending.","originSessionID":"ses_e868d78c2ffe6VF4Y2DcQX29aO","focusedSessionID":"ses_e868d78c2ffe6VF4Y2DcQX29aO","kind":"prompt","hint":"Ctrl+G opens the tier/model chooser"}
+{"at":1793038915709,"event":"chooser_available","requestID":"mt5-1-1793038915475","clientID":"tui-cancel","originSessionID":"ses_e868d78c2ffe6VF4Y2DcQX29aO","focusedSessionID":"ses_e868d78c2ffe6VF4Y2DcQX29aO"}
+{"at":1793038915789,"event":"dialog_open","requestID":"mt5-1-1793038915475","clientID":"tui-cancel","originSessionID":"ses_e868d78c2ffe6VF4Y2DcQX29aO","focusedSessionID":"ses_e868d78c2ffe6VF4Y2DcQX29aO","kind":"prompt","notice":{"agent":"invalid","tier":"missingTier","message":"Agent invalid references undefined or empty modelTier \"missingTier\". Choose a tier or concrete model; the original request stays pending."},"options":["Tier standard -> model-a","Tier lowCost -> model-b","Model model-a","Model model-b","Model model-c"]}
+{"at":1793038916425,"event":"dialog_closed","requestID":"mt5-1-1793038915475","choice":null}
+{"at":1793038916427,"event":"cancel_applied","requestID":"mt5-1-1793038915475","reason":"escape","response":{"ok":true}}

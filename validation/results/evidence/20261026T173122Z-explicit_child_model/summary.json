@@ -1,0 +1,93 @@
+{
+  "gate": 3,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate3-explicit-044ramw2",
+  "case": "explicit_child_model",
+  "parent_session": "ses_e86bb61aaffe9GD9ao54ztVoIP",
+  "exit": 0,
+  "stdout": "FAKE_OK\n",
+  "stderr": "\u001b[0m\n> build \u00b7 model-a\n\u001b[0m\u2713 \u001b[0mGate 3 explicit child \u001b[90mWorker Agent\u001b[0m\n",
+  "explicit": [
+    {
+      "at": 1793035902712,
+      "event": "explicit_model_preserved",
+      "requestID": "mt3-1-1793035902711",
+      "invocationKey": "ses_e86bb61aaffe9GD9ao54ztVoIP|msg_179449eda001EEjNYbLGpKioz4|call_gate3_explicit",
+      "token": "MT3-EXPLICIT",
+      "model": "fake/model-c"
+    }
+  ],
+  "child_prompt": [
+    {
+      "at": 1793035902717,
+      "event": "child_prompt_without_reservation",
+      "token": "MT3-EXPLICIT",
+      "sessionID": "ses_e86bb6106ffetmWqU2ifhiqOCo",
+      "messageID": "msg_179449efd0010ZqTTAt9a1PnQs",
+      "parentSessionID": "ses_e86bb61aaffe9GD9ao54ztVoIP",
+      "model": {
+        "id": "model-c",
+        "providerID": "fake",
+        "variant": "default"
+      },
+      "promptText": "You are a subagent spawned by another session.\nMT3-EXPLICIT"
+    }
+  ],
+  "children": [
+    {
+      "id": "ses_e86bb6106ffetmWqU2ifhiqOCo",
+      "parentID": "ses_e86bb61aaffe9GD9ao54ztVoIP",
+      "projectID": "059f79530de243092b118563ce2f18ad7af9734f",
+      "agent": "worker",
+      "model": {
+        "id": "model-c",
+        "providerID": "fake",
+        "variant": "default"
+      },
+      "cost": 0,
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "reasoning": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      },
+      "outcome": "succeeded",
+      "time": {
+        "created": 1793035902715,
+        "updated": 1793035902781,
+        "idle": 1793035902785
+      },
+      "title": "Gate 3 explicit child",
+      "location": {
+        "directory": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate3-explicit-044ramw2/project"
+      }
+    }
+  ],
+  "execute_after": [
+    {
+      "at": 1793035902808,
+      "event": "execute_after",
+      "token": "MT3-EXPLICIT",
+      "sessionID": "ses_e86bb61aaffe9GD9ao54ztVoIP",
+      "messageID": "msg_179449eda001EEjNYbLGpKioz4",
+      "callID": "call_gate3_explicit",
+      "status": "completed",
+      "error": null,
+      "outputStatus": "completed"
+    }
+  ],
+  "requests": [
+    "model-a",
+    "model-c",
+    "model-a"
+  ],
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

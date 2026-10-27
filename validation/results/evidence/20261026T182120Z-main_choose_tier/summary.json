@@ -1,0 +1,121 @@
+{
+  "gate": 5,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate5-main-tier-9add7rib",
+  "case": "main_choose_tier",
+  "session": "ses_e868dea40ffejs7MbS2xqecihK",
+  "notice": {
+    "agent": "invalid",
+    "tier": "missingTier",
+    "message": "Agent invalid references undefined or empty modelTier \"missingTier\". Choose a tier or concrete model; the original request stays pending."
+  },
+  "notice_rows": [
+    {
+      "at": 1793038886658,
+      "event": "notice",
+      "requestID": "mt5-1-1793038886434",
+      "agent": "invalid",
+      "tier": "missingTier",
+      "message": "Agent invalid references undefined or empty modelTier \"missingTier\". Choose a tier or concrete model; the original request stays pending.",
+      "originSessionID": "ses_e868dea40ffejs7MbS2xqecihK",
+      "focusedSessionID": "ses_e868dea40ffejs7MbS2xqecihK",
+      "kind": "prompt",
+      "hint": "Ctrl+G opens the tier/model chooser"
+    }
+  ],
+  "dialog": {
+    "at": 1793038886751,
+    "event": "dialog_open",
+    "requestID": "mt5-1-1793038886434",
+    "clientID": "tui-main-tier",
+    "originSessionID": "ses_e868dea40ffejs7MbS2xqecihK",
+    "focusedSessionID": "ses_e868dea40ffejs7MbS2xqecihK",
+    "kind": "prompt",
+    "notice": {
+      "agent": "invalid",
+      "tier": "missingTier",
+      "message": "Agent invalid references undefined or empty modelTier \"missingTier\". Choose a tier or concrete model; the original request stays pending."
+    },
+    "options": [
+      "Tier standard -> model-a",
+      "Tier lowCost -> model-b",
+      "Model model-a",
+      "Model model-b",
+      "Model model-c"
+    ]
+  },
+  "dialog_capture_tail": "                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     \u2503                                                                                                                                                           \u2503                                                                                                                                                           \u2503                                                                                                                                                           \u2503                                                                                                                                                           \u2579\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580                                          ~/projectshift+tab agentsctrl+p commands  ~/project                                                                         \u2503\u2503\u2503\u2503Invalid\u00b7model-aModelTier local fake\u2579\u2503\u2503\u2503\u2503Invalid\u00b7model-aModelTier local fake\u2579\u2503\u2503\u2503\u2503Invalid\u00b7model-aModelTier local fake\u2579\u2503\u2503\u2503\u2503Invalid\u00b7model-aModelTier local fake\u2579\u2503\u2503\u2503\u2503Invalid\u00b7model-aModelTier local fake\u2579\u2503\u2503\u2503\u2503Invalid\u00b7model-aModelTier local fake\u2579\u2503\u2503\u2503\u2503Invalid\u00b7model-aModelTier local fake\u2579\u2503\u2503\u2503\u2503Invalid\u00b7model-aModelTier local fake\u2579\u2503\u2503\u2503\u2503Invalid\u00b7model-aModelTier local fake\u2579\u2503\u2503\u2503\u2503Invalid\u00b7model-aModelTier local fake\u2579MT5-TIER original prompt\u283c \u283c \u283c\u2834 \u2834 ate 5 main tier             \u2834\u2834 \u2834Gte 5 main tier              \u2826aGGat\u2827at 5 main tier              ate\u2827 Gate\u2827 \u2807e  e 5\u2807  main tier               5  5 \u280fG5m\u280f a5m  ma \u280f ma\u280btmi\u280bGa\u280bemain \u280bai\u2819  ain\u2819in \u2819tinG5 ",
+  "pending": {
+    "requestID": "mt5-1-1793038886434",
+    "kind": "prompt",
+    "sessionID": "ses_e868dea40ffejs7MbS2xqecihK",
+    "originSessionID": "ses_e868dea40ffejs7MbS2xqecihK",
+    "originClientID": "tui-main-tier",
+    "agent": "invalid",
+    "tier": "missingTier",
+    "promptText": "MT5-TIER original prompt",
+    "options": [
+      {
+        "kind": "tier",
+        "tier": "standard",
+        "model": "model-a",
+        "title": "Tier standard -> model-a",
+        "description": "Replacement pool: model-a, model-b"
+      },
+      {
+        "kind": "tier",
+        "tier": "lowCost",
+        "model": "model-b",
+        "title": "Tier lowCost -> model-b",
+        "description": "Replacement pool: model-b"
+      },
+      {
+        "kind": "model",
+        "model": "model-a",
+        "title": "Model model-a",
+        "description": "Concrete replacement model"
+      },
+      {
+        "kind": "model",
+        "model": "model-b",
+        "title": "Model model-b",
+        "description": "Concrete replacement model"
+      },
+      {
+        "kind": "model",
+        "model": "model-c",
+        "title": "Model model-c",
+        "description": "Concrete replacement model"
+      }
+    ],
+    "createdAt": 1793038886434,
+    "notice": {
+      "agent": "invalid",
+      "tier": "missingTier",
+      "message": "Agent invalid references undefined or empty modelTier \"missingTier\". Choose a tier or concrete model; the original request stays pending."
+    }
+  },
+  "choice": {
+    "kind": "tier",
+    "tier": "standard",
+    "model": "model-a",
+    "title": "Tier standard -> model-a",
+    "description": "Replacement pool: model-a, model-b"
+  },
+  "provider_models": [
+    "model-a"
+  ],
+  "inbox": [],
+  "elapsed_seconds": 3.272038625087589,
+  "pending_after": [],
+  "source_vs_observed": {
+    "source": "undefined/empty tier must keep admission pending and show agent+tier",
+    "observed": "real TUI select dialog, unchanged prompt admitted once after tier choice"
+  },
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

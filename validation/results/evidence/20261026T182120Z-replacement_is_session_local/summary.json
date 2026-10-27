@@ -1,0 +1,43 @@
+{
+  "gate": 5,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate5-local-2t77psvi",
+  "case": "replacement_is_session_local",
+  "first_session": "ses_e868d7ee1ffeiZJ4mgAmoR25Q4",
+  "second_session": "ses_e868d7ed8ffey0z9m0dOwdcLWT",
+  "config_hashes_equal": true,
+  "config_file_count": 6,
+  "second_model_after": {
+    "id": "model-b",
+    "providerID": "fake",
+    "variant": "default"
+  },
+  "first_model_after": {
+    "id": "model-c",
+    "providerID": "fake",
+    "variant": "default"
+  },
+  "provider_models": [
+    "model-c"
+  ],
+  "inbox": [],
+  "pending_after": [],
+  "config_hashes": {
+    "config/opencode/opencode.json": "45e72e3550747b756cda8cc5af817321d38c72599ffa98665ddb30c70308717a",
+    "config/opencode.json": "45e72e3550747b756cda8cc5af817321d38c72599ffa98665ddb30c70308717a",
+    "project/.opencode/agents/empty.md": "576b9314fd770fcd604c38cfaa4907749b48b8ed65d7b4c8ae3e0c82c15210bd",
+    "project/.opencode/agents/invalid.md": "d5f234ae46ef3af78b6fb400232d3abbef5c7adac47dd0e2a3eee090e84dfa13",
+    "project/.opencode/plugins/modeltier/index.ts": "c8017c9893a652d9c471044c828c23069ccbc6d471067787159cee696342d10c",
+    "project/.opencode/plugins/modeltier/tui.ts": "bc409461eeeeab0253f2045e7291c02eba876c71cd425f62fb1558ba0582de59"
+  },
+  "source_vs_observed": {
+    "source": "replacement is session-local and does not rewrite config",
+    "observed": "config bytes identical; second session kept model-b"
+  },
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

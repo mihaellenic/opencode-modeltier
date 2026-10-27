@@ -1,0 +1,15 @@
+{"at":1793039669540,"event":"tool_registered","tool":"gate6_side_effect"}
+{"at":1793039669541,"event":"ready","rpc":"modeltier-gate6-sessions","tiers":{"standard":["model-a","model-b"],"lowCost":["model-b"]},"models":["model-a","model-b","model-c"],"tiersPath":"/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate6-snapshot-o_1hpcsh/project/.opencode/modeltier-tiers.json"}
+{"at":1793039669588,"event":"agent_overlay","phase":"post-config","agent":"worker","tier":"standard","before":null,"effective":{"providerID":"fake","id":"tier-standard"}}
+{"at":1793039669588,"event":"agent_overlay_registered","phase":"post-config"}
+{"at":1793039669588,"event":"agent_overlay","phase":"post-config","agent":"worker","tier":"standard","before":null,"effective":{"providerID":"fake","id":"tier-standard"}}
+{"at":1793039669600,"event":"prompt_enter","sessionID":"ses_e8681e6a9ffeNb0bCjppzPP9iz","messageID":"msg_1797e195f001N7sl7HU62yC9iL","agent":"worker","text":"MT6-SNAPSHOT FIRST","model":"tier-standard","markerTier":"standard","managed":false,"bindingMode":null}
+{"at":1793039669602,"event":"binding_created","sessionID":"ses_e8681e6a9ffeNb0bCjppzPP9iz","tier":"standard","pool":["model-a","model-b"],"selected":"model-a","recoveryModel":"model-a","recoveryTierSnapshot":["model-a","model-b"]}
+{"at":1793039669883,"event":"plugin_dispose"}
+{"at":1793039670362,"event":"tool_registered","tool":"gate6_side_effect"}
+{"at":1793039670363,"event":"ready","rpc":"modeltier-gate6-sessions","tiers":{"standard":["model-a","model-b"],"lowCost":["model-b"]},"models":["model-a","model-b","model-c"],"tiersPath":"/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate6-snapshot-o_1hpcsh/project/.opencode/modeltier-tiers.json"}
+{"at":1793039670412,"event":"prompt_enter","sessionID":"ses_e8681e6a9ffeNb0bCjppzPP9iz","messageID":"msg_1797e1c73001jQI2mJCtc39r1k","agent":"worker","text":"MT6-SNAPSHOT SECOND","model":"tier-standard","markerTier":"standard","managed":true,"bindingMode":"tier"}
+{"at":1793039670413,"event":"binding_restored","sessionID":"ses_e8681e6a9ffeNb0bCjppzPP9iz","tier":"standard","pool":["model-a","model-b"],"selected":"model-a","recoveryModel":"model-a","recoveryTierSnapshot":["model-a","model-b"],"mode":"tier"}
+{"at":1793039670415,"event":"agent_overlay","phase":"post-config","agent":"worker","tier":"standard","before":null,"effective":{"providerID":"fake","id":"tier-standard"}}
+{"at":1793039670415,"event":"agent_overlay_registered","phase":"post-config"}
+{"at":1793039670415,"event":"agent_overlay","phase":"post-config","agent":"worker","tier":"standard","before":null,"effective":{"providerID":"fake","id":"tier-standard"}}

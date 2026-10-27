@@ -1,0 +1,63 @@
+{
+  "gate": 6,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate6-newpool-uktdgk89",
+  "case": "new_session_uses_new_pool",
+  "session": "ses_e86839813ffecSiEJwTjDmD84p",
+  "binding": {
+    "sessionID": "ses_e86839813ffecSiEJwTjDmD84p",
+    "mode": "tier",
+    "source": "marker",
+    "tier": "standard",
+    "pool": [
+      "model-c"
+    ],
+    "selected": "model-c",
+    "attempted": [
+      "model-c"
+    ],
+    "recoveryModel": "model-c",
+    "recoveryTierSnapshot": [
+      "model-c"
+    ],
+    "createdAt": 1793039558856,
+    "updatedAt": 1793039558856
+  },
+  "provider_models": [
+    "model-c"
+  ],
+  "bindings": [
+    {
+      "key": "binding:ses_e86839813ffecSiEJwTjDmD84p",
+      "value": {
+        "sessionID": "ses_e86839813ffecSiEJwTjDmD84p",
+        "mode": "tier",
+        "source": "marker",
+        "tier": "standard",
+        "pool": [
+          "model-c"
+        ],
+        "selected": "model-c",
+        "attempted": [
+          "model-c"
+        ],
+        "recoveryModel": "model-c",
+        "recoveryTierSnapshot": [
+          "model-c"
+        ],
+        "createdAt": 1793039558856,
+        "updatedAt": 1793039558856
+      }
+    }
+  ],
+  "source_vs_observed": {
+    "source": "a new session resolves the configured pool at choice time",
+    "observed": "single-member pool [model-c] dispatched model-c without a marker"
+  },
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

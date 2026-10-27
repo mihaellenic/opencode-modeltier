@@ -1,0 +1,34 @@
+{
+  "gate": 4,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate4-no-cross-tier-t687cjla",
+  "case": "no_cross_tier",
+  "exit": 1,
+  "request_models": [
+    "model-a"
+  ],
+  "exhaustion": {
+    "at": 1793036727767,
+    "event": "exhausted",
+    "sessionID": "ses_e86aeca54ffenaXMT5uaBTUPtA",
+    "pool": [
+      "model-a"
+    ],
+    "attempted": [
+      "model-a"
+    ],
+    "registry": [
+      "model-a",
+      "model-z",
+      "tier-standard"
+    ],
+    "decision": "retry:false"
+  },
+  "decoy_model_requests": [],
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

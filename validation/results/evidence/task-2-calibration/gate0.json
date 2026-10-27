@@ -1,0 +1,24 @@
+{
+  "gate": 0,
+  "status": "pass",
+  "cases": [
+    {
+      "name": "implicit_default_before_first_request",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/task-2-calibration/evidence/20261026T151621Z-implicit_default_before_first_request",
+      "stop_reason": null
+    },
+    {
+      "name": "retry_switch_same_turn",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/task-2-calibration/evidence/20261026T151621Z-retry_switch_same_turn",
+      "stop_reason": null
+    },
+    {
+      "name": "tui_preflight_confirm_and_cancel",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/task-2-calibration/evidence/20261026T151621Z-tui_preflight_confirm_and_cancel",
+      "stop_reason": null
+    }
+  ]
+}

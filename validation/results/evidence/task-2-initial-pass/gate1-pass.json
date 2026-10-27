@@ -1,0 +1,54 @@
+{
+  "gate": 1,
+  "status": "pass",
+  "cases": [
+    {
+      "name": "new_session_real_model",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T151443Z-new_session_real_model",
+      "stop_reason": null
+    },
+    {
+      "name": "mixed_origin_same_session",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T151443Z-mixed_origin_same_session",
+      "stop_reason": null
+    },
+    {
+      "name": "noninteractive_invalid_tier_native",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T151443Z-noninteractive_invalid_tier_native",
+      "stop_reason": null
+    },
+    {
+      "name": "picker_tier_vs_concrete",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T151443Z-picker_tier_vs_concrete",
+      "stop_reason": null
+    },
+    {
+      "name": "explicit_cli_model",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T151443Z-explicit_cli_model",
+      "stop_reason": null
+    },
+    {
+      "name": "preflight_cancel",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T151443Z-preflight_cancel",
+      "stop_reason": null
+    },
+    {
+      "name": "child_origin_propagation",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T151443Z-child_origin_propagation",
+      "stop_reason": null
+    },
+    {
+      "name": "missing_selection_rejected",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T151443Z-missing_selection_rejected",
+      "stop_reason": null
+    }
+  ]
+}

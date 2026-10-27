@@ -1,0 +1,119 @@
+{
+  "gate": 6,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate6-manual-tn2ed00l",
+  "case": "manual_concrete_override_ends_tier",
+  "session": "ses_e8682446dffewjsAxPUo0chR4o",
+  "tier_binding": {
+    "sessionID": "ses_e8682446dffewjsAxPUo0chR4o",
+    "mode": "tier",
+    "source": "marker",
+    "tier": "standard",
+    "pool": [
+      "model-a",
+      "model-b"
+    ],
+    "selected": "model-a",
+    "attempted": [
+      "model-a"
+    ],
+    "recoveryModel": "model-a",
+    "recoveryTierSnapshot": [
+      "model-a",
+      "model-b"
+    ],
+    "createdAt": 1793039645594,
+    "updatedAt": 1793039645594
+  },
+  "fixed_binding": {
+    "sessionID": "ses_e8682446dffewjsAxPUo0chR4o",
+    "mode": "fixed",
+    "source": "marker",
+    "tier": "standard",
+    "pool": [
+      "model-a",
+      "model-b"
+    ],
+    "selected": "model-a",
+    "attempted": [
+      "model-a"
+    ],
+    "recoveryModel": "model-c",
+    "recoveryTierSnapshot": [
+      "model-a",
+      "model-b"
+    ],
+    "createdAt": 1793039645594,
+    "updatedAt": 1793039645818,
+    "model": "model-c",
+    "previousTier": "standard",
+    "previousPool": [
+      "model-a",
+      "model-b"
+    ],
+    "reason": "manual-override"
+  },
+  "provider_models": [
+    "model-a",
+    "model-c",
+    "model-c"
+  ],
+  "selection_count": 1,
+  "fixed_rows": [
+    {
+      "at": 1793039645819,
+      "event": "binding_fixed",
+      "sessionID": "ses_e8682446dffewjsAxPUo0chR4o",
+      "model": "model-c",
+      "previousTier": "standard",
+      "previousPool": [
+        "model-a",
+        "model-b"
+      ],
+      "reason": "manual-override"
+    }
+  ],
+  "bindings": [
+    {
+      "key": "binding:ses_e8682446dffewjsAxPUo0chR4o",
+      "value": {
+        "sessionID": "ses_e8682446dffewjsAxPUo0chR4o",
+        "mode": "fixed",
+        "source": "marker",
+        "tier": "standard",
+        "pool": [
+          "model-a",
+          "model-b"
+        ],
+        "selected": "model-a",
+        "attempted": [
+          "model-a"
+        ],
+        "recoveryModel": "model-c",
+        "recoveryTierSnapshot": [
+          "model-a",
+          "model-b"
+        ],
+        "createdAt": 1793039645594,
+        "updatedAt": 1793039645818,
+        "model": "model-c",
+        "previousTier": "standard",
+        "previousPool": [
+          "model-a",
+          "model-b"
+        ],
+        "reason": "manual-override"
+      }
+    }
+  ],
+  "source_vs_observed": {
+    "source": "an explicit concrete model ends tier management",
+    "observed": "tier binding became fixed model-c; later prompts kept model-c"
+  },
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

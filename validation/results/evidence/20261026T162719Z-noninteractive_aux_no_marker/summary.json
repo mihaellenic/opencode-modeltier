@@ -1,0 +1,195 @@
+{
+  "gate": 2,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate2-aux-q0wy4xjo",
+  "case": "noninteractive_aux_no_marker",
+  "observations": [
+    {
+      "label": "valid-tier",
+      "agent": "worker",
+      "text": "GATE2 AUX VALID TIER",
+      "exit": 0,
+      "hook": {
+        "event": "prompt",
+        "sessionID": "ses_e86f5de2cffeYYtrAT5RVm7zvz",
+        "messageID": "msg_1790a21da001lLq2PxKRuqsd5q",
+        "agent": "worker",
+        "agentTier": "standard",
+        "agentModel": "fake/model-c",
+        "effectiveAgentModel": {
+          "id": "tier-standard",
+          "providerID": "fake"
+        },
+        "text": "\"GATE2 AUX VALID TIER\"",
+        "observedModel": null,
+        "action": "resolve-tier",
+        "tier": "standard",
+        "resolvedModel": {
+          "providerID": "fake",
+          "id": "model-a"
+        }
+      },
+      "main_request_model": "model-a"
+    },
+    {
+      "label": "no-tier",
+      "agent": "fixed",
+      "text": "GATE2 AUX NO TIER",
+      "exit": 0,
+      "hook": {
+        "event": "prompt",
+        "sessionID": "ses_e86f5dd9affe7uCKNbRUEEt2ES",
+        "messageID": "msg_1790a2269001y27tXlpD3Yr3t5",
+        "agent": "fixed",
+        "agentTier": null,
+        "agentModel": "fake/model-c",
+        "effectiveAgentModel": {
+          "id": "model-c",
+          "providerID": "fake"
+        },
+        "text": "\"GATE2 AUX NO TIER\"",
+        "observedModel": null,
+        "action": "preserve-native",
+        "tier": null,
+        "resolvedModel": null
+      },
+      "main_request_model": "model-c"
+    },
+    {
+      "label": "invalid-tier",
+      "agent": "gate2-invalid",
+      "text": "GATE2 AUX INVALID TIER",
+      "exit": 0,
+      "hook": {
+        "event": "prompt",
+        "sessionID": "ses_e86f5dd23ffeQ5qRxud368Y9jt",
+        "messageID": "msg_1790a22e2001LCmq2VifA86MWC",
+        "agent": "gate2-invalid",
+        "agentTier": "missingTier",
+        "agentModel": null,
+        "effectiveAgentModel": null,
+        "text": "\"GATE2 AUX INVALID TIER\"",
+        "observedModel": null,
+        "action": "preserve-native",
+        "tier": null,
+        "resolvedModel": null
+      },
+      "main_request_model": "model-c"
+    },
+    {
+      "label": "empty-tier",
+      "agent": "gate2-empty",
+      "text": "GATE2 AUX EMPTY TIER",
+      "exit": 0,
+      "hook": {
+        "event": "prompt",
+        "sessionID": "ses_e86f5dca0ffepa8YC4sM2EGJt5",
+        "messageID": "msg_1790a2364001u5viV54IMj5XvG",
+        "agent": "gate2-empty",
+        "agentTier": "",
+        "agentModel": null,
+        "effectiveAgentModel": null,
+        "text": "\"GATE2 AUX EMPTY TIER\"",
+        "observedModel": null,
+        "action": "preserve-native",
+        "tier": null,
+        "resolvedModel": null
+      },
+      "main_request_model": "model-c"
+    },
+    {
+      "label": "absent-tier",
+      "agent": "gate2-none",
+      "text": "GATE2 AUX ABSENT TIER",
+      "exit": 0,
+      "hook": {
+        "event": "prompt",
+        "sessionID": "ses_e86f5dc2bffeWhzKptDOzihLZx",
+        "messageID": "msg_1790a23d9001GkGF3j0jAP78tm",
+        "agent": "gate2-none",
+        "agentTier": null,
+        "agentModel": null,
+        "effectiveAgentModel": null,
+        "text": "\"GATE2 AUX ABSENT TIER\"",
+        "observedModel": null,
+        "action": "preserve-native",
+        "tier": null,
+        "resolvedModel": null
+      },
+      "main_request_model": "model-c"
+    }
+  ],
+  "title_hooks": [
+    {
+      "event": "title",
+      "kind": "title",
+      "sessionID": "ses_e86f5de2cffeYYtrAT5RVm7zvz",
+      "model": {
+        "id": "model-a",
+        "providerID": "fake",
+        "variant": "default"
+      }
+    },
+    {
+      "event": "title",
+      "kind": "title",
+      "sessionID": "ses_e86f5dd9affe7uCKNbRUEEt2ES",
+      "model": {
+        "id": "model-c",
+        "providerID": "fake"
+      }
+    },
+    {
+      "event": "title",
+      "kind": "title",
+      "sessionID": "ses_e86f5dd23ffeQ5qRxud368Y9jt",
+      "model": {
+        "id": "model-c",
+        "providerID": "fake"
+      }
+    },
+    {
+      "event": "title",
+      "kind": "title",
+      "sessionID": "ses_e86f5dca0ffepa8YC4sM2EGJt5",
+      "model": {
+        "id": "model-c",
+        "providerID": "fake"
+      }
+    },
+    {
+      "event": "title",
+      "kind": "title",
+      "sessionID": "ses_e86f5dc2bffeWhzKptDOzihLZx",
+      "model": {
+        "id": "model-c",
+        "providerID": "fake"
+      }
+    }
+  ],
+  "title_request_models": [
+    "model-a",
+    "model-c",
+    "model-c",
+    "model-c",
+    "model-c"
+  ],
+  "requests": [
+    "model-a",
+    "model-a",
+    "model-c",
+    "model-c",
+    "model-c",
+    "model-c",
+    "model-c",
+    "model-c",
+    "model-c",
+    "model-c"
+  ],
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "gate": 4,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate4-catalog-between-l4axvdm3",
+  "case": "catalog_loss_between_tool_steps",
+  "exit": 0,
+  "request_models": [
+    "model-a",
+    "model-a",
+    "model-c"
+  ],
+  "pool_saved": {
+    "at": 1793036724529,
+    "event": "pool_saved",
+    "sessionID": "ses_e86aed6deffeBKvoO6DzERmLMa",
+    "tier": "standard",
+    "pool": [
+      "model-a",
+      "model-b",
+      "model-c"
+    ],
+    "order": [
+      "model-a",
+      "model-b",
+      "model-c"
+    ],
+    "registry": [
+      "model-a",
+      "model-b",
+      "model-c",
+      "tier-standard"
+    ],
+    "first": "model-a",
+    "mechanism": "test fixture; pool from MODELTIER_GATE4_POOL"
+  },
+  "tool_execute": [
+    {
+      "at": 1793036724570,
+      "event": "tool_execute",
+      "tool": "gate4_step",
+      "token": "TOOLSTEP",
+      "sessionID": "ses_e86aed6deffeBKvoO6DzERmLMa"
+    }
+  ],
+  "tool_released": [
+    {
+      "at": 1793036724671,
+      "event": "tool_released",
+      "tool": "gate4_step",
+      "token": "TOOLSTEP",
+      "sessionID": "ses_e86aed6deffeBKvoO6DzERmLMa"
+    }
+  ],
+  "catalog_mechanism": {
+    "registry_removal": "ctx.model.transform(editor.remove)+ctx.model.reload",
+    "registry_after_removal": [
+      "model-a",
+      "model-c",
+      "tier-standard"
+    ],
+    "fake_v1_models_mutation": "not used",
+    "mechanism_status": "simulated",
+    "runtime_disappearance_proof": false,
+    "label": "simulated test-induced registry removal between a completed tool call and the next model step; no tool replay"
+  },
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

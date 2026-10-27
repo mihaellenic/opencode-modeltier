@@ -1,0 +1,29 @@
+{
+  "probe": "explicit concrete model from real picker with no configured agent model/tier",
+  "expected": "provider receives model-a and no block (explicit picker overrides automatic default)",
+  "observed": {
+    "tui": [
+      {
+        "event": "setup"
+      },
+      {
+        "event": "intercept",
+        "agent": "gate1",
+        "providerID": "fake",
+        "modelID": "model-a",
+        "variant": null,
+        "tier": null,
+        "agentModel": null
+      },
+      {
+        "event": "blocked",
+        "message": "Select an explicit model or configure a nonempty tier before submitting.",
+        "agent": "gate1",
+        "modelID": "model-a"
+      }
+    ],
+    "hooks": [],
+    "requests": []
+  },
+  "verdict": "fail: preflight blocked the explicit picker selection; no provider request"
+}

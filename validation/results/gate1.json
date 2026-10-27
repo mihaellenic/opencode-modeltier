@@ -1,0 +1,54 @@
+{
+  "gate": 1,
+  "status": "fail",
+  "cases": [
+    {
+      "name": "new_session_real_model",
+      "status": "fail",
+      "evidence": "gate 1 case new_session_real_model failed; see evidence directory",
+      "stop_reason": "AssertionError: explicit concrete picker model was blocked: {\"agent\": \"gate1\", \"event\": \"blocked\", \"message\": \"Select an explicit model or configure a nonempty tier before submitting.\", \"modelID\": \"model-a\"}"
+    },
+    {
+      "name": "mixed_origin_same_session",
+      "status": "fail",
+      "evidence": "gate 1 case mixed_origin_same_session failed; see evidence directory",
+      "stop_reason": "AssertionError: overlapping same-session admissions lost per-submission identity: tui-first: TUI origin became 'cli'; tui-first: TUI intent model-c became 'model-a' | evidence=[{\"barrier_files\": [\"active\", \"entered-msg_178d713e5001HhwchjxlmMcW0B\", \"entered-msg_178d714570015WRPN78RIJi1J3\", \"release-msg_178d713e5001HhwchjxlmMcW0B\", \"release-msg_178d714570015WRPN78RIJi1J3\"], \"cli\": {\"process\": {\"returncode\": 0, \"stderr\": \"\", \"stdout\": \"FAKE_OK\\n\"}}, \"cli_text\": \"GATE1 OVERLAP CLI TUI-FIRST\", \"order\": \"tui-first\", \"requests\": [\"model-a\", \"model-a\"], \"rows\": [{\"action\": \"preserve-explicit\", \"agent\": \"gate1\", \"agentModel\": \"fake/tier-lowCost\", \"agentTier\": \"lowCost\", \"event\": \"prompt\", \"messageID\": \"msg_178d713e5001HhwchjxlmMcW0B\", \"observedModel\": {\"id\": \"model-a\", \"providerID\": \"fake\", \"variant\": \"default\"}, \"origin\": \"cli\", \"parentID\": null, \"parentMessageID\": null, \"parentOrigin\": null, \"resolvedModel\": {\"id\": \"model-a\", \"providerID\": \"fake\", \"variant\": \"default\"}, \"sessionID\": \"ses_e87291857ffeyoh19Fv29cFi2n\", \"text\": \"GATE1 OVERLAP TUI TUI-FIRST\", \"tier\": null}, {\"action\": \"preserve-explicit\", \"agent\": \"gate1\", \"agentModel\": \"fake/tier-lowCost\", \"agentTier\": \"lowCost\", \"event\": \"prompt\", \"messageID\": \"msg_178d714570015WRPN78RIJi1J3\", \"observedModel\": {\"id\": \"model-a\", \"providerID\": \"fake\", \"variant\": \"default\"}, \"origin\": \"cli\", \"parentID\": null, \"parentMessageID\": null, \"parentOrigin\": null, \"resolvedModel\": {\"id\": \"model-a\", \"providerID\": \"fake\", \"variant\": \"default\"}, \"sessionID\": \"ses_e87291857ffeyoh19Fv29cFi2n\", \"text\": \"\\\"GATE1 OVERLAP CLI TUI-FIRST\\\"\", \"tier\": null}], \"tui_text\": \"GATE1 OVERLAP TUI TUI-FIRST\"}]"
+    },
+    {
+      "name": "noninteractive_invalid_tier_native",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T153138Z-noninteractive_invalid_tier_native",
+      "stop_reason": null
+    },
+    {
+      "name": "picker_tier_vs_concrete",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T153138Z-picker_tier_vs_concrete",
+      "stop_reason": null
+    },
+    {
+      "name": "explicit_cli_model",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T153138Z-explicit_cli_model",
+      "stop_reason": null
+    },
+    {
+      "name": "preflight_cancel",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T153138Z-preflight_cancel",
+      "stop_reason": null
+    },
+    {
+      "name": "child_origin_propagation",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T153138Z-child_origin_propagation",
+      "stop_reason": null
+    },
+    {
+      "name": "missing_selection_rejected",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T153138Z-missing_selection_rejected",
+      "stop_reason": null
+    }
+  ]
+}

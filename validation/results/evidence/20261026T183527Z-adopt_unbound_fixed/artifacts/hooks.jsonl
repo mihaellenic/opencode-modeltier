@@ -1,0 +1,12 @@
+{"at":1793039734586,"event":"tool_registered","tool":"gate6_side_effect"}
+{"at":1793039734587,"event":"ready","rpc":"modeltier-gate6-sessions","tiers":{"standard":["model-a","model-b"],"lowCost":["model-b"]},"models":["model-a","model-b","model-c"],"tiersPath":"/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate6-adopt-sbwuubzd/project/.opencode/modeltier-tiers.json"}
+{"at":1793039734632,"event":"agent_overlay","phase":"post-config","agent":"worker","tier":"standard","before":null,"effective":{"providerID":"fake","id":"tier-standard"}}
+{"at":1793039734632,"event":"agent_overlay_registered","phase":"post-config"}
+{"at":1793039734633,"event":"agent_overlay","phase":"post-config","agent":"worker","tier":"standard","before":null,"effective":{"providerID":"fake","id":"tier-standard"}}
+{"at":1793039734637,"event":"prompt_enter","sessionID":"ses_e8680eaeaffeMs6orCD7za41eu","messageID":"msg_1797f176b001Uzk3LQYIw82Hfa","agent":"worker","text":"MT6-ADOPT CONTINUATION","model":"model-c","markerTier":null,"managed":false,"bindingMode":null}
+{"at":1793039734638,"event":"binding_adopted","sessionID":"ses_e8680eaeaffeMs6orCD7za41eu","model":"model-c","source":"adopted-unbound"}
+{"at":1793039734875,"event":"prompt_enter","sessionID":"ses_e8680eaeaffeMs6orCD7za41eu","messageID":"msg_1797f185a001Oof5rzBj3KSBbA","agent":"worker","text":"MT6-ADOPT SECOND","model":"model-c","markerTier":null,"managed":true,"bindingMode":"fixed"}
+{"at":1793039734875,"event":"binding_continuation","sessionID":"ses_e8680eaeaffeMs6orCD7za41eu","model":"model-c","mode":"fixed"}
+{"at":1793039734936,"event":"binding_corrupted","sessionID":"ses_e8680eaeaffeMs6orCD7za41eu"}
+{"at":1793039734944,"event":"prompt_enter","sessionID":"ses_e8680eaeaffeMs6orCD7za41eu","messageID":"msg_1797f18a00016K29gD05T5wMpa","agent":"worker","text":"MT6-ADOPT CORRUPT","model":"model-c","markerTier":null,"managed":true,"bindingMode":null}
+{"at":1793039734945,"event":"binding_missing_diagnosed","sessionID":"ses_e8680eaeaffeMs6orCD7za41eu","model":"model-c","reason":"managed-session-binding-removed"}

@@ -1,0 +1,4 @@
+PASS implicit_default_before_first_request: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T144618Z-implicit_default_before_first_request
+PASS retry_switch_same_turn: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T144618Z-retry_switch_same_turn
+PASS tui_preflight_confirm_and_cancel: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T144618Z-tui_preflight_confirm_and_cancel
+GATE 0 CONTROLS PASS (OpenCode opencode v2.1.4, source v2.1.4)

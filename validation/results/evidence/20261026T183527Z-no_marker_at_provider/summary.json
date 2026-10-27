@@ -1,0 +1,104 @@
+{
+  "gate": 6,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate6-nomarker-gdnjic8g",
+  "case": "no_marker_at_provider",
+  "sessions": [
+    "ses_e8680bf57ffeePsf8Vkeq3IcA8",
+    "ses_e8680bf15ffebbBEjYVCPOwmU0"
+  ],
+  "first_models": [
+    "model-a"
+  ],
+  "fixed_models": [
+    "model-b"
+  ],
+  "compaction_models": [
+    "model-a",
+    "model-a"
+  ],
+  "all_provider_models": [
+    "model-a",
+    "model-b",
+    "model-a",
+    "model-a"
+  ],
+  "responses": [
+    {
+      "sequence": 1,
+      "model": "model-a",
+      "behavior": "ok",
+      "status": 200,
+      "tool_calls": false
+    },
+    {
+      "sequence": 2,
+      "model": "model-b",
+      "behavior": "ok",
+      "status": 200,
+      "tool_calls": false
+    },
+    {
+      "sequence": 3,
+      "model": "model-a",
+      "behavior": "ok",
+      "status": 200,
+      "tool_calls": false
+    },
+    {
+      "sequence": 4,
+      "model": "model-a",
+      "behavior": "ok",
+      "status": 200,
+      "tool_calls": false
+    }
+  ],
+  "bindings": [
+    {
+      "key": "binding:ses_e8680bf15ffebbBEjYVCPOwmU0",
+      "value": {
+        "sessionID": "ses_e8680bf15ffebbBEjYVCPOwmU0",
+        "mode": "fixed",
+        "source": "adopted-unbound",
+        "model": "model-b",
+        "recoveryModel": "model-b",
+        "createdAt": 1793039745263,
+        "updatedAt": 1793039745263
+      }
+    },
+    {
+      "key": "binding:ses_e8680bf57ffeePsf8Vkeq3IcA8",
+      "value": {
+        "sessionID": "ses_e8680bf57ffeePsf8Vkeq3IcA8",
+        "mode": "tier",
+        "source": "marker",
+        "tier": "standard",
+        "pool": [
+          "model-a",
+          "model-b"
+        ],
+        "selected": "model-a",
+        "attempted": [
+          "model-a"
+        ],
+        "recoveryModel": "model-a",
+        "recoveryTierSnapshot": [
+          "model-a",
+          "model-b"
+        ],
+        "createdAt": 1793039745199,
+        "updatedAt": 1793039745199
+      }
+    }
+  ],
+  "source_vs_observed": {
+    "source": "no fake provider request may contain a tier marker",
+    "observed": "every provider request used a configured concrete model"
+  },
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

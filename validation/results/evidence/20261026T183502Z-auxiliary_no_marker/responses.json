@@ -1,0 +1,37 @@
+[
+  {
+    "sequence": 1,
+    "model": "model-a",
+    "behavior": "ok",
+    "status": 200,
+    "tool_calls": false
+  },
+  {
+    "sequence": 2,
+    "model": "model-a",
+    "behavior": "ok",
+    "status": 200,
+    "tool_calls": false
+  },
+  {
+    "sequence": 3,
+    "model": "model-a",
+    "behavior": "ok",
+    "status": 200,
+    "tool_calls": false
+  },
+  {
+    "sequence": 4,
+    "model": "model-a",
+    "behavior": "ok",
+    "status": 200,
+    "tool_calls": false
+  },
+  {
+    "sequence": 5,
+    "model": "model-a",
+    "behavior": "ok",
+    "status": 200,
+    "tool_calls": false
+  }
+]

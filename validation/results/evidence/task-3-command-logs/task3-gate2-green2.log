@@ -1,0 +1,7 @@
+PASS post_config_tier_beats_model: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T162300Z-post_config_tier_beats_model
+PASS agent_model_without_tier_is_fixed: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T162300Z-agent_model_without_tier_is_fixed
+PASS invocation_beats_tier: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T162300Z-invocation_beats_tier
+FAIL picker_marker_beats_agent_tier: AssertionError: prompt hook for 'GATE2 PICKER TIER' not met within 30s
+PASS reload_preserves_precedence: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T162300Z-reload_preserves_precedence
+PASS noninteractive_aux_no_marker: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T162300Z-noninteractive_aux_no_marker
+GATE 2 FAIL — record the failing case and continue safely

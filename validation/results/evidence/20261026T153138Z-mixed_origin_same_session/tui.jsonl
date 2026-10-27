@@ -1,0 +1,13 @@
+{"event":"setup"}
+{"event":"intercept","agent":"gate1","providerID":"fake","modelID":"tier-lowCost","variant":null,"tier":"lowCost","agentModel":"fake/tier-lowCost"}
+{"event":"choice","choice":"continue"}
+{"event":"tagged","tagged":true,"modelID":"tier-lowCost","variant":"modeltier-terminal-origin"}
+{"event":"cleared","modelID":"tier-lowCost"}
+{"event":"intercept","agent":"gate1","providerID":"fake","modelID":"model-c","variant":null,"tier":"lowCost","agentModel":"fake/tier-lowCost"}
+{"event":"choice","choice":"continue"}
+{"event":"tagged","tagged":true,"modelID":"model-c","variant":"modeltier-terminal-origin"}
+{"event":"cleared","modelID":"model-c"}
+{"event":"intercept","agent":"gate1","providerID":"fake","modelID":"model-c","variant":null,"tier":"lowCost","agentModel":"fake/tier-lowCost"}
+{"event":"choice","choice":"continue"}
+{"event":"tagged","tagged":true,"modelID":"model-c","variant":"modeltier-terminal-origin"}
+{"event":"cleared","modelID":"model-c"}

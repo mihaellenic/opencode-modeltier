@@ -1,0 +1,6 @@
+{"event":"overlay_registered","phase":"setup"}
+{"event":"overlay_registered","phase":"post-config","reason":"agent.updated"}
+{"event":"overlay_registered","phase":"setup"}
+{"event":"overlay_registered","phase":"post-config","reason":"agent.updated"}
+{"event":"prompt","sessionID":"ses_e86fec71dffe02pg2pf5ESgiaF","messageID":"msg_1790138ef001sg7WJVCy6OKFaH","agent":"worker","agentTier":"standard","agentModel":"fake/model-c","effectiveAgentModel":{"id":"model-c","providerID":"fake"},"text":"\"GATE2 RELOAD TIER\"","observedModel":null,"origin":"native","action":"resolve-tier","tier":"standard","resolvedModel":{"providerID":"fake","id":"model-a"}}
+{"event":"title","sessionID":"ses_e86fec71dffe02pg2pf5ESgiaF","model":{"id":"model-a","providerID":"fake","variant":"default"}}

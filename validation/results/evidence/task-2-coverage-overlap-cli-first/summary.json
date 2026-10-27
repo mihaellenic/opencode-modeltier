@@ -1,0 +1,60 @@
+{
+  "probe": "controlled overlapping TUI/CLI admissions on one session at a prompt-hook barrier",
+  "barrier_files": [
+    "active",
+    "entered-msg_178cfd521001jXWpRVpudYsjPq",
+    "entered-msg_178cfd543001I54Qw3bm1u54N7",
+    "release-msg_178cfd521001jXWpRVpudYsjPq"
+  ],
+  "hooks": [
+    {
+      "event": "prompt",
+      "sessionID": "ses_e8730426cffeMUmLgrM3Ueyo4O",
+      "parentID": null,
+      "agent": "gate1",
+      "agentTier": "lowCost",
+      "agentModel": "fake/tier-lowCost",
+      "text": "GATE1 OVERLAP SETUP",
+      "observedModel": {
+        "id": "tier-lowCost",
+        "providerID": "fake",
+        "variant": "modeltier-terminal-origin"
+      },
+      "origin": "tui",
+      "action": "resolve-tier",
+      "tier": "lowCost",
+      "resolvedModel": {
+        "providerID": "fake",
+        "id": "model-b"
+      }
+    },
+    {
+      "event": "prompt",
+      "sessionID": "ses_e8730426cffeMUmLgrM3Ueyo4O",
+      "parentID": null,
+      "agent": "gate1",
+      "agentTier": "lowCost",
+      "agentModel": "fake/tier-lowCost",
+      "text": "\"GATE1 OVERLAP CLI FIRST\"",
+      "observedModel": {
+        "id": "model-c",
+        "providerID": "fake",
+        "variant": "modeltier-terminal-origin"
+      },
+      "origin": "tui",
+      "action": "strip-origin",
+      "tier": null,
+      "resolvedModel": {
+        "providerID": "fake",
+        "id": "model-c"
+      }
+    }
+  ],
+  "requests": [
+    "model-b",
+    "model-c"
+  ],
+  "observed": "CLI prompt admitted first and paused in hook; TUI confirm then failed with HTTP 500; CLI hook read TUI tagged model-c and dispatched model-c although its explicit -m intent was model-a.",
+  "expected": "TUI intent model-c and CLI intent model-a each dispatch exactly their own model; TUI origin tui, CLI origin cli.",
+  "verdict": "fail"
+}

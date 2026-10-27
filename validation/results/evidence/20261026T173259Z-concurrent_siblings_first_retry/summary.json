@@ -1,0 +1,236 @@
+{
+  "gate": 3,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate3-concurrent-ryibzb49",
+  "case": "concurrent_siblings_first_retry",
+  "parent_session": "ses_e86ba2d39ffem8vlDYlSAcGZUF",
+  "exit": 0,
+  "stdout": "FAKE_OK\n",
+  "stderr": "\u001b[0m\n> build \u00b7 model-a\n\u001b[0m\u2713 \u001b[0mGate 3 sibling A \u001b[90mWorker Agent\u001b[0m\n\u001b[0m\u2713 \u001b[0mGate 3 sibling B \u001b[90mWorker Agent\u001b[0m\n",
+  "bindings": [
+    {
+      "token": "MT3-A",
+      "reservation": {
+        "at": 1793035981661,
+        "event": "reservation_created",
+        "requestID": "mt3-1-1793035981660",
+        "invocationKey": "ses_e86ba2d39ffem8vlDYlSAcGZUF|msg_17945d33e001SqAV65RW9slV1e|call_gate3_a",
+        "parentSessionID": "ses_e86ba2d39ffem8vlDYlSAcGZUF",
+        "messageID": "msg_17945d33e001SqAV65RW9slV1e",
+        "callID": "call_gate3_a",
+        "token": "MT3-A",
+        "agent": "worker",
+        "tier": "standard",
+        "model": "model-b",
+        "prompt": "MT3-A"
+      },
+      "attach": {
+        "at": 1793035981669,
+        "event": "reservation_attached",
+        "token": "MT3-A",
+        "requestID": "mt3-1-1793035981660",
+        "sessionID": "ses_e86ba2ca0ffeVpkhfD4GTl5fVP",
+        "messageID": "msg_17945d365001Zk5ER4UDEG6jnV",
+        "parentSessionID": "ses_e86ba2d39ffem8vlDYlSAcGZUF",
+        "model": {
+          "id": "model-b",
+          "providerID": "fake",
+          "variant": "default"
+        },
+        "reservationModel": "model-b",
+        "promptText": "You are a subagent spawned by another session.\nMT3-A"
+      },
+      "sessionID": "ses_e86ba2ca0ffeVpkhfD4GTl5fVP",
+      "request_sequences": [
+        2,
+        4
+      ],
+      "provider_models": [
+        "model-b",
+        "model-b"
+      ],
+      "request_models": [
+        "model-b",
+        "model-b"
+      ],
+      "retry_models": [
+        "model-b"
+      ],
+      "retry_attempts": [
+        2
+      ],
+      "messageID": "msg_17945d365001Zk5ER4UDEG6jnV",
+      "context_user_texts": [
+        "You are a subagent spawned by another session.\nMT3-A"
+      ]
+    },
+    {
+      "token": "MT3-B",
+      "reservation": {
+        "at": 1793035981664,
+        "event": "reservation_created",
+        "requestID": "mt3-2-1793035981664",
+        "invocationKey": "ses_e86ba2d39ffem8vlDYlSAcGZUF|msg_17945d33e001SqAV65RW9slV1e|call_gate3_b",
+        "parentSessionID": "ses_e86ba2d39ffem8vlDYlSAcGZUF",
+        "messageID": "msg_17945d33e001SqAV65RW9slV1e",
+        "callID": "call_gate3_b",
+        "token": "MT3-B",
+        "agent": "worker",
+        "tier": "standard",
+        "model": "model-b",
+        "prompt": "MT3-B"
+      },
+      "attach": {
+        "at": 1793035981673,
+        "event": "reservation_attached",
+        "token": "MT3-B",
+        "requestID": "mt3-2-1793035981664",
+        "sessionID": "ses_e86ba2c9effetdGkq6xJYM3ND3",
+        "messageID": "msg_17945d368002VPYmCozQDB7FxM",
+        "parentSessionID": "ses_e86ba2d39ffem8vlDYlSAcGZUF",
+        "model": {
+          "id": "model-b",
+          "providerID": "fake",
+          "variant": "default"
+        },
+        "reservationModel": "model-b",
+        "promptText": "You are a subagent spawned by another session.\nMT3-B"
+      },
+      "sessionID": "ses_e86ba2c9effetdGkq6xJYM3ND3",
+      "request_sequences": [
+        3,
+        5
+      ],
+      "provider_models": [
+        "model-b",
+        "model-b"
+      ],
+      "request_models": [
+        "model-b",
+        "model-b"
+      ],
+      "retry_models": [
+        "model-b"
+      ],
+      "retry_attempts": [
+        2
+      ],
+      "messageID": "msg_17945d368002VPYmCozQDB7FxM",
+      "context_user_texts": [
+        "You are a subagent spawned by another session.\nMT3-B"
+      ]
+    }
+  ],
+  "children": [
+    {
+      "id": "ses_e86ba2c9effetdGkq6xJYM3ND3",
+      "parentID": "ses_e86ba2d39ffem8vlDYlSAcGZUF",
+      "projectID": "8c738072ac1db056d0569326611df7b72f966201",
+      "agent": "worker",
+      "model": {
+        "id": "model-b",
+        "providerID": "fake",
+        "variant": "default"
+      },
+      "cost": 0,
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "reasoning": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      },
+      "outcome": "succeeded",
+      "time": {
+        "created": 1793035981671,
+        "updated": 1793035984059,
+        "idle": 1793035984060
+      },
+      "title": "Gate 3 sibling B",
+      "location": {
+        "directory": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate3-concurrent-ryibzb49/project"
+      }
+    },
+    {
+      "id": "ses_e86ba2ca0ffeVpkhfD4GTl5fVP",
+      "parentID": "ses_e86ba2d39ffem8vlDYlSAcGZUF",
+      "projectID": "8c738072ac1db056d0569326611df7b72f966201",
+      "agent": "worker",
+      "model": {
+        "id": "model-b",
+        "providerID": "fake",
+        "variant": "default"
+      },
+      "cost": 0,
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "reasoning": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      },
+      "outcome": "succeeded",
+      "time": {
+        "created": 1793035981667,
+        "updated": 1793035983712,
+        "idle": 1793035983714
+      },
+      "title": "Gate 3 sibling A",
+      "location": {
+        "directory": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate3-concurrent-ryibzb49/project"
+      }
+    }
+  ],
+  "retry_overlap": {
+    "first_attempt_sequences": [
+      2,
+      3
+    ],
+    "second_attempt_sequences": [
+      4,
+      5
+    ]
+  },
+  "execute_after": [
+    {
+      "at": 1793035983716,
+      "event": "execute_after",
+      "token": "MT3-A",
+      "sessionID": "ses_e86ba2d39ffem8vlDYlSAcGZUF",
+      "messageID": "msg_17945d33e001SqAV65RW9slV1e",
+      "callID": "call_gate3_a",
+      "status": "completed",
+      "error": null,
+      "outputStatus": "completed"
+    },
+    {
+      "at": 1793035984061,
+      "event": "execute_after",
+      "token": "MT3-B",
+      "sessionID": "ses_e86ba2d39ffem8vlDYlSAcGZUF",
+      "messageID": "msg_17945d33e001SqAV65RW9slV1e",
+      "callID": "call_gate3_b",
+      "status": "completed",
+      "error": null,
+      "outputStatus": "completed"
+    }
+  ],
+  "requests": [
+    "model-a",
+    "model-b",
+    "model-b",
+    "model-b",
+    "model-b",
+    "model-a"
+  ],
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

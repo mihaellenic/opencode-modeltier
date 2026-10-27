@@ -1,0 +1,217 @@
+{
+  "gate": 6,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate6-variability-t3yurxor",
+  "case": "variability_sample",
+  "sessions": [
+    {
+      "session": "ses_e8681ab1dffebNjtWQGoOWsDOm",
+      "selected": "model-b",
+      "pool": [
+        "model-a",
+        "model-b",
+        "model-c"
+      ],
+      "provider_models": [
+        "model-b"
+      ]
+    },
+    {
+      "session": "ses_e8681aa35ffeYFCRZDfwRknUsq",
+      "selected": "model-c",
+      "pool": [
+        "model-a",
+        "model-b",
+        "model-c"
+      ],
+      "provider_models": [
+        "model-c"
+      ]
+    },
+    {
+      "session": "ses_e8681a9e9ffe05CULY8P2vYfHP",
+      "selected": "model-a",
+      "pool": [
+        "model-a",
+        "model-b",
+        "model-c"
+      ],
+      "provider_models": [
+        "model-a"
+      ]
+    },
+    {
+      "session": "ses_e8681a9a2ffesxXRFqd8v250Vj",
+      "selected": "model-b",
+      "pool": [
+        "model-a",
+        "model-b",
+        "model-c"
+      ],
+      "provider_models": [
+        "model-b"
+      ]
+    },
+    {
+      "session": "ses_e8681a95dffeORLmRNcTOAAu9s",
+      "selected": "model-c",
+      "pool": [
+        "model-a",
+        "model-b",
+        "model-c"
+      ],
+      "provider_models": [
+        "model-c"
+      ]
+    }
+  ],
+  "selected_values": [
+    "model-a",
+    "model-b",
+    "model-c"
+  ],
+  "seed": "7",
+  "bindings": [
+    {
+      "key": "binding:ses_e8681a95dffeORLmRNcTOAAu9s",
+      "value": {
+        "sessionID": "ses_e8681a95dffeORLmRNcTOAAu9s",
+        "mode": "tier",
+        "source": "marker",
+        "tier": "standard",
+        "pool": [
+          "model-a",
+          "model-b",
+          "model-c"
+        ],
+        "selected": "model-c",
+        "attempted": [
+          "model-c"
+        ],
+        "recoveryModel": "model-c",
+        "recoveryTierSnapshot": [
+          "model-a",
+          "model-b",
+          "model-c"
+        ],
+        "createdAt": 1793039685287,
+        "updatedAt": 1793039685287
+      }
+    },
+    {
+      "key": "binding:ses_e8681a9a2ffesxXRFqd8v250Vj",
+      "value": {
+        "sessionID": "ses_e8681a9a2ffesxXRFqd8v250Vj",
+        "mode": "tier",
+        "source": "marker",
+        "tier": "standard",
+        "pool": [
+          "model-a",
+          "model-b",
+          "model-c"
+        ],
+        "selected": "model-b",
+        "attempted": [
+          "model-b"
+        ],
+        "recoveryModel": "model-b",
+        "recoveryTierSnapshot": [
+          "model-a",
+          "model-b",
+          "model-c"
+        ],
+        "createdAt": 1793039685219,
+        "updatedAt": 1793039685219
+      }
+    },
+    {
+      "key": "binding:ses_e8681a9e9ffe05CULY8P2vYfHP",
+      "value": {
+        "sessionID": "ses_e8681a9e9ffe05CULY8P2vYfHP",
+        "mode": "tier",
+        "source": "marker",
+        "tier": "standard",
+        "pool": [
+          "model-a",
+          "model-b",
+          "model-c"
+        ],
+        "selected": "model-a",
+        "attempted": [
+          "model-a"
+        ],
+        "recoveryModel": "model-a",
+        "recoveryTierSnapshot": [
+          "model-a",
+          "model-b",
+          "model-c"
+        ],
+        "createdAt": 1793039685147,
+        "updatedAt": 1793039685147
+      }
+    },
+    {
+      "key": "binding:ses_e8681aa35ffeYFCRZDfwRknUsq",
+      "value": {
+        "sessionID": "ses_e8681aa35ffeYFCRZDfwRknUsq",
+        "mode": "tier",
+        "source": "marker",
+        "tier": "standard",
+        "pool": [
+          "model-a",
+          "model-b",
+          "model-c"
+        ],
+        "selected": "model-c",
+        "attempted": [
+          "model-c"
+        ],
+        "recoveryModel": "model-c",
+        "recoveryTierSnapshot": [
+          "model-a",
+          "model-b",
+          "model-c"
+        ],
+        "createdAt": 1793039685072,
+        "updatedAt": 1793039685072
+      }
+    },
+    {
+      "key": "binding:ses_e8681ab1dffebNjtWQGoOWsDOm",
+      "value": {
+        "sessionID": "ses_e8681ab1dffebNjtWQGoOWsDOm",
+        "mode": "tier",
+        "source": "marker",
+        "tier": "standard",
+        "pool": [
+          "model-a",
+          "model-b",
+          "model-c"
+        ],
+        "selected": "model-b",
+        "attempted": [
+          "model-b"
+        ],
+        "recoveryModel": "model-b",
+        "recoveryTierSnapshot": [
+          "model-a",
+          "model-b",
+          "model-c"
+        ],
+        "createdAt": 1793039684842,
+        "updatedAt": 1793039684843
+      }
+    }
+  ],
+  "source_vs_observed": {
+    "source": "repeated new sessions can select more than one configured pool member",
+    "observed": "selected values ['model-a', 'model-b', 'model-c'] across five sessions",
+    "boundary": "injected controllable randomness proves variability only, not distribution quality"
+  },
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

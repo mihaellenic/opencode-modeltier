@@ -1,0 +1,74 @@
+{
+  "gate": 5,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate5-disconnect-95nlv8yt",
+  "case": "disconnect_cancels",
+  "session": "ses_e868bb292ffeHKHWRdM1YTmWwx",
+  "pending": {
+    "requestID": "mt5-1-1793039031746",
+    "kind": "prompt",
+    "sessionID": "ses_e868bb292ffeHKHWRdM1YTmWwx",
+    "originSessionID": "ses_e868bb292ffeHKHWRdM1YTmWwx",
+    "originClientID": "tui-disconnect",
+    "agent": "invalid",
+    "tier": "missingTier",
+    "promptText": "MT5-DISCONNECT original prompt",
+    "options": [
+      {
+        "kind": "tier",
+        "tier": "standard",
+        "model": "model-a",
+        "title": "Tier standard -> model-a",
+        "description": "Replacement pool: model-a, model-b"
+      },
+      {
+        "kind": "tier",
+        "tier": "lowCost",
+        "model": "model-b",
+        "title": "Tier lowCost -> model-b",
+        "description": "Replacement pool: model-b"
+      },
+      {
+        "kind": "model",
+        "model": "model-a",
+        "title": "Model model-a",
+        "description": "Concrete replacement model"
+      },
+      {
+        "kind": "model",
+        "model": "model-b",
+        "title": "Model model-b",
+        "description": "Concrete replacement model"
+      },
+      {
+        "kind": "model",
+        "model": "model-c",
+        "title": "Model model-c",
+        "description": "Concrete replacement model"
+      }
+    ],
+    "createdAt": 1793039031746,
+    "notice": {
+      "agent": "invalid",
+      "tier": "missingTier",
+      "message": "Agent invalid references undefined or empty modelTier \"missingTier\". Choose a tier or concrete model; the original request stays pending."
+    }
+  },
+  "close_seconds": 0.7340317500056699,
+  "cancellation_seconds": 5.109497333993204,
+  "bounded_window_seconds": 7.5,
+  "provider_requests_after_wait": [],
+  "inbox_after": [],
+  "pending_after": [],
+  "source_vs_observed": {
+    "source": "TUI disconnect cancels the affected execution",
+    "observed": "heartbeat detected disconnect in 5.11s; no late dispatch",
+    "policy_boundary": "evidence-only bounded window, not a shipping timeout"
+  },
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "gate": 3,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate3-existing-cahz0jiu",
+  "case": "existing_child_sticky",
+  "parent_session": "ses_e86b9e881ffeOVz8dOS3d5NKC8",
+  "existing_child": {
+    "id": "ses_e86b9e7aaffe4eTrQNlG9iKnY7",
+    "parentID": "ses_e86b9e881ffeOVz8dOS3d5NKC8",
+    "projectID": "29285cbc174b242f6dde3933333eeb3360e06e78",
+    "agent": "worker",
+    "model": {
+      "id": "model-c",
+      "providerID": "fake",
+      "variant": "default"
+    },
+    "cost": 0,
+    "tokens": {
+      "input": 0,
+      "output": 0,
+      "reasoning": 0,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "time": {
+      "created": 1793035999323,
+      "updated": 1793035999323
+    },
+    "title": "Gate 3 existing child",
+    "location": {
+      "directory": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate3-existing-cahz0jiu/project"
+    }
+  },
+  "exit": 0,
+  "stdout": "FAKE_OK\n",
+  "stderr": "\u001b[0m\n> build \u00b7 model-a\n\u001b[0m\u2713 \u001b[0mGate 3 existing child \u001b[90mWorker Agent\u001b[0m\n",
+  "sticky": [
+    {
+      "at": 1793035999470,
+      "event": "existing_child_sticky",
+      "requestID": "mt3-1-1793035999469",
+      "invocationKey": "ses_e86b9e881ffeOVz8dOS3d5NKC8|msg_1794618d8001KsBrbBzcUZnwIw|call_gate3_existing",
+      "token": "MT3-STICKY",
+      "sessionID": "ses_e86b9e7aaffe4eTrQNlG9iKnY7",
+      "model": {
+        "id": "model-c",
+        "providerID": "fake",
+        "variant": "default"
+      }
+    }
+  ],
+  "child_prompt": [
+    {
+      "at": 1793035999471,
+      "event": "child_prompt_without_reservation",
+      "token": "MT3-STICKY",
+      "sessionID": "ses_e86b9e7aaffe4eTrQNlG9iKnY7",
+      "messageID": "msg_1794618ef002j5dCQ4h0Z3RCCr",
+      "parentSessionID": "ses_e86b9e881ffeOVz8dOS3d5NKC8",
+      "model": {
+        "id": "model-c",
+        "providerID": "fake",
+        "variant": "default"
+      },
+      "promptText": "MT3-STICKY"
+    }
+  ],
+  "children": [
+    {
+      "id": "ses_e86b9e7aaffe4eTrQNlG9iKnY7",
+      "parentID": "ses_e86b9e881ffeOVz8dOS3d5NKC8",
+      "projectID": "29285cbc174b242f6dde3933333eeb3360e06e78",
+      "agent": "worker",
+      "model": {
+        "id": "model-c",
+        "providerID": "fake",
+        "variant": "default"
+      },
+      "cost": 0,
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "reasoning": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      },
+      "outcome": "succeeded",
+      "time": {
+        "created": 1793035999323,
+        "updated": 1793035999495,
+        "idle": 1793035999496
+      },
+      "title": "Gate 3 existing child",
+      "location": {
+        "directory": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate3-existing-cahz0jiu/project"
+      }
+    }
+  ],
+  "execute_after": [
+    {
+      "at": 1793035999497,
+      "event": "execute_after",
+      "token": "MT3-STICKY",
+      "sessionID": "ses_e86b9e881ffeOVz8dOS3d5NKC8",
+      "messageID": "msg_1794618d8001KsBrbBzcUZnwIw",
+      "callID": "call_gate3_existing",
+      "status": "completed",
+      "error": null,
+      "outputStatus": "completed"
+    }
+  ],
+  "requests": [
+    "model-a",
+    "model-c",
+    "model-a"
+  ],
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

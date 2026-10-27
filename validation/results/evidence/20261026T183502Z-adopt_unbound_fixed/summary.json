@@ -1,0 +1,74 @@
+{
+  "gate": 6,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate6-adopt-muh_cdye",
+  "case": "adopt_unbound_fixed",
+  "session": "ses_e86814a5effercKjH4Cdwi04m8",
+  "pre_plugin_session": {
+    "id": "ses_e86814a5effercKjH4Cdwi04m8",
+    "projectID": "5e4f43811aac982cba9b2e7114d6ab8f01d438ae",
+    "agent": "worker",
+    "model": {
+      "id": "model-c",
+      "providerID": "fake",
+      "variant": "default"
+    },
+    "cost": 0,
+    "tokens": {
+      "input": 0,
+      "output": 0,
+      "reasoning": 0,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "time": {
+      "created": 1793039709725,
+      "updated": 1793039709725
+    },
+    "title": "Gate 6 unbound adoption",
+    "location": {
+      "directory": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate6-adopt-muh_cdye/project"
+    }
+  },
+  "binding": {
+    "sessionID": "ses_e86814a5effercKjH4Cdwi04m8",
+    "mode": "fixed",
+    "source": "adopted-unbound",
+    "model": "model-c",
+    "recoveryModel": "model-c",
+    "createdAt": 1793039710218,
+    "updatedAt": 1793039710218
+  },
+  "provider_models": [
+    "model-c",
+    "model-c"
+  ],
+  "corrupt_error": {
+    "status": 500,
+    "body": ""
+  },
+  "diagnosed": [
+    {
+      "at": 1793039710502,
+      "event": "binding_missing_diagnosed",
+      "sessionID": "ses_e86814a5effercKjH4Cdwi04m8",
+      "model": "model-c",
+      "reason": "managed-session-binding-removed"
+    }
+  ],
+  "binding_after_corruption": null,
+  "bindings": [],
+  "source_vs_observed": {
+    "source": "never-managed concrete session is adopted fixed; managed missing binding is diagnosed, not reconstructed",
+    "observed": "model-c adopted without reroll; storage removal made the next prompt fail closed",
+    "boundary": "corruption uses the fixture's public plugin-storage RPC, not direct database access"
+  },
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

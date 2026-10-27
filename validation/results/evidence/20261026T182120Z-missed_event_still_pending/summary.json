@@ -1,0 +1,56 @@
+{
+  "gate": 5,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate5-missed-qq7zl2lp",
+  "case": "missed_event_still_pending",
+  "session": "ses_e868bd209ffef7m91QxpYXwrN9",
+  "ignored_poll": {
+    "at": 1793039024037,
+    "event": "pending_poll_ignored",
+    "requestID": "mt5-1-1793039023803",
+    "clientID": "tui-missed-event",
+    "sessionID": "ses_e868bd209ffef7m91QxpYXwrN9",
+    "notice": {
+      "agent": "invalid",
+      "tier": "missingTier",
+      "message": "Agent invalid references undefined or empty modelTier \"missingTier\". Choose a tier or concrete model; the original request stays pending."
+    }
+  },
+  "dialog": {
+    "at": 1793039024324,
+    "event": "dialog_open",
+    "requestID": "mt5-1-1793039023803",
+    "clientID": "tui-missed-event",
+    "originSessionID": "ses_e868bd209ffef7m91QxpYXwrN9",
+    "focusedSessionID": "ses_e868bd209ffef7m91QxpYXwrN9",
+    "kind": "prompt",
+    "notice": {
+      "agent": "invalid",
+      "tier": "missingTier",
+      "message": "Agent invalid references undefined or empty modelTier \"missingTier\". Choose a tier or concrete model; the original request stays pending."
+    },
+    "options": [
+      "Tier standard -> model-a",
+      "Tier lowCost -> model-b",
+      "Model model-a",
+      "Model model-b",
+      "Model model-c"
+    ]
+  },
+  "provider_models": [
+    "model-a"
+  ],
+  "inbox": [],
+  "pending_after": [],
+  "source_vs_observed": {
+    "source": "ignoring an ephemeral event must not lose the pending request",
+    "observed": "dialog recovered on the next pending poll; one admission",
+    "api_boundary": "RPC declares events: {} on 2.1.4; retrieval is poll-based"
+  },
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

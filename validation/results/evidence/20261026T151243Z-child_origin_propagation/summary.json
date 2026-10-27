@@ -1,0 +1,72 @@
+{
+  "gate": 1,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate1-child-enjmwwd2",
+  "case": "child_origin_propagation",
+  "spawns": [
+    {
+      "event": "spawn",
+      "parentSessionID": "ses_e8739ca83ffeBThTSBv17iljld",
+      "childSessionID": "ses_e8739ca58ffeZrOazUAPAfx7Xv",
+      "childAgent": "child-worker",
+      "childModel": {
+        "providerID": "fake",
+        "id": "tier-standard"
+      }
+    }
+  ],
+  "hooks": [
+    {
+      "event": "prompt",
+      "sessionID": "ses_e8739ca83ffeBThTSBv17iljld",
+      "parentID": null,
+      "agent": "gate1-parent",
+      "agentTier": "lowCost",
+      "agentModel": "fake/tier-lowCost",
+      "text": "GATE1 CHILD PARENT",
+      "observedModel": {
+        "id": "tier-lowCost",
+        "providerID": "fake",
+        "variant": "modeltier-terminal-origin"
+      },
+      "origin": "tui",
+      "action": "resolve-tier",
+      "tier": "lowCost",
+      "resolvedModel": {
+        "providerID": "fake",
+        "id": "model-b"
+      }
+    },
+    {
+      "event": "prompt",
+      "sessionID": "ses_e8739ca58ffeZrOazUAPAfx7Xv",
+      "parentID": "ses_e8739ca83ffeBThTSBv17iljld",
+      "agent": "child-worker",
+      "agentTier": "standard",
+      "agentModel": "fake/tier-standard",
+      "text": "GATE1 CHILD PROMPT",
+      "observedModel": {
+        "id": "tier-standard",
+        "providerID": "fake",
+        "variant": "default"
+      },
+      "origin": "native",
+      "action": "resolve-tier",
+      "tier": "standard",
+      "resolvedModel": {
+        "providerID": "fake",
+        "id": "model-a"
+      }
+    }
+  ],
+  "requests": [
+    "model-a",
+    "model-b"
+  ],
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

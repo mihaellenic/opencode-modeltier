@@ -1,0 +1,120 @@
+{
+  "gate": 6,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate6-partial-9lu8fidv",
+  "case": "partial_output_no_side_effect_replay",
+  "session": "ses_e8681b773ffeV7I9HpHcxr2LTN",
+  "binding": {
+    "sessionID": "ses_e8681b773ffeV7I9HpHcxr2LTN",
+    "mode": "tier",
+    "source": "marker",
+    "tier": "standard",
+    "pool": [
+      "model-a",
+      "model-b"
+    ],
+    "selected": "model-b",
+    "attempted": [
+      "model-a",
+      "model-b"
+    ],
+    "recoveryModel": "model-b",
+    "recoveryTierSnapshot": [
+      "model-a",
+      "model-b"
+    ],
+    "createdAt": 1793039681685,
+    "updatedAt": 1793039681985
+  },
+  "fallback": {
+    "at": 1793039681986,
+    "event": "fallback_selected",
+    "sessionID": "ses_e8681b773ffeV7I9HpHcxr2LTN",
+    "from": "model-a",
+    "model": "model-b",
+    "attempted": [
+      "model-a",
+      "model-b"
+    ],
+    "error": "local test rate limit after partial output",
+    "attempt": 2
+  },
+  "side_effect_lines": [
+    "{\"token\":\"gate6-side-effect-1\",\"sessionID\":\"ses_e8681b773ffeV7I9HpHcxr2LTN\",\"at\":1793039681904}"
+  ],
+  "partial_response": {
+    "sequence": 2,
+    "model": "model-a",
+    "behavior": "partial_then_rate_limit",
+    "status": 200,
+    "partial_text": "PARTIAL",
+    "error_after_partial": true
+  },
+  "request_models": [
+    "model-a",
+    "model-a",
+    "model-b"
+  ],
+  "responses": [
+    {
+      "sequence": 1,
+      "model": "model-a",
+      "behavior": "ok",
+      "status": 200,
+      "tool_calls": true
+    },
+    {
+      "sequence": 2,
+      "model": "model-a",
+      "behavior": "partial_then_rate_limit",
+      "status": 200,
+      "partial_text": "PARTIAL",
+      "error_after_partial": true
+    },
+    {
+      "sequence": 3,
+      "model": "model-b",
+      "behavior": "ok",
+      "status": 200,
+      "tool_calls": false
+    }
+  ],
+  "bindings": [
+    {
+      "key": "binding:ses_e8681b773ffeV7I9HpHcxr2LTN",
+      "value": {
+        "sessionID": "ses_e8681b773ffeV7I9HpHcxr2LTN",
+        "mode": "tier",
+        "source": "marker",
+        "tier": "standard",
+        "pool": [
+          "model-a",
+          "model-b"
+        ],
+        "selected": "model-b",
+        "attempted": [
+          "model-a",
+          "model-b"
+        ],
+        "recoveryModel": "model-b",
+        "recoveryTierSnapshot": [
+          "model-a",
+          "model-b"
+        ],
+        "createdAt": 1793039681685,
+        "updatedAt": 1793039681985
+      }
+    }
+  ],
+  "source_vs_observed": {
+    "source": "a partial-output 429 switches within the pool without replaying a completed tool side effect",
+    "observed": "PARTIAL bytes followed by a 429, model-a to model-b fallback, one side-effect line",
+    "boundary": "the tool is a gate-local fixture held open until the test scripts the 429"
+  },
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

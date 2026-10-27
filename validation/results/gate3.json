@@ -1,0 +1,42 @@
+{
+  "gate": 3,
+  "status": "pass",
+  "cases": [
+    {
+      "name": "concurrent_siblings_first_retry",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T173259Z-concurrent_siblings_first_retry",
+      "stop_reason": null
+    },
+    {
+      "name": "foreground_and_background",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T173259Z-foreground_and_background",
+      "stop_reason": null
+    },
+    {
+      "name": "cancel_one_sibling",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T173259Z-cancel_one_sibling",
+      "stop_reason": null
+    },
+    {
+      "name": "interrupt_pending_spawn",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T173259Z-interrupt_pending_spawn",
+      "stop_reason": null
+    },
+    {
+      "name": "explicit_child_model",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T173259Z-explicit_child_model",
+      "stop_reason": null
+    },
+    {
+      "name": "existing_child_sticky",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T173259Z-existing_child_sticky",
+      "stop_reason": null
+    }
+  ]
+}

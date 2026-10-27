@@ -1,0 +1,12 @@
+{
+  "gate": 2,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate2-picker-5dlgvlpl",
+  "error": "AssertionError: {'event': 'prompt', 'sessionID': 'ses_e86fee1e3ffeLpr6kLm2UrRlDA', 'messageID': 'msg_179011e1d001ZfKE8hJxPQkspb', 'agent': 'worker', 'agentTier': 'standard', 'agentModel': 'fake/model-c', 'effectiveAgentModel': {'id': 'model-c', 'providerID': 'fake'}, 'text': 'GATE2 PICKER TIER', 'observedModel': {'id': 'tier-lowCost', 'providerID': 'fake', 'variant': 'default'}, 'origin': 'native', 'action': 'resolve-tier', 'tier': 'lowCost', 'resolvedModel': {'providerID': 'fake', 'id': 'model-b'}}",
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "probe": "controlled overlapping TUI/CLI admissions on one session at a prompt-hook barrier",
+  "barrier_files": [
+    "active",
+    "entered-msg_178cf7f66001651AFGd2NZcPiD",
+    "entered-msg_178cf7ffc001Sq5o2DHpJZE22H",
+    "release-msg_178cf7f66001651AFGd2NZcPiD",
+    "release-msg_178cf7ffc001Sq5o2DHpJZE22H"
+  ],
+  "hooks": [
+    {
+      "event": "prompt",
+      "sessionID": "ses_e87309813ffe4f5Ogfpbp57jjD",
+      "parentID": null,
+      "agent": "gate1",
+      "agentTier": "lowCost",
+      "agentModel": "fake/tier-lowCost",
+      "text": "GATE1 OVERLAP SETUP",
+      "observedModel": {
+        "id": "tier-lowCost",
+        "providerID": "fake",
+        "variant": "modeltier-terminal-origin"
+      },
+      "origin": "tui",
+      "action": "resolve-tier",
+      "tier": "lowCost",
+      "resolvedModel": {
+        "providerID": "fake",
+        "id": "model-b"
+      }
+    },
+    {
+      "event": "prompt",
+      "sessionID": "ses_e87309813ffe4f5Ogfpbp57jjD",
+      "parentID": null,
+      "agent": "gate1",
+      "agentTier": "lowCost",
+      "agentModel": "fake/tier-lowCost",
+      "text": "GATE1 OVERLAP TUI",
+      "observedModel": {
+        "id": "model-a",
+        "providerID": "fake",
+        "variant": "default"
+      },
+      "origin": "cli",
+      "action": "preserve-explicit",
+      "tier": null,
+      "resolvedModel": {
+        "id": "model-a",
+        "providerID": "fake",
+        "variant": "default"
+      }
+    },
+    {
+      "event": "prompt",
+      "sessionID": "ses_e87309813ffe4f5Ogfpbp57jjD",
+      "parentID": null,
+      "agent": "gate1",
+      "agentTier": "lowCost",
+      "agentModel": "fake/tier-lowCost",
+      "text": "\"GATE1 OVERLAP CLI\"",
+      "observedModel": {
+        "id": "model-a",
+        "providerID": "fake",
+        "variant": "default"
+      },
+      "origin": "cli",
+      "action": "preserve-explicit",
+      "tier": null,
+      "resolvedModel": {
+        "id": "model-a",
+        "providerID": "fake",
+        "variant": "default"
+      }
+    }
+  ],
+  "requests": [
+    "model-b",
+    "model-a",
+    "model-a"
+  ],
+  "observed": "TUI prompt committed model-c and paused before reading session state; CLI commit model-a then entered hook; both hooks read model-a; TUI origin became cli and provider used model-a for the TUI prompt.",
+  "expected": "TUI intent model-c with origin tui; CLI intent model-a with origin cli.",
+  "verdict": "fail"
+}

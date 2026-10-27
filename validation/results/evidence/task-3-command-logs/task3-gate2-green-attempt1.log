@@ -1,0 +1,7 @@
+PASS post_config_tier_beats_model: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T161938Z-post_config_tier_beats_model
+PASS agent_model_without_tier_is_fixed: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T161938Z-agent_model_without_tier_is_fixed
+PASS invocation_beats_tier: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T161938Z-invocation_beats_tier
+PASS picker_marker_beats_agent_tier: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T161938Z-picker_marker_beats_agent_tier
+PASS reload_preserves_precedence: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T161938Z-reload_preserves_precedence
+FAIL noninteractive_aux_no_marker: AssertionError: {'label': 'invalid-tier', 'agent': 'gate2-invalid', 'text': 'GATE2 AUX INVALID TIER', 'exit': 0, 'hook': {'event': 'prompt', 'sessionID': 'ses_e86fcfd30ffeNJwCB0ITtz1dsB', 'messageID': 'msg_1790302d3001qiNENUvu71K9TX', 'agent': 'gate2-invalid', 'agentTier': 'missingTier', 'agentModel': None, 'effectiveAgentModel': None, 'text': '"GATE2 AUX INVALID TIER"', 'observedModel': None, 'origin': 'native', 'action': 'preserve-native', 'tier': None, 'resolvedModel': None}, 'main_request_model': 'model-c'}
+GATE 2 FAIL — record the failing case and continue safely

@@ -1,0 +1,66 @@
+{
+  "gate": 6,
+  "status": "pass",
+  "cases": [
+    {
+      "name": "snapshot_survives_restart",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T183527Z-snapshot_survives_restart",
+      "stop_reason": null
+    },
+    {
+      "name": "config_change_does_not_reroll",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T183527Z-config_change_does_not_reroll",
+      "stop_reason": null
+    },
+    {
+      "name": "new_session_uses_new_pool",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T183527Z-new_session_uses_new_pool",
+      "stop_reason": null
+    },
+    {
+      "name": "adopt_unbound_fixed",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T183527Z-adopt_unbound_fixed",
+      "stop_reason": null
+    },
+    {
+      "name": "manual_concrete_override_ends_tier",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T183527Z-manual_concrete_override_ends_tier",
+      "stop_reason": null
+    },
+    {
+      "name": "queued_prompts_same_choice",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T183527Z-queued_prompts_same_choice",
+      "stop_reason": null
+    },
+    {
+      "name": "partial_output_no_side_effect_replay",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T183527Z-partial_output_no_side_effect_replay",
+      "stop_reason": null
+    },
+    {
+      "name": "auxiliary_no_marker",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T183527Z-auxiliary_no_marker",
+      "stop_reason": null
+    },
+    {
+      "name": "variability_sample",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T183527Z-variability_sample",
+      "stop_reason": null
+    },
+    {
+      "name": "no_marker_at_provider",
+      "status": "pass",
+      "evidence": "requests/logs: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T183527Z-no_marker_at_provider",
+      "stop_reason": null
+    }
+  ]
+}

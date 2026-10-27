@@ -1,0 +1,7 @@
+PASS post_config_tier_beats_model: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T162031Z-post_config_tier_beats_model
+PASS agent_model_without_tier_is_fixed: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T162031Z-agent_model_without_tier_is_fixed
+PASS invocation_beats_tier: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T162031Z-invocation_beats_tier
+PASS picker_marker_beats_agent_tier: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T162031Z-picker_marker_beats_agent_tier
+PASS reload_preserves_precedence: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T162031Z-reload_preserves_precedence
+PASS noninteractive_aux_no_marker: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T162031Z-noninteractive_aux_no_marker
+GATE 2 PASS (OpenCode opencode v2.1.4, source v2.1.4)

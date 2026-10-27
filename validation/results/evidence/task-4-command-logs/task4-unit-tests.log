@@ -1,0 +1,24 @@
+test_blank_evidence_is_rejected (test_check_results.CheckResultsTests.test_blank_evidence_is_rejected) ... ok
+test_complete_six_gate_pass_and_calibration (test_check_results.CheckResultsTests.test_complete_six_gate_pass_and_calibration) ... ok
+test_duplicate_case_is_rejected (test_check_results.CheckResultsTests.test_duplicate_case_is_rejected) ... ok
+test_empty_case_list_is_rejected (test_check_results.CheckResultsTests.test_empty_case_list_is_rejected) ... ok
+test_malformed_json_is_rejected (test_check_results.CheckResultsTests.test_malformed_json_is_rejected) ... ok
+test_missing_calibration_is_rejected (test_check_results.CheckResultsTests.test_missing_calibration_is_rejected) ... ok
+test_missing_expected_case_is_rejected (test_check_results.CheckResultsTests.test_missing_expected_case_is_rejected) ... ok
+test_missing_gate_is_rejected (test_check_results.CheckResultsTests.test_missing_gate_is_rejected) ... ok
+test_nonpass_status_is_rejected (test_check_results.CheckResultsTests.test_nonpass_status_is_rejected) ... ok
+test_stop_reason_on_pass_is_rejected (test_check_results.CheckResultsTests.test_stop_reason_on_pass_is_rejected) ... ok
+test_wrong_gate_number_is_rejected (test_check_results.CheckResultsTests.test_wrong_gate_number_is_rejected) ... ok
+test_evidence_failure_still_cleans_workspace_and_shuts_down_provider (test_evidence_cleanup.EvidenceCleanupTests.test_evidence_failure_still_cleans_workspace_and_shuts_down_provider) ... ok
+test_first_request_rate_limit_is_per_token_and_last_user_only (test_fake_provider_scripting.FakeProviderScriptingTests.test_first_request_rate_limit_is_per_token_and_last_user_only) ... ok
+test_tool_call_scripts_support_multiple_calls (test_fake_provider_scripting.FakeProviderScriptingTests.test_tool_call_scripts_support_multiple_calls) ... ok
+test_tool_call_trigger_does_not_replay_on_later_user_notification (test_fake_provider_scripting.FakeProviderScriptingTests.test_tool_call_trigger_does_not_replay_on_later_user_notification) ... ok
+test_cleanup_timeout_leaves_no_marked_child (test_guard.GuardTests.test_cleanup_timeout_leaves_no_marked_child) ... ok
+test_database_outside_root_is_rejected (test_guard.GuardTests.test_database_outside_root_is_rejected) ... ok
+test_home_outside_root_is_rejected (test_guard.GuardTests.test_home_outside_root_is_rejected) ... ok
+test_second_provider_policy_is_rejected (test_guard.GuardTests.test_second_provider_policy_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 1.272s
+
+OK

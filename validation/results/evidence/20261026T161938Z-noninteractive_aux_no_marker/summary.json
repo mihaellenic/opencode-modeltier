@@ -1,0 +1,12 @@
+{
+  "gate": 2,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate2-aux-wq3wrjuq",
+  "error": "AssertionError: {'label': 'invalid-tier', 'agent': 'gate2-invalid', 'text': 'GATE2 AUX INVALID TIER', 'exit': 0, 'hook': {'event': 'prompt', 'sessionID': 'ses_e86fcfd30ffeNJwCB0ITtz1dsB', 'messageID': 'msg_1790302d3001qiNENUvu71K9TX', 'agent': 'gate2-invalid', 'agentTier': 'missingTier', 'agentModel': None, 'effectiveAgentModel': None, 'text': '\"GATE2 AUX INVALID TIER\"', 'observedModel': None, 'origin': 'native', 'action': 'preserve-native', 'tier': None, 'resolvedModel': None}, 'main_request_model': 'model-c'}",
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

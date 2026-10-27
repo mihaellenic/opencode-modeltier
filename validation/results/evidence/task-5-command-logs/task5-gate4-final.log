@@ -1,0 +1,19 @@
+FAIL pool_twelve_first_eleven_fail: AssertionError: same-tier pool was not exhausted exhaustively: attempted 11/12 distinct candidates; missing=['model-12']; exit=1; stderr=[0m
+> gate4 · model-01
+> gate4 · model-02
+> gate4 · model-03
+> gate4 · model-04
+> gate4 · model-05
+> gate4 · model-06
+> gate4 · model-07
+> gate4 · model-08
+> gate4 · model-09
+> gate4 · model-10
+[91m[1mError: [0mlocal test rate limit
+
+PASS no_repeat_duplicate_entries: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T174518Z-no_repeat_duplicate_entries
+PASS catalog_loss_before_context: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T174518Z-catalog_loss_before_context
+PASS catalog_loss_between_tool_steps: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T174518Z-catalog_loss_between_tool_steps
+PASS all_members_unavailable_is_exhaustion: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T174518Z-all_members_unavailable_is_exhaustion
+PASS no_cross_tier: /Users/miha/Projects/opencode/opencode-modeltier/validation/results/evidence/20261026T174518Z-no_cross_tier
+GATE 4 FAIL — record the failing case, impact, and alternative

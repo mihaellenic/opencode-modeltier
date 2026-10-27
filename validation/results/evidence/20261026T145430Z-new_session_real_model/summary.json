@@ -1,0 +1,12 @@
+{
+  "gate": 1,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate1-new-real-vywcc2dr",
+  "error": "AssertionError: TUI condition not met within 30s; output tail:\n+q4d73                                \u2584     \u2588\u2580\u2580\u2588 \u2588\u2580\u2580\u2588 \u2588\u2580\u2580\u2588 \u2588\u2580\u2580\u2584\u2588\u2580\u2580\u2580 \u2588\u2580\u2580\u2588 \u2588\u2580\u2580\u2588 \u2588\u2580\u2580\u2588\u2588  \u2588 \u2588  \u2588 \u2588\u2580\u2580\u2580 \u2588  \u2588\u2588    \u2588  \u2588 \u2588  \u2588 \u2588\u2580\u2580\u2580\u2580\u2580\u2580\u2580 \u2588\u2580\u2580\u2580 \u2580\u2580\u2580\u2580 \u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580 \u2580\u2580\u2580\u2580 \u2580\u2580\u2580\u2580 \u2580\u2580\u2580\u2580\u2503                                                                          \u2503  Ask anything\u2026 \"What is the tech stack of this project?\"                 \u2503                                                                          \u2503                                                                          \u2579\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580~/projectshift+tab agentsctrl+p commands2.1.4\u2503\u2503\u2503\u2503Gate1\u00b7model-aModelTier local fake\u2579\u2503\u2503\u2503\u2503Gate1\u00b7model-aModelTier local fake\u2579\u2503\u2503\u2503\u2503Gate1\u00b7model-aModelTier local fake\u2579\u2503\u2503\u2503\u2503Gate1\u00b7model-aModelTier local fake\u2579\u2503\u2503\u2503\u2503Gate1\u00b7model-aModelTier local fake\u2579\u2503\u2503\u2503\u2503Gate1\u00b7model-aModelTier local fake\u2579\u2503\u2503\u2503\u2503Gate1\u00b7model-aModelTier local fake\u2579\u2503\u2503\u2503\u2503Gate1\u00b7model-aModelTier local fake\u2579\u2503\u2503\u2503\u2503Gate1\u00b7model-aModelTier local fake\u2579\u2503\u2503\u2503\u2503Gate1\u00b7model-aModelTier local fake\u2579",
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

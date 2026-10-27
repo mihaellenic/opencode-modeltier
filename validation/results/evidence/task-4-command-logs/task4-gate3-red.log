@@ -1,0 +1,8 @@
+FAIL concurrent_siblings_first_retry: AssertionError: gate 3 subagent wrapper registration not met within 10s
+FAIL foreground_and_background: AssertionError: gate 3 subagent wrapper registration not met within 10s
+FAIL cancel_one_sibling: AssertionError: gate 3 subagent wrapper registration not met within 10s
+FAIL interrupt_pending_spawn: AssertionError: gate 3 subagent wrapper registration not met within 10s
+FAIL explicit_child_model: AssertionError: gate 3 subagent wrapper registration not met within 10s
+FAIL existing_child_sticky: AssertionError: gate 3 subagent wrapper registration not met within 10s
+GATE 3 FAIL — record the failing case and continue safely
+EXIT:2

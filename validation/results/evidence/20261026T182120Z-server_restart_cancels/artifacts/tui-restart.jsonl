@@ -1,0 +1,9 @@
+{"at":1793039060468,"event":"setup","clientID":"tui-restart","sessionID":"ses_e868b367fffeWL9PKLUCqH9f2v","missFirst":false}
+{"at":1793039060477,"event":"client_ready","clientID":"tui-restart","sessionID":"ses_e868b367fffeWL9PKLUCqH9f2v","response":{"ok":true}}
+{"at":1793039063298,"event":"submit_seen","clientID":"tui-restart","sessionID":"ses_e868b367fffeWL9PKLUCqH9f2v"}
+{"at":1793039063480,"event":"native_submit_dispatch","clientID":"tui-restart","sessionID":"ses_e868b367fffeWL9PKLUCqH9f2v"}
+{"at":1793039063487,"event":"native_submit_dispatched","clientID":"tui-restart","sessionID":"ses_e868b367fffeWL9PKLUCqH9f2v"}
+{"at":1793039063734,"event":"notice","requestID":"mt5-1-1793039063509","agent":"invalid","tier":"missingTier","message":"Agent invalid references undefined or empty modelTier \"missingTier\". Choose a tier or concrete model; the original request stays pending.","originSessionID":"ses_e868b367fffeWL9PKLUCqH9f2v","focusedSessionID":"ses_e868b367fffeWL9PKLUCqH9f2v","kind":"prompt","hint":"Ctrl+G opens the tier/model chooser"}
+{"at":1793039063736,"event":"chooser_available","requestID":"mt5-1-1793039063509","clientID":"tui-restart","originSessionID":"ses_e868b367fffeWL9PKLUCqH9f2v","focusedSessionID":"ses_e868b367fffeWL9PKLUCqH9f2v"}
+{"at":1793039063823,"event":"dialog_open","requestID":"mt5-1-1793039063509","clientID":"tui-restart","originSessionID":"ses_e868b367fffeWL9PKLUCqH9f2v","focusedSessionID":"ses_e868b367fffeWL9PKLUCqH9f2v","kind":"prompt","notice":{"agent":"invalid","tier":"missingTier","message":"Agent invalid references undefined or empty modelTier \"missingTier\". Choose a tier or concrete model; the original request stays pending."},"options":["Tier standard -> model-a","Tier lowCost -> model-b","Model model-a","Model model-b","Model model-c"]}
+{"at":1793039064504,"event":"poll_error","clientID":"tui-restart","error":"TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?"}

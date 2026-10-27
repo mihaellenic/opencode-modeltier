@@ -1,0 +1,12 @@
+{
+  "gate": 2,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate2-reload-ejnv10e8",
+  "error": "AssertionError: post-config overlay registration not met within 30s",
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

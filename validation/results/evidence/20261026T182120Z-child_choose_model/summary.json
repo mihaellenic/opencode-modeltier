@@ -1,0 +1,111 @@
+{
+  "gate": 5,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate5-child-94tll5tg",
+  "case": "child_choose_model",
+  "parent_session": "ses_e868da9eeffegZFtWrWfqan2Bh",
+  "other_session": "ses_e868da9e6ffeI39PlR8G1eIPkE",
+  "pending": {
+    "requestID": "mt5-1-1793038904950",
+    "kind": "child",
+    "sessionID": "ses_e868da9eeffegZFtWrWfqan2Bh",
+    "originSessionID": "ses_e868da9eeffegZFtWrWfqan2Bh",
+    "originClientID": "tui-child-origin",
+    "agent": "child",
+    "tier": "childMissing",
+    "promptText": "MT5-CHILD TOKEN",
+    "options": [
+      {
+        "kind": "tier",
+        "tier": "standard",
+        "model": "model-a",
+        "title": "Tier standard -> model-a",
+        "description": "Replacement pool: model-a, model-b"
+      },
+      {
+        "kind": "tier",
+        "tier": "lowCost",
+        "model": "model-b",
+        "title": "Tier lowCost -> model-b",
+        "description": "Replacement pool: model-b"
+      },
+      {
+        "kind": "model",
+        "model": "model-a",
+        "title": "Model model-a",
+        "description": "Concrete replacement model"
+      },
+      {
+        "kind": "model",
+        "model": "model-b",
+        "title": "Model model-b",
+        "description": "Concrete replacement model"
+      },
+      {
+        "kind": "model",
+        "model": "model-c",
+        "title": "Model model-c",
+        "description": "Concrete replacement model"
+      }
+    ],
+    "createdAt": 1793038904950,
+    "notice": {
+      "agent": "child",
+      "tier": "childMissing",
+      "message": "Agent child references undefined or empty modelTier \"childMissing\". Choose a tier or concrete model; the original request stays pending."
+    }
+  },
+  "origin_dialog": {
+    "at": 1793038905178,
+    "event": "dialog_open",
+    "requestID": "mt5-1-1793038904950",
+    "clientID": "tui-child-origin",
+    "originSessionID": "ses_e868da9eeffegZFtWrWfqan2Bh",
+    "focusedSessionID": "ses_e868da9eeffegZFtWrWfqan2Bh",
+    "kind": "child",
+    "notice": {
+      "agent": "child",
+      "tier": "childMissing",
+      "message": "Agent child references undefined or empty modelTier \"childMissing\". Choose a tier or concrete model; the original request stays pending."
+    },
+    "options": [
+      "Tier standard -> model-a",
+      "Tier lowCost -> model-b",
+      "Model model-a",
+      "Model model-b",
+      "Model model-c"
+    ]
+  },
+  "focused_dialogs": [],
+  "child_provider_models": [
+    "model-c"
+  ],
+  "child_session": "ses_e868d8a99ffeM9CfZGfkaRb3TT",
+  "child_context_texts": [
+    "You are a subagent spawned by another session.\nMT5-CHILD TOKEN"
+  ],
+  "child_delegate": [
+    {
+      "at": 1793038906723,
+      "event": "child_delegate",
+      "requestID": "mt5-1-1793038904950",
+      "sessionID": "ses_e868da9eeffegZFtWrWfqan2Bh",
+      "agent": "child",
+      "model": "model-c",
+      "promptText": "MT5-CHILD TOKEN"
+    }
+  ],
+  "parent_inbox": [],
+  "pending_after": [],
+  "source_vs_observed": {
+    "source": "child invalid tier must route to originating terminal, not focused client",
+    "observed": "origin TUI chose model-c; focused TUI saw no dialog; child dispatched once",
+    "gate3_boundary": "unique fixture token correlation; general invocation association unverified"
+  },
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "gate": 1,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate1-mixed-7tr23l18",
+  "case": "mixed_origin_same_session",
+  "sessionID": "ses_e873c8281ffeg2Z2of0iHUQNSs",
+  "run_seconds": 0.211,
+  "hooks": [
+    {
+      "event": "prompt",
+      "sessionID": "ses_e873c8281ffeg2Z2of0iHUQNSs",
+      "parentID": null,
+      "agent": "gate1",
+      "text": "GATE1 MIXED SETUP",
+      "observedModel": {
+        "id": "tier-lowCost",
+        "providerID": "fake",
+        "variant": "modeltier-terminal-origin"
+      },
+      "origin": "tui",
+      "action": "resolve-tier",
+      "tier": "lowCost",
+      "resolvedModel": {
+        "providerID": "fake",
+        "id": "model-b"
+      }
+    },
+    {
+      "event": "prompt",
+      "sessionID": "ses_e873c8281ffeg2Z2of0iHUQNSs",
+      "parentID": null,
+      "agent": "gate1",
+      "text": "\"GATE1 MIXED CLI\"",
+      "observedModel": {
+        "id": "model-a",
+        "providerID": "fake",
+        "variant": "default"
+      },
+      "origin": "cli",
+      "action": "preserve-explicit",
+      "tier": null,
+      "resolvedModel": {
+        "id": "model-a",
+        "providerID": "fake",
+        "variant": "default"
+      }
+    },
+    {
+      "event": "prompt",
+      "sessionID": "ses_e873c8281ffeg2Z2of0iHUQNSs",
+      "parentID": null,
+      "agent": "gate1",
+      "text": "GATE1 MIXED TUI",
+      "observedModel": {
+        "id": "model-c",
+        "providerID": "fake",
+        "variant": "modeltier-terminal-origin"
+      },
+      "origin": "tui",
+      "action": "strip-origin",
+      "tier": null,
+      "resolvedModel": {
+        "providerID": "fake",
+        "id": "model-c"
+      }
+    }
+  ],
+  "requests": [
+    "model-b",
+    "model-a",
+    "model-c"
+  ],
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

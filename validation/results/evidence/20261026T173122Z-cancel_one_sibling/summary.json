@@ -1,0 +1,127 @@
+{
+  "gate": 3,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate3-cancel-3hw8b0uc",
+  "case": "cancel_one_sibling",
+  "parent_session": "ses_e86bb7c41ffe743WpnNHXZtyF2",
+  "exit": 0,
+  "stdout": "FAKE_OK\n",
+  "stderr": "\u001b[0m\n> build \u00b7 model-a\n\u001b[0m\u2713 \u001b[0mGate 3 unaffected sibling \u001b[90mWorker Agent\u001b[0m\n\u001b[0m\u2717 \u001b[0mGate 3 cancelled sibling failed\n\u001b[91m\u001b[1mError: \u001b[0mModelTier: subagent spawn cancelled before delegation. Do not retry without a new user request.\n",
+  "binding": {
+    "token": "MT3-A",
+    "reservation": {
+      "at": 1793035895944,
+      "event": "reservation_created",
+      "requestID": "mt3-1-1793035895944",
+      "invocationKey": "ses_e86bb7c41ffe743WpnNHXZtyF2|msg_17944844500178AI60gr7Fq3oK|call_gate3_keep",
+      "parentSessionID": "ses_e86bb7c41ffe743WpnNHXZtyF2",
+      "messageID": "msg_17944844500178AI60gr7Fq3oK",
+      "callID": "call_gate3_keep",
+      "token": "MT3-A",
+      "agent": "worker",
+      "tier": "standard",
+      "model": "model-b",
+      "prompt": "MT3-A"
+    },
+    "attach": {
+      "at": 1793035895955,
+      "event": "reservation_attached",
+      "token": "MT3-A",
+      "requestID": "mt3-1-1793035895944",
+      "sessionID": "ses_e86bb7b73fferF4KD9t8JubEbY",
+      "messageID": "msg_179448492002izzk6yftvr6yAw",
+      "parentSessionID": "ses_e86bb7c41ffe743WpnNHXZtyF2",
+      "model": {
+        "id": "model-b",
+        "providerID": "fake",
+        "variant": "default"
+      },
+      "reservationModel": "model-b",
+      "promptText": "You are a subagent spawned by another session.\nMT3-A"
+    },
+    "sessionID": "ses_e86bb7b73fferF4KD9t8JubEbY",
+    "request_sequences": [
+      2
+    ],
+    "provider_models": [
+      "model-b"
+    ],
+    "request_models": [
+      "model-b"
+    ],
+    "messageID": "msg_179448492002izzk6yftvr6yAw",
+    "context_user_texts": [
+      "You are a subagent spawned by another session.\nMT3-A"
+    ]
+  },
+  "tool_errors": [
+    {
+      "at": 1793035895980,
+      "event": "execute_after",
+      "token": "MT3-CANCEL",
+      "sessionID": "ses_e86bb7c41ffe743WpnNHXZtyF2",
+      "messageID": "msg_17944844500178AI60gr7Fq3oK",
+      "callID": "call_gate3_cancel",
+      "status": "error",
+      "error": "ModelTier: subagent spawn cancelled before delegation. Do not retry without a new user request.",
+      "outputStatus": null
+    }
+  ],
+  "unaffected_after": [
+    {
+      "at": 1793035895979,
+      "event": "execute_after",
+      "token": "MT3-A",
+      "sessionID": "ses_e86bb7c41ffe743WpnNHXZtyF2",
+      "messageID": "msg_17944844500178AI60gr7Fq3oK",
+      "callID": "call_gate3_keep",
+      "status": "completed",
+      "error": null,
+      "outputStatus": "completed"
+    }
+  ],
+  "children": [
+    {
+      "id": "ses_e86bb7b73fferF4KD9t8JubEbY",
+      "parentID": "ses_e86bb7c41ffe743WpnNHXZtyF2",
+      "projectID": "ff645e362fc82f7669792ff32369da33f28ed1c8",
+      "agent": "worker",
+      "model": {
+        "id": "model-b",
+        "providerID": "fake",
+        "variant": "default"
+      },
+      "cost": 0,
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "reasoning": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      },
+      "outcome": "succeeded",
+      "time": {
+        "created": 1793035895952,
+        "updated": 1793035895976,
+        "idle": 1793035895977
+      },
+      "title": "Gate 3 unaffected sibling",
+      "location": {
+        "directory": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate3-cancel-3hw8b0uc/project"
+      }
+    }
+  ],
+  "requests": [
+    "model-a",
+    "model-b",
+    "model-a"
+  ],
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

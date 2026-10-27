@@ -1,0 +1,42 @@
+{
+  "gate": 3,
+  "status": "fail",
+  "cases": [
+    {
+      "name": "concurrent_siblings_first_retry",
+      "status": "fail",
+      "evidence": "gate 3 case concurrent_siblings_first_retry failed; see evidence directory",
+      "stop_reason": "AssertionError: gate 3 subagent wrapper registration not met within 10s"
+    },
+    {
+      "name": "foreground_and_background",
+      "status": "fail",
+      "evidence": "gate 3 case foreground_and_background failed; see evidence directory",
+      "stop_reason": "AssertionError: gate 3 subagent wrapper registration not met within 10s"
+    },
+    {
+      "name": "cancel_one_sibling",
+      "status": "fail",
+      "evidence": "gate 3 case cancel_one_sibling failed; see evidence directory",
+      "stop_reason": "AssertionError: gate 3 subagent wrapper registration not met within 10s"
+    },
+    {
+      "name": "interrupt_pending_spawn",
+      "status": "fail",
+      "evidence": "gate 3 case interrupt_pending_spawn failed; see evidence directory",
+      "stop_reason": "AssertionError: gate 3 subagent wrapper registration not met within 10s"
+    },
+    {
+      "name": "explicit_child_model",
+      "status": "fail",
+      "evidence": "gate 3 case explicit_child_model failed; see evidence directory",
+      "stop_reason": "AssertionError: gate 3 subagent wrapper registration not met within 10s"
+    },
+    {
+      "name": "existing_child_sticky",
+      "status": "fail",
+      "evidence": "gate 3 case existing_child_sticky failed; see evidence directory",
+      "stop_reason": "AssertionError: gate 3 subagent wrapper registration not met within 10s"
+    }
+  ]
+}

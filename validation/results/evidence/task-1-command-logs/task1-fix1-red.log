@@ -1,0 +1,15 @@
+test_evidence_failure_still_cleans_workspace_and_shuts_down_provider (validation.tests.test_evidence_cleanup.EvidenceCleanupTests.test_evidence_failure_still_cleans_workspace_and_shuts_down_provider) ... FAIL
+
+======================================================================
+FAIL: test_evidence_failure_still_cleans_workspace_and_shuts_down_provider (validation.tests.test_evidence_cleanup.EvidenceCleanupTests.test_evidence_failure_still_cleans_workspace_and_shuts_down_provider)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/miha/Projects/opencode/opencode-modeltier/validation/tests/test_evidence_cleanup.py", line 115, in test_evidence_failure_still_cleans_workspace_and_shuts_down_provider
+    self.assertEqual(workspace.cleanup_calls, 1)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+----------------------------------------------------------------------
+Ran 1 test in 0.007s
+
+FAILED (failures=1)

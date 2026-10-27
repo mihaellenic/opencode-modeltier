@@ -1,0 +1,114 @@
+{
+  "gate": 6,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate6-snapshot-2m9mz_wi",
+  "case": "snapshot_survives_restart",
+  "session": "ses_e86826247ffeXJeHtOp2oroFjr",
+  "binding_before": {
+    "sessionID": "ses_e86826247ffeXJeHtOp2oroFjr",
+    "mode": "tier",
+    "source": "marker",
+    "tier": "standard",
+    "pool": [
+      "model-a",
+      "model-b"
+    ],
+    "selected": "model-a",
+    "attempted": [
+      "model-a"
+    ],
+    "recoveryModel": "model-a",
+    "recoveryTierSnapshot": [
+      "model-a",
+      "model-b"
+    ],
+    "createdAt": 1793039638184,
+    "updatedAt": 1793039638184
+  },
+  "binding_after": {
+    "sessionID": "ses_e86826247ffeXJeHtOp2oroFjr",
+    "mode": "tier",
+    "source": "marker",
+    "tier": "standard",
+    "pool": [
+      "model-a",
+      "model-b"
+    ],
+    "selected": "model-a",
+    "attempted": [
+      "model-a"
+    ],
+    "recoveryModel": "model-a",
+    "recoveryTierSnapshot": [
+      "model-a",
+      "model-b"
+    ],
+    "createdAt": 1793039638184,
+    "updatedAt": 1793039638184
+  },
+  "provider_models": [
+    "model-a",
+    "model-a"
+  ],
+  "restored_rows": [
+    {
+      "at": 1793039638784,
+      "event": "binding_restored",
+      "sessionID": "ses_e86826247ffeXJeHtOp2oroFjr",
+      "tier": "standard",
+      "pool": [
+        "model-a",
+        "model-b"
+      ],
+      "selected": "model-a",
+      "recoveryModel": "model-a",
+      "recoveryTierSnapshot": [
+        "model-a",
+        "model-b"
+      ],
+      "mode": "tier"
+    }
+  ],
+  "model_after": {
+    "id": "model-a",
+    "providerID": "fake",
+    "variant": "default"
+  },
+  "pending_after": [],
+  "bindings": [
+    {
+      "key": "binding:ses_e86826247ffeXJeHtOp2oroFjr",
+      "value": {
+        "sessionID": "ses_e86826247ffeXJeHtOp2oroFjr",
+        "mode": "tier",
+        "source": "marker",
+        "tier": "standard",
+        "pool": [
+          "model-a",
+          "model-b"
+        ],
+        "selected": "model-a",
+        "attempted": [
+          "model-a"
+        ],
+        "recoveryModel": "model-a",
+        "recoveryTierSnapshot": [
+          "model-a",
+          "model-b"
+        ],
+        "createdAt": 1793039638184,
+        "updatedAt": 1793039638184
+      }
+    }
+  ],
+  "source_vs_observed": {
+    "source": "selection and pool snapshot survive a private-server restart and continuation",
+    "observed": "stored binding restored model-a after marker resubmission; no reroll"
+  },
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "model": "fake/model-a",
+  "policies": [
+    {
+      "action": "provider.use",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "provider.use",
+      "resource": "fake",
+      "effect": "allow"
+    }
+  ],
+  "providers": {
+    "fake": {
+      "name": "ModelTier local fake",
+      "env": [
+        "FAKE_API_KEY"
+      ],
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:56257/v1"
+      },
+      "models": {
+        "model-a": {
+          "name": "model-a"
+        },
+        "model-b": {
+          "name": "model-b"
+        }
+      }
+    }
+  },
+  "plugins": [
+    "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate4-duplicates-41tiex4y/project/.opencode/plugins/modeltier"
+  ],
+  "default_agent": "gate4"
+}

@@ -1,0 +1,7 @@
+{"at":1793039732388,"event":"tool_registered","tool":"gate6_side_effect"}
+{"at":1793039732389,"event":"ready","rpc":"modeltier-gate6-sessions","tiers":{"standard":["model-c"],"lowCost":["model-b"]},"models":["model-a","model-b","model-c"],"tiersPath":"/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate6-newpool-5xk9f9r4/project/.opencode/modeltier-tiers.json"}
+{"at":1793039732433,"event":"agent_overlay","phase":"post-config","agent":"worker","tier":"standard","before":null,"effective":{"providerID":"fake","id":"tier-standard"}}
+{"at":1793039732433,"event":"agent_overlay_registered","phase":"post-config"}
+{"at":1793039732433,"event":"agent_overlay","phase":"post-config","agent":"worker","tier":"standard","before":null,"effective":{"providerID":"fake","id":"tier-standard"}}
+{"at":1793039732443,"event":"prompt_enter","sessionID":"ses_e8680f12cffez1NmMWq6OGHYKQ","messageID":"msg_1797f0eda001zJQvrw8jxRlA8p","agent":"worker","text":"MT6-NEWPOOL","model":"tier-standard","markerTier":"standard","managed":false,"bindingMode":null}
+{"at":1793039732445,"event":"binding_created","sessionID":"ses_e8680f12cffez1NmMWq6OGHYKQ","tier":"standard","pool":["model-c"],"selected":"model-c","recoveryModel":"model-c","recoveryTierSnapshot":["model-c"]}

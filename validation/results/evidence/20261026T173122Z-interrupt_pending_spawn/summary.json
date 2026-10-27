@@ -1,0 +1,57 @@
+{
+  "gate": 3,
+  "version": "2.1.4",
+  "source_tag": "v2.1.4",
+  "source_commit": "68bc26b7da1990ce10ffecfbc1e09eb13aa5d824",
+  "root": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-gate3-interrupt-x_5g9wz6",
+  "case": "interrupt_pending_spawn",
+  "parent_session": "ses_e86bb7199ffeMoEa8VvStfdEis",
+  "interrupt_response": {
+    "interrupted": true
+  },
+  "signal_abort": [
+    {
+      "at": 1793035898942,
+      "event": "signal_abort",
+      "token": "MT3-INTERRUPT",
+      "requestID": "mt3-1-1793035898879"
+    }
+  ],
+  "pending_removed": [
+    {
+      "at": 1793035898942,
+      "event": "pending_removed",
+      "token": "MT3-INTERRUPT",
+      "requestID": "mt3-1-1793035898879",
+      "reason": "signal"
+    }
+  ],
+  "execute_before": [
+    {
+      "at": 1793035898878,
+      "event": "execute_before",
+      "token": "MT3-INTERRUPT",
+      "sessionID": "ses_e86bb7199ffeMoEa8VvStfdEis",
+      "messageID": "msg_179448fde0016Lm4j8svJQGoQ4",
+      "callID": "call_gate3_interrupt",
+      "input": {
+        "agent": "worker",
+        "model": null,
+        "sessionID": null,
+        "background": false,
+        "prompt": "MT3-INTERRUPT"
+      }
+    }
+  ],
+  "execute_after": [],
+  "children": [],
+  "run_exit": 1,
+  "run_error": null,
+  "requests": [
+    "model-a"
+  ],
+  "cleanup": {
+    "root_removed": true,
+    "processes": []
+  }
+}

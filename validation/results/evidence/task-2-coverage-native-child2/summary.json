@@ -1,0 +1,59 @@
+{
+  "probe": "native subagent tool invocation with child origin associated to the parent user-message execution",
+  "hooks": [
+    {
+      "event": "prompt",
+      "sessionID": "ses_e872d2aa2ffeAXqYFWcxTOmk1q",
+      "messageID": "msg_178d2d55e001S64IAHrKgwKIpd",
+      "parentID": null,
+      "parentMessageID": null,
+      "parentOrigin": null,
+      "agent": "gate1-parent",
+      "agentTier": "lowCost",
+      "agentModel": "fake/tier-lowCost",
+      "text": "GATE1 NATIVE SPAWN",
+      "observedModel": {
+        "id": "tier-lowCost",
+        "providerID": "fake",
+        "variant": "modeltier-terminal-origin"
+      },
+      "origin": "tui",
+      "action": "resolve-tier",
+      "tier": "lowCost",
+      "resolvedModel": {
+        "providerID": "fake",
+        "id": "model-b"
+      }
+    },
+    {
+      "event": "prompt",
+      "sessionID": "ses_e872d2a49ffevt2vwngtoPVPiV",
+      "messageID": "msg_178d2d5bb002VTs03XOa2dyTgK",
+      "parentID": "ses_e872d2aa2ffeAXqYFWcxTOmk1q",
+      "parentMessageID": "msg_178d2d55e001S64IAHrKgwKIpd",
+      "parentOrigin": "tui",
+      "agent": "child-worker",
+      "agentTier": "standard",
+      "agentModel": "fake/tier-standard",
+      "text": "You are a subagent spawned by another session.\nGATE1 NATIVE CHILD TASK",
+      "observedModel": {
+        "id": "tier-standard",
+        "providerID": "fake",
+        "variant": "default"
+      },
+      "origin": "native",
+      "action": "resolve-tier",
+      "tier": "standard",
+      "resolvedModel": {
+        "providerID": "fake",
+        "id": "model-a"
+      }
+    }
+  ],
+  "requests": [
+    "model-b",
+    "model-a",
+    "model-b"
+  ],
+  "verdict": "pass"
+}

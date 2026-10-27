@@ -1,0 +1,10 @@
+{"at":1793038891316,"event":"setup","clientID":"tui-main-model","sessionID":"ses_e868dcbecffeemcTGq7U9W0IcT","missFirst":false}
+{"at":1793038891327,"event":"client_ready","clientID":"tui-main-model","sessionID":"ses_e868dcbecffeemcTGq7U9W0IcT","response":{"ok":true}}
+{"at":1793038894143,"event":"submit_seen","clientID":"tui-main-model","sessionID":"ses_e868dcbecffeemcTGq7U9W0IcT"}
+{"at":1793038894335,"event":"native_submit_dispatch","clientID":"tui-main-model","sessionID":"ses_e868dcbecffeemcTGq7U9W0IcT"}
+{"at":1793038894352,"event":"native_submit_dispatched","clientID":"tui-main-model","sessionID":"ses_e868dcbecffeemcTGq7U9W0IcT"}
+{"at":1793038894589,"event":"notice","requestID":"mt5-1-1793038894396","agent":"empty","tier":"","message":"Agent empty references undefined or empty modelTier \"\". Choose a tier or concrete model; the original request stays pending.","originSessionID":"ses_e868dcbecffeemcTGq7U9W0IcT","focusedSessionID":"ses_e868dcbecffeemcTGq7U9W0IcT","kind":"prompt","hint":"Ctrl+G opens the tier/model chooser"}
+{"at":1793038894590,"event":"chooser_available","requestID":"mt5-1-1793038894396","clientID":"tui-main-model","originSessionID":"ses_e868dcbecffeemcTGq7U9W0IcT","focusedSessionID":"ses_e868dcbecffeemcTGq7U9W0IcT"}
+{"at":1793038894671,"event":"dialog_open","requestID":"mt5-1-1793038894396","clientID":"tui-main-model","originSessionID":"ses_e868dcbecffeemcTGq7U9W0IcT","focusedSessionID":"ses_e868dcbecffeemcTGq7U9W0IcT","kind":"prompt","notice":{"agent":"empty","tier":"","message":"Agent empty references undefined or empty modelTier \"\". Choose a tier or concrete model; the original request stays pending."},"options":["Tier standard -> model-a","Tier lowCost -> model-b","Model model-a","Model model-b","Model model-c"]}
+{"at":1793038896053,"event":"dialog_closed","requestID":"mt5-1-1793038894396","choice":{"kind":"model","model":"model-b","title":"Model model-b","description":"Concrete replacement model"}}
+{"at":1793038896088,"event":"choose_applied","requestID":"mt5-1-1793038894396","choice":{"kind":"model","model":"model-b","title":"Model model-b","description":"Concrete replacement model"},"response":{"ok":true}}

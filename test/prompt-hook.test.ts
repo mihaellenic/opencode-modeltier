@@ -1,0 +1,497 @@
+import { describe, expect, test } from "bun:test"
+import { type Binding, type BindingStore, createBindingStore } from "../src/binding"
+import {
+  CHILD_PROMPT_PREFIX,
+  createContextGuard,
+  createPromptHook,
+  type PromptDeps,
+} from "../src/hooks/prompt"
+import { createSessionSerial } from "../src/hooks/serial"
+import type { ModelRef } from "../src/marker"
+
+type Sess = { model?: ModelRef; parentID?: string; agent?: string }
+
+function setup(
+  o: {
+    sessions?: Record<string, Sess>
+    tiers?: Record<string, string[]>
+    unavailable?: string[]
+    reservation?: { tier: string; pool: string[]; agentID: string }
+    knownReal?: (m: ModelRef) => boolean
+    storage?: Map<string, unknown>
+    failSet?: boolean
+    /** Fail writes to keys starting with this prefix (e.g. "binding:"). */
+    failKey?: string
+  } = {},
+) {
+  const calls: string[] = []
+  const storage = o.storage ?? new Map<string, unknown>()
+  const raw = {
+    async get(k: string) {
+      return storage.get(k)
+    },
+    async set(k: string, v: never) {
+      if (o.failSet || (o.failKey && k.startsWith(o.failKey))) throw new Error("disk full")
+      calls.push(`set:${k.split(":")[0]}`)
+      storage.set(k, v)
+    },
+  }
+  const store: BindingStore = createBindingStore(raw)
+  const sessions: Record<string, Sess> = o.sessions ?? {}
+  const state = { tiers: o.tiers ?? { std: ["a/one", "b/two", "c/three"] }, rngValue: 0 }
+  const switches: { sessionID: string; model: ModelRef }[] = []
+  const logs: string[] = []
+  const claimArgs: unknown[] = []
+  const claimState = { committed: 0, released: 0 }
+  const deps: PromptDeps = {
+    session: {
+      async get({ sessionID }) {
+        const s = sessions[sessionID]
+        if (!s) throw new Error("no session")
+        return s
+      },
+      async switchModel(a) {
+        calls.push("switch")
+        switches.push(a)
+        const s = sessions[a.sessionID]
+        if (s) s.model = a.model
+      },
+    },
+    store,
+    tiers: async () => state.tiers,
+    markers: () => new Map([["p/tier-std", "std"]]),
+    available: async (m) => !(o.unavailable ?? []).includes(m),
+    claimReservation: (k) => {
+      claimArgs.push(k)
+      const r = o.reservation
+      o.reservation = undefined
+      if (!r) return undefined
+      return {
+        reservation: r,
+        commit: () => {
+          claimState.committed++
+        },
+        release: () => {
+          claimState.released++
+          o.reservation = r
+        },
+      }
+    },
+    knownReal: o.knownReal,
+    rng: () => state.rngValue,
+    logger: (_l, e) => {
+      logs.push(e)
+    },
+  }
+  return {
+    hook: createPromptHook(deps),
+    store,
+    sessions,
+    state,
+    switches,
+    calls,
+    logs,
+    storage,
+    deps,
+    claimArgs,
+    claimState,
+  }
+}
+const ev = (sessionID: string, text = "hi") => ({ sessionID, prompt: { text } })
+const marker = { providerID: "p", id: "tier-std" }
+
+describe("prompt hook", () => {
+  test("marker -> binding stored before one switch to a pool member", async () => {
+    const t = setup({ sessions: { s: { model: marker } } })
+    await t.hook(ev("s"))
+    expect(t.switches).toEqual([{ sessionID: "s", model: { providerID: "a", id: "one" } }])
+    expect(t.calls.indexOf("set:binding")).toBeGreaterThanOrEqual(0)
+    expect(t.calls.indexOf("set:managed")).toBeLessThan(t.calls.indexOf("switch"))
+    expect(t.calls.indexOf("set:binding")).toBeLessThan(t.calls.indexOf("switch"))
+    const b = await t.store.get("s")
+    expect(b).toMatchObject({ mode: "tier", tier: "std", current: "a/one", tried: [] })
+  })
+
+  test("sticky: second prompt does not switch or reroll", async () => {
+    const t = setup({ sessions: { s: { model: marker } } })
+    await t.hook(ev("s"))
+    t.state.rngValue = 0.9
+    await t.hook(ev("s"))
+    expect(t.switches).toHaveLength(1)
+    expect((await t.store.get("s"))?.mode === "tier" && (await t.store.get("s"))).toMatchObject({
+      current: "a/one",
+    })
+  })
+
+  test("tier edit: existing binding keeps snapshot, new session uses new pool", async () => {
+    const t = setup({ sessions: { s: { model: marker }, n: { model: marker } } })
+    await t.hook(ev("s"))
+    t.state.tiers = { std: ["z/only"] }
+    await t.hook(ev("s"))
+    await t.hook(ev("n"))
+    expect(await t.store.get("s")).toMatchObject({ pool: ["a/one", "b/two", "c/three"] })
+    expect(await t.store.get("n")).toMatchObject({ pool: ["z/only"], current: "z/only" })
+  })
+
+  test("unavailable members are skipped and logged", async () => {
+    const t = setup({ sessions: { s: { model: marker } }, unavailable: ["a/one", "b/two"] })
+    await t.hook(ev("s"))
+    expect(t.switches[0]?.model).toEqual({ providerID: "c", id: "three" })
+    expect(t.logs).toContain("tier_member_unavailable")
+  })
+
+  test("all unavailable throws and never switches or stores", async () => {
+    const t = setup({
+      sessions: { s: { model: marker } },
+      unavailable: ["a/one", "b/two", "c/three"],
+    })
+    await expect(t.hook(ev("s"))).rejects.toThrow('ModelTier: no available model in tier "std"')
+    expect(t.switches).toHaveLength(0)
+    expect(await t.store.get("s")).toBeUndefined()
+  })
+
+  test("unknown tier throws without switching", async () => {
+    const t = setup({ sessions: { s: { model: marker } }, tiers: {} })
+    await expect(t.hook(ev("s"))).rejects.toThrow('no available model in tier "std"')
+    expect(t.switches).toHaveLength(0)
+  })
+
+  test("manual concrete switch becomes fixed manual-override", async () => {
+    const t = setup({ sessions: { s: { model: marker } } })
+    await t.hook(ev("s"))
+    t.sessions.s = { model: { providerID: "x", id: "mine" } }
+    await t.hook(ev("s"))
+    expect(await t.store.get("s")).toMatchObject({
+      mode: "fixed",
+      model: "x/mine",
+      reason: "manual-override",
+    })
+    expect(t.switches).toHaveLength(1)
+  })
+
+  test("unbound concrete session is adopted without a switch", async () => {
+    const t = setup({ sessions: { s: { model: { providerID: "x", id: "mine" } } } })
+    await t.hook(ev("s"))
+    expect(await t.store.get("s")).toMatchObject({ mode: "fixed", reason: "adopted-unbound" })
+    expect(t.switches).toHaveLength(0)
+  })
+
+  test("managed session with deleted binding fails closed", async () => {
+    const t = setup({ sessions: { s: { model: marker } } })
+    await t.hook(ev("s"))
+    t.storage.delete("binding:s")
+    t.sessions.s = { model: marker }
+    await expect(t.hook(ev("s"))).rejects.toThrow("binding was lost")
+    t.sessions.s = { model: { providerID: "x", id: "mine" } }
+    await expect(t.hook(ev("s"))).rejects.toThrow("binding was lost")
+    expect(t.switches).toHaveLength(1)
+  })
+
+  test("stale marker with tier binding restores current", async () => {
+    const t = setup({ sessions: { s: { model: marker } } })
+    await t.hook(ev("s"))
+    t.sessions.s = { model: marker }
+    await t.hook(ev("s"))
+    expect(t.switches).toHaveLength(2)
+    expect(t.switches[1]?.model).toEqual({ providerID: "a", id: "one" })
+  })
+
+  test("unverified stale tier-* model is never adopted; verified real one is", async () => {
+    const stale = { providerID: "q", id: "tier-old" }
+    const t = setup({ sessions: { s: { model: stale } } })
+    await expect(t.hook(ev("s"))).rejects.toThrow("stale tier marker")
+    expect(await t.store.get("s")).toBeUndefined()
+    const r = setup({ sessions: { s: { model: stale } }, knownReal: () => true })
+    await r.hook(ev("s"))
+    expect(await r.store.get("s")).toMatchObject({ mode: "fixed", model: "q/tier-old" })
+  })
+
+  test("no-tier session with no model is untouched", async () => {
+    const t = setup({ sessions: { s: {} } })
+    await t.hook(ev("s"))
+    expect(t.calls).toEqual([])
+  })
+
+  test("keep clears tried", async () => {
+    const t = setup({ sessions: { s: { model: marker } } })
+    await t.hook(ev("s"))
+    const b = (await t.store.get("s")) as Extract<Binding, { mode: "tier" }>
+    await t.store.put({ ...b, tried: ["b/two"] })
+    await t.hook(ev("s"))
+    expect(await t.store.get("s")).toMatchObject({ tried: [] })
+  })
+
+  test("child with reservation gets tier binding with current = session model", async () => {
+    const t = setup({
+      sessions: { c: { parentID: "p", agent: "rev", model: { providerID: "b", id: "two" } } },
+      reservation: { tier: "std", pool: ["a/one", "b/two"], agentID: "rev" },
+    })
+    await t.hook(ev("c"))
+    expect(await t.store.get("c")).toMatchObject({
+      mode: "tier",
+      tier: "std",
+      pool: ["a/one", "b/two"],
+      current: "b/two",
+    })
+    expect(t.switches).toHaveLength(0)
+  })
+
+  test("reservation lookup receives actual args with native child prefix stripped", async () => {
+    const t = setup({
+      sessions: {
+        c: { parentID: "p", agent: "rev", model: { providerID: "b", id: "two" } },
+      },
+      reservation: { tier: "std", pool: ["a/one", "b/two"], agentID: "rev" },
+    })
+    await t.hook(ev("c", `${CHILD_PROMPT_PREFIX}do the review`))
+    expect(CHILD_PROMPT_PREFIX).toBe("You are a subagent spawned by another session.\n")
+    expect(t.claimArgs).toEqual([
+      { parentSessionID: "p", agentID: "rev", promptText: "do the review" },
+    ])
+    expect(t.claimState).toEqual({ committed: 1, released: 0 })
+  })
+
+  test("unprefixed child prompt is passed through unchanged", async () => {
+    const t = setup({
+      sessions: { c: { parentID: "p", agent: "rev", model: { providerID: "b", id: "two" } } },
+    })
+    await t.hook(ev("c", "plain"))
+    expect(t.claimArgs).toEqual([{ parentSessionID: "p", agentID: "rev", promptText: "plain" }])
+  })
+
+  test("failed binding write releases the reservation (no leak, no loss)", async () => {
+    const t = setup({
+      sessions: { c: { parentID: "p", agent: "rev", model: { providerID: "b", id: "two" } } },
+      reservation: { tier: "std", pool: ["a/one"], agentID: "rev" },
+      failSet: true,
+    })
+    await expect(t.hook(ev("c"))).rejects.toThrow("disk full")
+    expect(t.claimState).toEqual({ committed: 0, released: 1 })
+  })
+
+  test("adopt path: managed-first partial write consumes the reservation", async () => {
+    const t = setup({
+      sessions: { c: { parentID: "p", agent: "rev", model: { providerID: "b", id: "two" } } },
+      reservation: { tier: "std", pool: ["a/one"], agentID: "rev" },
+      failKey: "binding:",
+    })
+    await expect(t.hook(ev("c"))).rejects.toThrow("disk full")
+    expect(await t.store.isManaged("c")).toBe(true)
+    expect(t.claimState).toEqual({ committed: 1, released: 0 })
+  })
+
+  test("marker path: managed-first partial write consumes the reservation", async () => {
+    const t = setup({
+      sessions: { c: { parentID: "p", agent: "rev", model: marker } },
+      reservation: { tier: "std", pool: ["a/one"], agentID: "rev" },
+      failKey: "binding:",
+    })
+    await expect(t.hook(ev("c"))).rejects.toThrow("disk full")
+    expect(t.claimState).toEqual({ committed: 1, released: 0 })
+    expect(t.switches).toHaveLength(0)
+  })
+
+  test("marker path: nothing written releases the reservation", async () => {
+    const t = setup({
+      sessions: { c: { parentID: "p", agent: "rev", model: marker } },
+      reservation: { tier: "std", pool: ["a/one"], agentID: "rev" },
+      failSet: true,
+    })
+    await expect(t.hook(ev("c"))).rejects.toThrow("disk full")
+    expect(t.claimState).toEqual({ committed: 0, released: 1 })
+  })
+
+  test("marker path: switch failure after durable binding keeps reservation consumed", async () => {
+    const t = setup({
+      sessions: { c: { parentID: "p", agent: "rev", model: marker } },
+      reservation: { tier: "std", pool: ["a/one"], agentID: "rev" },
+    })
+    t.deps.session.switchModel = async () => {
+      throw new Error("switch boom")
+    }
+    await expect(t.hook(ev("c"))).rejects.toThrow("switch boom")
+    expect(await t.store.get("c")).toMatchObject({ mode: "tier", tier: "std" })
+    expect(t.claimState).toEqual({ committed: 1, released: 0 })
+  })
+
+  test("adopt path: unverifiable storage after failed put consumes the reservation", async () => {
+    const t = setup({
+      sessions: { c: { parentID: "p", agent: "rev", model: { providerID: "b", id: "two" } } },
+      reservation: { tier: "std", pool: ["a/one"], agentID: "rev" },
+      failSet: true,
+    })
+    const get = t.store.get.bind(t.store)
+    let n = 0
+    t.store.get = async (id) => {
+      if (n++ > 0) throw new Error("read fail")
+      return get(id)
+    }
+    await expect(t.hook(ev("c"))).rejects.toThrow("disk full")
+    expect(t.claimState).toEqual({ committed: 1, released: 0 })
+  })
+
+  test("marker child consumes its reservation and still resolves via the marker", async () => {
+    const t = setup({
+      sessions: { c: { parentID: "p", agent: "rev", model: marker } },
+      reservation: { tier: "std", pool: ["a/one"], agentID: "rev" },
+    })
+    await t.hook(ev("c"))
+    expect(t.claimArgs).toHaveLength(1)
+    expect(t.claimState).toEqual({ committed: 1, released: 0 })
+    expect(await t.store.get("c")).toMatchObject({ mode: "tier", tier: "std" })
+    expect(t.switches).toHaveLength(1)
+  })
+
+  test("marker child with failed resolution releases the reservation", async () => {
+    const t = setup({
+      sessions: { c: { parentID: "p", agent: "rev", model: marker } },
+      reservation: { tier: "std", pool: ["a/one"], agentID: "rev" },
+      unavailable: ["a/one", "b/two", "c/three"],
+    })
+    await expect(t.hook(ev("c"))).rejects.toThrow("no available model")
+    expect(t.claimState).toEqual({ committed: 0, released: 1 })
+  })
+
+  test("no claim for sessions without parent or agent, or with an existing binding", async () => {
+    const t = setup({
+      sessions: {
+        a: { agent: "rev", model: { providerID: "b", id: "two" } },
+        b: { parentID: "p", model: { providerID: "b", id: "two" } },
+      },
+    })
+    await t.hook(ev("a"))
+    await t.hook(ev("b"))
+    await t.hook(ev("a"))
+    expect(t.claimArgs).toEqual([])
+  })
+
+  test("invalid model refs are filtered before random selection", async () => {
+    const t = setup({
+      sessions: { s: { model: marker } },
+      tiers: { std: ["bad", "/x", "y/", "a/one"] },
+    })
+    await t.hook(ev("s"))
+    expect(t.switches[0]?.model).toEqual({ providerID: "a", id: "one" })
+    expect(await t.store.get("s")).toMatchObject({ current: "a/one" })
+    expect(t.logs).toContain("tier_member_invalid")
+  })
+
+  test("all-invalid pool throws without storing or switching", async () => {
+    const t = setup({ sessions: { s: { model: marker } }, tiers: { std: ["bad"] } })
+    await expect(t.hook(ev("s"))).rejects.toThrow("no available model")
+    expect(t.switches).toHaveLength(0)
+    expect(await t.store.get("s")).toBeUndefined()
+  })
+
+  test("partial write (managed flag only) fails closed, never rerolls", async () => {
+    const t = setup({ sessions: { s: { model: marker } }, failKey: "binding:" })
+    await expect(t.hook(ev("s"))).rejects.toThrow("disk full")
+    expect(t.switches).toHaveLength(0)
+    expect(t.storage.has("managed:s")).toBe(true)
+    // Storage recovers; the session must not be silently re-resolved.
+    const t2 = setup({ sessions: { s: { model: marker } }, storage: t.storage })
+    await expect(t2.hook(ev("s"))).rejects.toThrow("binding was lost")
+    expect(t2.switches).toHaveLength(0)
+  })
+
+  test("marker resolution writes managed exactly once, before binding and switch", async () => {
+    const t = setup({ sessions: { s: { model: marker } } })
+    await t.hook(ev("s"))
+    expect(t.calls).toEqual(["set:managed", "set:binding", "switch"])
+  })
+
+  test("existing binding is retained when the session model later changes to another marker", async () => {
+    const t = setup({ sessions: { s: { model: marker } } })
+    await t.hook(ev("s"))
+    t.sessions.s = { model: marker }
+    await t.hook(ev("s"))
+    expect(await t.store.get("s")).toMatchObject({ mode: "tier", tier: "std", current: "a/one" })
+  })
+
+  test("child without reservation is adopted", async () => {
+    const t = setup({
+      sessions: { c: { parentID: "p", agent: "rev", model: { providerID: "b", id: "two" } } },
+    })
+    await t.hook(ev("c"))
+    expect(await t.store.get("c")).toMatchObject({ mode: "fixed", reason: "adopted-unbound" })
+  })
+
+  test("storage failure fails closed before switching", async () => {
+    const t = setup({ sessions: { s: { model: marker } }, failSet: true })
+    await expect(t.hook(ev("s"))).rejects.toThrow("disk full")
+    expect(t.switches).toHaveLength(0)
+  })
+
+  test("concurrent prompts on one session are serialized (single switch)", async () => {
+    const t = setup({ sessions: { s: { model: marker } } })
+    await Promise.all([t.hook(ev("s")), t.hook(ev("s")), t.hook(ev("s"))])
+    expect(t.switches).toHaveLength(1)
+  })
+
+  test("a failed prompt does not poison the session queue", async () => {
+    const t = setup({
+      sessions: { s: { model: marker } },
+      unavailable: ["a/one", "b/two", "c/three"],
+    })
+    await expect(t.hook(ev("s"))).rejects.toThrow()
+    t.deps.available = async () => true
+    await t.hook(ev("s"))
+    expect(t.switches).toHaveLength(1)
+  })
+})
+
+describe("createSessionSerial", () => {
+  test("runs same-session tasks in order and isolates failures", async () => {
+    const run = createSessionSerial()
+    const order: string[] = []
+    const a = run("s", async () => {
+      await new Promise((r) => setTimeout(r, 10))
+      order.push("a")
+      throw new Error("boom")
+    })
+    const b = run("s", async () => {
+      order.push("b")
+      return 2
+    })
+    const other = run("t", async () => {
+      order.push("t")
+    })
+    await expect(a).rejects.toThrow("boom")
+    expect(await b).toBe(2)
+    await other
+    expect(order).toEqual(["t", "a", "b"])
+  })
+
+  test("prompt hook uses an injected shared serial", async () => {
+    const seen: string[] = []
+    const base = createSessionSerial()
+    const t = setup({ sessions: { s: { model: { providerID: "x", id: "m" } } } })
+    const hook = createPromptHook({
+      ...t.deps,
+      serial: (id, fn) => {
+        seen.push(id)
+        return base(id, fn)
+      },
+    })
+    await hook(ev("s"))
+    expect(seen).toEqual(["s"])
+  })
+})
+
+describe("createContextGuard", () => {
+  test("throws for legacy and registered markers, passes real models", () => {
+    const guard = createContextGuard({ markers: () => new Map([["p/tier-std", "std"]]) })
+    expect(() =>
+      guard({ sessionID: "s", model: { providerID: "modeltier", id: "standard" } }),
+    ).toThrow()
+    expect(() => guard({ sessionID: "s", model: marker })).toThrow(/ModelTier/)
+    expect(() => guard({ sessionID: "s", model: { providerID: "a", id: "one" } })).not.toThrow()
+    expect(() => guard({ sessionID: "s" })).not.toThrow()
+  })
+  test("stale tier-* throws unless verified real", () => {
+    const stale = { providerID: "q", id: "tier-old" }
+    expect(() => createContextGuard()({ sessionID: "s", model: stale })).toThrow()
+    const g = createContextGuard({ knownReal: () => true })
+    expect(() => g({ sessionID: "s", model: stale })).not.toThrow()
+  })
+})

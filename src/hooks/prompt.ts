@@ -11,24 +11,12 @@ import {
 } from "../marker"
 import { dedupe, pickRandom, type Rng } from "../policy/select"
 import { createSessionSerial, type SessionSerial } from "./serial"
+import type { ChildReservation, ReservationClaim } from "./subagent"
 
 /** Native task tool prepends this to the child's first prompt; reservations are keyed without it. */
 export const CHILD_PROMPT_PREFIX = "You are a subagent spawned by another session.\n"
 
-// Stub: Task 10 (src/hooks/subagent.ts) supplies the real definition and store.
-export type ChildReservation = { tier: string; pool: string[]; agentID: string }
-
-/**
- * Two-phase reservation protocol. `claim` removes the reservation from the FIFO but keeps it
- * recoverable: the hook calls `commit()` once its storage writes succeed, or `release()` on any
- * failure, which must put the reservation back at the FRONT of its key's queue (no loss, no leak).
- * Both are idempotent no-ops after the first call.
- */
-export type ReservationClaim = {
-  reservation: ChildReservation
-  commit(): void
-  release(): void
-}
+export type { ChildReservation, ReservationClaim }
 
 export type PromptDeps = {
   session: {
@@ -42,12 +30,16 @@ export type PromptDeps = {
   markers: () => MarkerIndex
   /** Catalog snapshot lookup (ctx.model.list()); no provider calls. */
   available: (model: string) => Promise<boolean>
-  claimReservation: (k: {
-    parentSessionID: string
-    agentID: string
-    /** Child prompt text with the native subagent prefix removed. */
-    promptText: string
-  }) => ReservationClaim | undefined
+  claimReservation: (
+    k: {
+      parentSessionID: string
+      agentID: string
+      /** Child prompt text with the native subagent prefix removed. */
+      promptText: string
+    },
+    /** The child's actual model; undefined for a tier-marker child (identity unobservable). */
+    model?: string,
+  ) => ReservationClaim | undefined
   /** Share one instance with the retry hook (Task 9); defaults to a private one. */
   serial?: SessionSerial
   /** Positive host-registry evidence that a reserved-looking id is a real model. */
@@ -89,18 +81,31 @@ export function createPromptHook(
       knownReal: d.knownReal,
     })
     const created = binding?.createdAt ?? now
-    const claimFor = (): ReservationClaim | undefined => {
+    // A missing reservation is only a warning when the child starts on a tier marker (strong
+    // evidence the spawn wrapper should have reserved). Non-tier or explicit-model children are
+    // legitimately unreserved, so there it is an info-level diagnostic.
+    const claimFor = (markerChild: boolean, model?: string): ReservationClaim | undefined => {
       const agentID =
         typeof session?.agent === "string" && session.agent ? session.agent : undefined
-      if (!parentID || !agentID) return undefined
+      if (!parentID) return undefined
+      const level = markerChild ? "warn" : "info"
+      if (!agentID) {
+        d.logger(level, "child_reservation_missing", { sessionID, parentID, reason: "no-agent" })
+        return undefined
+      }
       const text = event.prompt.text
-      return d.claimReservation({
-        parentSessionID: parentID,
-        agentID,
-        promptText: text.startsWith(CHILD_PROMPT_PREFIX)
-          ? text.slice(CHILD_PROMPT_PREFIX.length)
-          : text,
-      })
+      const claim = d.claimReservation(
+        {
+          parentSessionID: parentID,
+          agentID,
+          promptText: text.startsWith(CHILD_PROMPT_PREFIX)
+            ? text.slice(CHILD_PROMPT_PREFIX.length)
+            : text,
+        },
+        model,
+      )
+      if (!claim) d.logger(level, "child_reservation_missing", { sessionID, agentID, parentID })
+      return claim
     }
 
     // After a failed put: release only when storage proves nothing durable was written (no
@@ -153,7 +158,18 @@ export function createPromptHook(
       }
       case "adopt": {
         // Reservation lookup precedes adoption so reserved subagents get a tier binding.
-        const claim = claimFor()
+        let claim = claimFor(false, decision.model)
+        // The child's actual model must belong to the reservation pool; otherwise (a swap or
+        // override) the reservation does not describe this child: give it back, adopt as fixed.
+        if (claim && !claim.reservation.pool.includes(decision.model)) {
+          d.logger("warn", "reservation_model_outside_pool", {
+            sessionID,
+            tier: claim.reservation.tier,
+            model: decision.model,
+          })
+          claim.release()
+          claim = undefined
+        }
         try {
           if (claim) {
             await d.store.put({
@@ -186,10 +202,22 @@ export function createPromptHook(
       case "resolve-marker": {
         // A reserved child that nevertheless starts on a marker consumes its reservation:
         // leaving it queued would mis-bind a later child with an identical key.
-        const claim = claimFor()
+        let claim = claimFor(true)
+        if (claim && claim.reservation.tier !== decision.tier) {
+          d.logger("warn", "reservation_tier_mismatch", {
+            sessionID,
+            marker: decision.tier,
+            reserved: claim.reservation.tier,
+          })
+          claim.release()
+          claim = undefined
+        }
         let committed = false
         try {
-          const pool = dedupe((await d.tiers())[decision.tier] ?? [])
+          // A reserved marker child resolves against the reserved snapshot and selection.
+          const pool = claim
+            ? dedupe(claim.reservation.pool)
+            : dedupe((await d.tiers())[decision.tier] ?? [])
           const usable: { text: string; ref: ModelRef }[] = []
           for (const m of pool) {
             const ref = parseModelString(m)
@@ -203,7 +231,8 @@ export function createPromptHook(
           if (usable.length === 0) {
             throw new Error(`ModelTier: no available model in tier "${decision.tier}"`)
           }
-          const chosen = pickRandom(usable, d.rng)
+          const reserved = claim?.reservation.model
+          const chosen = usable.find((u) => u.text === reserved) ?? pickRandom(usable, d.rng)
           const next: Binding = {
             sessionID,
             mode: "tier",

@@ -41,7 +41,9 @@ function setup(
   const state = { tiers: o.tiers ?? { std: ["a/one", "b/two", "c/three"] }, rngValue: 0 }
   const switches: { sessionID: string; model: ModelRef }[] = []
   const logs: string[] = []
+  const levels: Record<string, string> = {}
   const claimArgs: unknown[] = []
+  const claimModels: (string | undefined)[] = []
   const claimState = { committed: 0, released: 0 }
   const deps: PromptDeps = {
     session: {
@@ -61,8 +63,9 @@ function setup(
     tiers: async () => state.tiers,
     markers: () => new Map([["p/tier-std", "std"]]),
     available: async (m) => !(o.unavailable ?? []).includes(m),
-    claimReservation: (k) => {
+    claimReservation: (k, m) => {
       claimArgs.push(k)
+      claimModels.push(m)
       const r = o.reservation
       o.reservation = undefined
       if (!r) return undefined
@@ -79,11 +82,13 @@ function setup(
     },
     knownReal: o.knownReal,
     rng: () => state.rngValue,
-    logger: (_l, e) => {
+    logger: (l, e) => {
       logs.push(e)
+      levels[e] = l
     },
   }
   return {
+    levels,
     hook: createPromptHook(deps),
     store,
     sessions,
@@ -94,6 +99,7 @@ function setup(
     storage,
     deps,
     claimArgs,
+    claimModels,
     claimState,
   }
 }
@@ -248,6 +254,7 @@ describe("prompt hook", () => {
     expect(t.claimArgs).toEqual([
       { parentSessionID: "p", agentID: "rev", promptText: "do the review" },
     ])
+    expect(t.claimModels).toEqual(["b/two"]) // the child's actual model disambiguates
     expect(t.claimState).toEqual({ committed: 1, released: 0 })
   })
 
@@ -259,10 +266,40 @@ describe("prompt hook", () => {
     expect(t.claimArgs).toEqual([{ parentSessionID: "p", agentID: "rev", promptText: "plain" }])
   })
 
+  test("child with no matching reservation logs a diagnostic (adopt and marker paths)", async () => {
+    const a = setup({
+      sessions: { c: { parentID: "p", agent: "rev", model: { providerID: "b", id: "two" } } },
+    })
+    await a.hook(ev("c"))
+    expect(a.logs).toContain("child_reservation_missing")
+    expect(a.levels.child_reservation_missing).toBe("info")
+    const m = setup({ sessions: { c: { parentID: "p", agent: "rev", model: marker } } })
+    await m.hook(ev("c"))
+    expect(m.logs).toContain("child_reservation_missing")
+    expect(m.levels.child_reservation_missing).toBe("warn")
+  })
+
+  test("top-level session never logs a missing reservation", async () => {
+    const t = setup({ sessions: { s: { model: marker } } })
+    await t.hook(ev("s"))
+    expect(t.logs).not.toContain("child_reservation_missing")
+  })
+
+  test("child on a model outside the reserved pool logs mismatch, releases, adopts fixed", async () => {
+    const t = setup({
+      sessions: { c: { parentID: "p", agent: "rev", model: { providerID: "z", id: "other" } } },
+      reservation: { tier: "std", pool: ["a/one", "b/two"], agentID: "rev" },
+    })
+    await t.hook(ev("c"))
+    expect(t.logs).toContain("reservation_model_outside_pool")
+    expect(t.claimState).toEqual({ committed: 0, released: 1 })
+    expect(await t.store.get("c")).toMatchObject({ mode: "fixed", model: "z/other" })
+  })
+
   test("failed binding write releases the reservation (no leak, no loss)", async () => {
     const t = setup({
       sessions: { c: { parentID: "p", agent: "rev", model: { providerID: "b", id: "two" } } },
-      reservation: { tier: "std", pool: ["a/one"], agentID: "rev" },
+      reservation: { tier: "std", pool: ["a/one", "b/two"], agentID: "rev" },
       failSet: true,
     })
     await expect(t.hook(ev("c"))).rejects.toThrow("disk full")
@@ -272,7 +309,7 @@ describe("prompt hook", () => {
   test("adopt path: managed-first partial write consumes the reservation", async () => {
     const t = setup({
       sessions: { c: { parentID: "p", agent: "rev", model: { providerID: "b", id: "two" } } },
-      reservation: { tier: "std", pool: ["a/one"], agentID: "rev" },
+      reservation: { tier: "std", pool: ["a/one", "b/two"], agentID: "rev" },
       failKey: "binding:",
     })
     await expect(t.hook(ev("c"))).rejects.toThrow("disk full")
@@ -317,7 +354,7 @@ describe("prompt hook", () => {
   test("adopt path: unverifiable storage after failed put consumes the reservation", async () => {
     const t = setup({
       sessions: { c: { parentID: "p", agent: "rev", model: { providerID: "b", id: "two" } } },
-      reservation: { tier: "std", pool: ["a/one"], agentID: "rev" },
+      reservation: { tier: "std", pool: ["a/one", "b/two"], agentID: "rev" },
       failSet: true,
     })
     const get = t.store.get.bind(t.store)

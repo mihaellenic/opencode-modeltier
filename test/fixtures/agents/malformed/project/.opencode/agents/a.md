@@ -1,0 +1,5 @@
+---
+modelTier: [unclosed
+  : : bad
+---
+body

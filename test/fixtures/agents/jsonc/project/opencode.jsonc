@@ -1,0 +1,4 @@
+{
+  // comment
+  "agents": { "review": { "modelTier": "cheap", "model": "p/m" } }
+}

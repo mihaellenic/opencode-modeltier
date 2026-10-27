@@ -1,0 +1,4 @@
+node_modules
+dist
+.superpowers
+validation/results/*/tmp

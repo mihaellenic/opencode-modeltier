@@ -122,18 +122,22 @@ export function createPromptHook(
       case "fail-closed":
         throw new Error(decision.message)
       case "keep": {
-        if (binding?.mode === "tier" && binding.tried.length > 0) {
-          await d.store.put({ ...binding, tried: [], updatedAt: now })
+        if (binding?.mode === "tier" && (binding.tried.length > 0 || binding.pending)) {
+          const { pending: _p, ...rest } = binding
+          await d.store.put({ ...rest, tried: [], updatedAt: now })
         }
         return
       }
       case "restore": {
         const model = parseModelString(decision.model)
         if (!model) throw new Error(`ModelTier: stored model "${decision.model}" is invalid`)
-        if (binding?.mode === "tier" && binding.tried.length > 0) {
-          await d.store.put({ ...binding, tried: [], updatedAt: now })
-        }
+        // Switch first: `pending` is the evidence of an unfinished retry switch, so it is cleared
+        // only after the host accepted the switch (a failed switch is retried next prompt).
         await d.session.switchModel({ sessionID, model })
+        if (binding?.mode === "tier" && (binding.tried.length > 0 || binding.pending)) {
+          const { pending: _p, ...rest } = binding
+          await d.store.put({ ...rest, tried: [], updatedAt: now })
+        }
         return
       }
       case "fix": {

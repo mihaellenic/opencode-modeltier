@@ -8,6 +8,8 @@ export type Binding =
       pool: string[]
       current: string
       tried: string[]
+      /** Retry switch persisted but not yet acknowledged by the host; cleared on acknowledgement. */
+      pending?: { from: string; to: string }
       createdAt: number
       updatedAt: number
     }
@@ -32,6 +34,12 @@ const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFin
 const isStrList = (v: unknown): v is string[] => Array.isArray(v) && v.every(isStr)
 const REASONS = ["adopted-unbound", "explicit", "manual-override"]
 
+function isPending(v: unknown): boolean {
+  if (typeof v !== "object" || v === null) return false
+  const p = v as Record<string, unknown>
+  return isStr(p.from) && isStr(p.to)
+}
+
 function isBinding(v: unknown, sessionID: string): v is Binding {
   if (typeof v !== "object" || v === null) return false
   const b = v as Record<string, unknown>
@@ -43,7 +51,8 @@ function isBinding(v: unknown, sessionID: string): v is Binding {
       isStrList(b.pool) &&
       b.pool.length > 0 &&
       isStr(b.current) &&
-      isStrList(b.tried)
+      isStrList(b.tried) &&
+      (b.pending === undefined || isPending(b.pending))
     )
   }
   return false
@@ -139,6 +148,18 @@ export function decidePrompt(i: {
     return i.managed ? lost : { action: "resolve-marker", tier: marker }
   }
   const sm = i.sessionModel
+  // Pending retry switch: the retry hook persisted `pending {from,to}` (and the new `current`)
+  // before the host acknowledged the switch. Only a session still on exactly `from` is
+  // unfinished and restored; any other model (including previously tried ones) is a manual choice.
+  if (
+    sm !== undefined &&
+    i.binding?.mode === "tier" &&
+    i.binding.pending &&
+    modelString(sm) === i.binding.pending.from &&
+    modelString(sm) !== i.binding.current
+  ) {
+    return { action: "restore", model: i.binding.current }
+  }
   const matchesBinding =
     sm !== undefined &&
     i.binding !== undefined &&

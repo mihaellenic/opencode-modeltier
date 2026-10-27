@@ -1,4 +1,4 @@
-import { type ModelRef, modelString, parseMarker } from "./marker"
+import { looksReserved, type MarkerIndex, type ModelRef, modelString, parseMarker } from "./marker"
 
 export type Binding =
   | {
@@ -113,9 +113,20 @@ export function decidePrompt(i: {
   binding?: Binding
   managed: boolean
   sessionModel?: ModelRef
+  /** Live registration index (registerMarkers().index()); prefix matching is not enough. */
+  markers: MarkerIndex
   sessionHasParent: boolean
+  /**
+   * Caller contract for known-real evidence. A model whose id has the reserved `tier-` prefix
+   * but is absent from `markers` is ambiguous: a stale marker (registration lost, e.g. after a
+   * reload or provider change) or a genuine provider model with that name. It is only treated
+   * as a concrete model (adopted/fixed) when this returns true, which the caller must base on
+   * positive host-registry evidence (e.g. the model exists in the live model list and is not a
+   * plugin registration). Omitted or false means "not verified" and fails closed.
+   */
+  knownReal?: (model: ModelRef) => boolean
 }): PromptDecision {
-  const marker = parseMarker(i.sessionModel)
+  const marker = parseMarker(i.sessionModel, i.markers)
   const lost: PromptDecision = {
     action: "fail-closed",
     message:
@@ -126,6 +137,21 @@ export function decidePrompt(i: {
     if (i.binding?.mode === "tier") return { action: "restore", model: i.binding.current }
     if (i.binding?.mode === "fixed") return { action: "restore", model: i.binding.model }
     return i.managed ? lost : { action: "resolve-marker", tier: marker }
+  }
+  const sm = i.sessionModel
+  const matchesBinding =
+    sm !== undefined &&
+    i.binding !== undefined &&
+    modelString(sm) === (i.binding.mode === "tier" ? i.binding.current : i.binding.model)
+  if (sm && looksReserved(sm) && !matchesBinding && !i.knownReal?.(sm)) {
+    // Unverified reserved-looking model outside the live index: never persist it as concrete.
+    if (i.binding?.mode === "tier") return { action: "restore", model: i.binding.current }
+    if (i.binding?.mode === "fixed") return { action: "restore", model: i.binding.model }
+    if (i.managed) return lost
+    return {
+      action: "fail-closed",
+      message: `ModelTier: model ${modelString(sm)} looks like a stale tier marker and is not a verified real model; choose a concrete model explicitly`,
+    }
   }
   if (!i.binding) {
     if (i.managed) return lost

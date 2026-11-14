@@ -1,0 +1,15 @@
+{
+ "host": {
+  "bin": "/opt/homebrew/bin/opencode",
+  "version": "2.2.0",
+  "pinned": false
+ },
+ "openapi": {
+  "title": "opencode HttpApi",
+  "version": "0.0.1",
+  "description": "Experimental HttpApi surface for selected instance routes."
+ },
+ "serverRunExit": 0,
+ "standaloneExit": 1,
+ "standaloneOutput": "\u001b[91m\u001b[1mError: \u001b[0mServer process exited with code 1\nError: Managed service port 49374 on 127.0.0.1 is already in use by PID 96477 (/opt/homebrew/Cellar/opencode-v2/2.2.0/bin/opencode serve --service). Configure another port with `opencode service set port <port>` and start the service again.\n    at <anonymous> (/$bunfs/root/chunk-5gg83pn7.js:3:7501) {\n  [cause]: ServeError: \n      at j (/$bunfs/root/chunk-xn382c9v.js:52:7707)\n      at applyHandlers (node:events:64:20)\n      at emitError (node:"
+}

@@ -1,0 +1,210 @@
+[
+ {
+  "session": {
+   "id": "ses_e80ade33cffeiNjptoLV6f69UJ",
+   "projectID": "4b1c7bc547bcc10d37546a3953b1f73f3b261edb",
+   "agent": "tiered",
+   "model": {
+    "id": "m-c",
+    "providerID": "fake",
+    "variant": "default"
+   },
+   "cost": 0,
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "reasoning": 0,
+    "cache": {
+     "read": 0,
+     "write": 0
+    }
+   },
+   "outcome": "succeeded",
+   "time": {
+    "created": 1793137450181,
+    "updated": 1793137450239,
+    "idle": 1793137450235
+   },
+   "title": "FAKE_OK from m-c",
+   "location": {
+    "directory": "<ROOT>/project"
+   }
+  },
+  "messages": [
+   {
+    "id": "msg_17f521cfb00213lwNYAtJTOye0",
+    "time": {
+     "created": 1793137450235
+    },
+    "type": "idle",
+    "outcome": "succeeded"
+   },
+   {
+    "id": "msg_17f521ce9001ShRiCox1od7Wma",
+    "time": {
+     "created": 1793137450221,
+     "streamed": 1793137450233,
+     "completed": 1793137450234
+    },
+    "type": "assistant",
+    "agent": "tiered",
+    "model": {
+     "id": "m-c",
+     "providerID": "fake",
+     "variant": "default"
+    },
+    "content": [
+     {
+      "type": "text",
+      "text": "FAKE_OK from m-c"
+     }
+    ],
+    "finish": "stop",
+    "rawFinish": "stop",
+    "cost": 0,
+    "tokens": {
+     "input": 0,
+     "output": 0,
+     "reasoning": 0,
+     "cache": {
+      "read": 0,
+      "write": 0
+     }
+    }
+   },
+   {
+    "id": "msg_17f521cca001Sl7kFmcJdDVLtA",
+    "time": {
+     "created": 1793137450207
+    },
+    "text": "onB",
+    "files": [],
+    "type": "user"
+   },
+   {
+    "id": "msg_17f521cd5001zlvIWPLO0WLG1V",
+    "time": {
+     "created": 1793137450197
+    },
+    "type": "model-switched",
+    "model": {
+     "id": "m-c",
+     "providerID": "fake"
+    }
+   },
+   {
+    "id": "msg_17f521ccb001WF7zRmIbFDNb0j",
+    "time": {
+     "created": 1793137450187
+    },
+    "type": "agent-switched",
+    "agent": "tiered",
+    "previous": "tiered"
+   }
+  ]
+ },
+ {
+  "session": {
+   "id": "ses_e80ade3ccffeyEByT2nrt3rLi2",
+   "projectID": "4b1c7bc547bcc10d37546a3953b1f73f3b261edb",
+   "agent": "tiered",
+   "model": {
+    "id": "m-c",
+    "providerID": "fake",
+    "variant": "default"
+   },
+   "cost": 0,
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "reasoning": 0,
+    "cache": {
+     "read": 0,
+     "write": 0
+    }
+   },
+   "outcome": "succeeded",
+   "time": {
+    "created": 1793137450038,
+    "updated": 1793137450095,
+    "idle": 1793137450096
+   },
+   "title": "FAKE_OK from m-c",
+   "location": {
+    "directory": "<ROOT>/project"
+   }
+  },
+  "messages": [
+   {
+    "id": "msg_17f521c70002Kh2mhzoZLIq4f3",
+    "time": {
+     "created": 1793137450096
+    },
+    "type": "idle",
+    "outcome": "succeeded"
+   },
+   {
+    "id": "msg_17f521c5c001Iecy2zqujF18lD",
+    "time": {
+     "created": 1793137450081,
+     "streamed": 1793137450094,
+     "completed": 1793137450095
+    },
+    "type": "assistant",
+    "agent": "tiered",
+    "model": {
+     "id": "m-c",
+     "providerID": "fake",
+     "variant": "default"
+    },
+    "content": [
+     {
+      "type": "text",
+      "text": "FAKE_OK from m-c"
+     }
+    ],
+    "finish": "stop",
+    "rawFinish": "stop",
+    "cost": 0,
+    "tokens": {
+     "input": 0,
+     "output": 0,
+     "reasoning": 0,
+     "cache": {
+      "read": 0,
+      "write": 0
+     }
+    }
+   },
+   {
+    "id": "msg_17f521c3a001MVTkD53vhb0BBe",
+    "time": {
+     "created": 1793137450066
+    },
+    "text": "onA",
+    "files": [],
+    "type": "user"
+   },
+   {
+    "id": "msg_17f521c47001hpQgyvSuyPXbGZ",
+    "time": {
+     "created": 1793137450055
+    },
+    "type": "model-switched",
+    "model": {
+     "id": "m-c",
+     "providerID": "fake"
+    }
+   },
+   {
+    "id": "msg_17f521c3b001esWw0vweqv1sxW",
+    "time": {
+     "created": 1793137450043
+    },
+    "type": "agent-switched",
+    "agent": "tiered",
+    "previous": "tiered"
+   }
+  ]
+ }
+]

@@ -1,0 +1,231 @@
+[
+ {
+  "session": {
+   "id": "ses_e80ae3fa3ffepH9qMQ1Y2PT2ty",
+   "projectID": "396f6ebdcbac5ea572f8938c68e7f21ecd919ca1",
+   "agent": "build",
+   "cost": 0,
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "reasoning": 0,
+    "cache": {
+     "read": 0,
+     "write": 0
+    }
+   },
+   "outcome": "succeeded",
+   "time": {
+    "created": 1793137426526,
+    "updated": 1793137426633,
+    "idle": 1793137426634
+   },
+   "location": {
+    "directory": "<ROOT>/project"
+   }
+  },
+  "messages": [
+   {
+    "id": "msg_17f51c0ca002nxCcfxh5S6klWn",
+    "time": {
+     "created": 1793137426634
+    },
+    "type": "idle",
+    "outcome": "succeeded"
+   },
+   {
+    "id": "msg_17f51c0bd001wxDl6npdP0d912",
+    "time": {
+     "created": 1793137426624,
+     "streamed": 1793137426632,
+     "completed": 1793137426633
+    },
+    "type": "assistant",
+    "agent": "build",
+    "model": {
+     "id": "m-a",
+     "providerID": "fake"
+    },
+    "content": [
+     {
+      "type": "text",
+      "text": "FAKE_OK from m-a"
+     }
+    ],
+    "finish": "stop",
+    "rawFinish": "stop",
+    "cost": 0,
+    "tokens": {
+     "input": 0,
+     "output": 0,
+     "reasoning": 0,
+     "cache": {
+      "read": 0,
+      "write": 0
+     }
+    }
+   },
+   {
+    "id": "msg_17f51c082001s7pcWGodBDOnAA",
+    "time": {
+     "created": 1793137426568,
+     "streamed": 1793137426580,
+     "completed": 1793137426617
+    },
+    "type": "assistant",
+    "agent": "build",
+    "model": {
+     "id": "m-a",
+     "providerID": "fake"
+    },
+    "content": [
+     {
+      "type": "tool",
+      "id": "call_2_0",
+      "name": "subagent",
+      "executed": false,
+      "state": {
+       "status": "completed",
+       "input": {
+        "agent": "worker",
+        "description": "d",
+        "prompt": "CHILD-A",
+        "background": false
+       },
+       "content": [
+        {
+         "type": "text",
+         "text": "<subagent sessionID=\"ses_e80ae3f61ffeBpOYyH9Cub2hrm\" state=\"completed\">\nFAKE_OK from m-d\n</subagent>"
+        }
+       ],
+       "metadata": {
+        "sessionID": "ses_e80ae3f61ffeBpOYyH9Cub2hrm",
+        "status": "completed",
+        "truncated": false
+       }
+      },
+      "time": {
+       "created": 1793137426576,
+       "ran": 1793137426579,
+       "completed": 1793137426616
+      }
+     }
+    ],
+    "finish": "tool-calls",
+    "rawFinish": "tool_calls",
+    "cost": 0,
+    "tokens": {
+     "input": 0,
+     "output": 0,
+     "reasoning": 0,
+     "cache": {
+      "read": 0,
+      "write": 0
+     }
+    }
+   },
+   {
+    "id": "msg_17f51c069001HFGWhCogT7hj41",
+    "time": {
+     "created": 1793137426554
+    },
+    "text": "SPAWN",
+    "files": [],
+    "type": "user"
+   },
+   {
+    "id": "msg_17f51c06b001VuTjD6OqgKmgG6",
+    "time": {
+     "created": 1793137426539
+    },
+    "type": "agent-switched",
+    "agent": "build",
+    "previous": "build"
+   }
+  ]
+ },
+ {
+  "session": {
+   "id": "ses_e80ae3f61ffeBpOYyH9Cub2hrm",
+   "parentID": "ses_e80ae3fa3ffepH9qMQ1Y2PT2ty",
+   "projectID": "396f6ebdcbac5ea572f8938c68e7f21ecd919ca1",
+   "agent": "worker",
+   "model": {
+    "id": "m-d",
+    "providerID": "fake",
+    "variant": "default"
+   },
+   "cost": 0,
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "reasoning": 0,
+    "cache": {
+     "read": 0,
+     "write": 0
+    }
+   },
+   "outcome": "succeeded",
+   "time": {
+    "created": 1793137426592,
+    "updated": 1793137426613,
+    "idle": 1793137426614
+   },
+   "title": "d",
+   "location": {
+    "directory": "<ROOT>/project"
+   }
+  },
+  "messages": [
+   {
+    "id": "msg_17f51c0b6002l0wkEd8MHCdloG",
+    "time": {
+     "created": 1793137426614
+    },
+    "type": "idle",
+    "outcome": "succeeded"
+   },
+   {
+    "id": "msg_17f51c0ab001ylpSQahmTAJtBc",
+    "time": {
+     "created": 1793137426606,
+     "streamed": 1793137426612,
+     "completed": 1793137426613
+    },
+    "type": "assistant",
+    "agent": "worker",
+    "model": {
+     "id": "m-d",
+     "providerID": "fake",
+     "variant": "default"
+    },
+    "content": [
+     {
+      "type": "text",
+      "text": "FAKE_OK from m-d"
+     }
+    ],
+    "finish": "stop",
+    "rawFinish": "stop",
+    "cost": 0,
+    "tokens": {
+     "input": 0,
+     "output": 0,
+     "reasoning": 0,
+     "cache": {
+      "read": 0,
+      "write": 0
+     }
+    }
+   },
+   {
+    "id": "msg_17f51c0a1002MD0kJyT55hXSZP",
+    "time": {
+     "created": 1793137426601
+    },
+    "text": "You are a subagent spawned by another session.\nCHILD-A",
+    "type": "user"
+   }
+  ]
+ }
+]

@@ -1,0 +1,8 @@
+{"at":"2026-10-27T21:43:36.929Z","level":"warn","event":"marker_registration_not_applied","pid":19872,"instance":"fc98075b-79c5-47c1-96e7-cf22b37f048c"}
+{"at":"2026-10-27T21:43:36.933Z","level":"warn","event":"marker_provider_inactive","pid":19872,"instance":"fc98075b-79c5-47c1-96e7-cf22b37f048c","tier":"standard","provider":"fake"}
+{"at":"2026-10-27T21:43:36.933Z","level":"warn","event":"marker_unavailable","pid":19872,"instance":"fc98075b-79c5-47c1-96e7-cf22b37f048c","tier":"standard"}
+{"at":"2026-10-27T21:43:36.933Z","level":"warn","event":"marker_provider_inactive","pid":19872,"instance":"fc98075b-79c5-47c1-96e7-cf22b37f048c","tier":"cheap","provider":"fake"}
+{"at":"2026-10-27T21:43:36.934Z","level":"warn","event":"marker_unavailable","pid":19872,"instance":"fc98075b-79c5-47c1-96e7-cf22b37f048c","tier":"cheap"}
+{"at":"2026-10-27T21:43:36.948Z","level":"info","event":"plugin_ready","pid":19872,"instance":"fc98075b-79c5-47c1-96e7-cf22b37f048c"}
+{"at":"2026-10-27T21:43:37.102Z","level":"info","event":"selection","pid":19872,"instance":"fc98075b-79c5-47c1-96e7-cf22b37f048c","sessionID":"ses_e80ae6483ffe42ynzOlAqXnzMl","agentID":"tiered","tier":"standard","model":"fake/m-c","pool":["fake/m-b","fake/m-c","fake/m-d"],"source":"marker"}
+{"at":"2026-10-27T21:43:38.799Z","level":"info","event":"plugin_disposed","pid":19872,"instance":"fc98075b-79c5-47c1-96e7-cf22b37f048c"}

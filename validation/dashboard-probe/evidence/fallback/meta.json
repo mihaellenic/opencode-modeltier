@@ -1,0 +1,15 @@
+{
+ "host": {
+  "bin": "/opt/homebrew/bin/opencode",
+  "version": "2.2.0",
+  "pinned": false
+ },
+ "openapi": {
+  "title": "opencode HttpApi",
+  "version": "0.0.1",
+  "description": "Experimental HttpApi surface for selected instance routes."
+ },
+ "exit": 0,
+ "stdout": "FAKE_OK from m-b\n",
+ "stderr": "\u001b[0m\n> tiered · m-c\n"
+}

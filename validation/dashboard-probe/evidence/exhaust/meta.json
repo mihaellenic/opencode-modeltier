@@ -1,0 +1,14 @@
+{
+ "host": {
+  "bin": "/opt/homebrew/bin/opencode",
+  "version": "2.2.0",
+  "pinned": false
+ },
+ "openapi": {
+  "title": "opencode HttpApi",
+  "version": "0.0.1",
+  "description": "Experimental HttpApi surface for selected instance routes."
+ },
+ "exit": 1,
+ "stderr": "\u001b[0m\n> tiered · m-d\n> tiered · m-c\n\u001b[91m\u001b[1mError: \u001b[0mModelTier: all models in tier \"standard\" failed (fake/m-d, fake/m-c, fake/m-b); last error: fake 429 for m-b\n"
+}

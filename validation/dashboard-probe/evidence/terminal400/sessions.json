@@ -1,0 +1,191 @@
+[
+ {
+  "session": {
+   "id": "ses_e80ae63f8ffeFi2x4tuzs8JK4o",
+   "projectID": "a4604beab66fac0149ff1641c45ae7dee17c724b",
+   "agent": "build",
+   "cost": 0,
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "reasoning": 0,
+    "cache": {
+     "read": 0,
+     "write": 0
+    }
+   },
+   "outcome": "failed",
+   "time": {
+    "created": 1793137417225,
+    "updated": 1793137417267,
+    "idle": 1793137417253
+   },
+   "title": "FAKE_OK from m-a",
+   "location": {
+    "directory": "<ROOT>/project"
+   }
+  },
+  "messages": [
+   {
+    "id": "msg_17f519c25001gKPaxP7LDyokil",
+    "time": {
+     "created": 1793137417253
+    },
+    "type": "idle",
+    "outcome": "failed",
+    "error": {
+     "type": "provider.invalid-request",
+     "message": "fake 400 for m-a",
+     "status": 400,
+     "response": {
+      "body": "{\"error\":{\"message\":\"fake 400 for m-a\",\"type\":\"probe_error\",\"code\":400}}"
+     }
+    }
+   },
+   {
+    "id": "msg_17f519c1c001I4VYHZv6dDga1S",
+    "time": {
+     "created": 1793137417247,
+     "completed": 1793137417252
+    },
+    "type": "assistant",
+    "agent": "build",
+    "model": {
+     "id": "m-a",
+     "providerID": "fake"
+    },
+    "content": [],
+    "finish": "error",
+    "error": {
+     "type": "provider.invalid-request",
+     "message": "fake 400 for m-a",
+     "status": 400,
+     "response": {
+      "body": "{\"error\":{\"message\":\"fake 400 for m-a\",\"type\":\"probe_error\",\"code\":400}}"
+     }
+    }
+   },
+   {
+    "id": "msg_17f519c0c001cx5xFi9gXkUR46",
+    "time": {
+     "created": 1793137417239
+    },
+    "text": "bad-build",
+    "files": [],
+    "type": "user"
+   },
+   {
+    "id": "msg_17f519c0d001LV2WT90onMaBls",
+    "time": {
+     "created": 1793137417230
+    },
+    "type": "agent-switched",
+    "agent": "build",
+    "previous": "build"
+   }
+  ]
+ },
+ {
+  "session": {
+   "id": "ses_e80ae6483ffe42ynzOlAqXnzMl",
+   "projectID": "a4604beab66fac0149ff1641c45ae7dee17c724b",
+   "agent": "tiered",
+   "model": {
+    "id": "m-c",
+    "providerID": "fake",
+    "variant": "default"
+   },
+   "cost": 0,
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "reasoning": 0,
+    "cache": {
+     "read": 0,
+     "write": 0
+    }
+   },
+   "outcome": "failed",
+   "time": {
+    "created": 1793137417086,
+    "updated": 1793137417142,
+    "idle": 1793137417136
+   },
+   "title": "FAKE_OK from m-c",
+   "location": {
+    "directory": "<ROOT>/project"
+   }
+  },
+  "messages": [
+   {
+    "id": "msg_17f519bb0001w5BoHjnjoOCM5G",
+    "time": {
+     "created": 1793137417136
+    },
+    "type": "idle",
+    "outcome": "failed",
+    "error": {
+     "type": "provider.invalid-request",
+     "message": "fake 400 for m-c",
+     "status": 400,
+     "response": {
+      "body": "{\"error\":{\"message\":\"fake 400 for m-c\",\"type\":\"probe_error\",\"code\":400}}"
+     }
+    }
+   },
+   {
+    "id": "msg_17f519ba0001IVlAyGCMzzWVdF",
+    "time": {
+     "created": 1793137417125,
+     "completed": 1793137417135
+    },
+    "type": "assistant",
+    "agent": "tiered",
+    "model": {
+     "id": "m-c",
+     "providerID": "fake",
+     "variant": "default"
+    },
+    "content": [],
+    "finish": "error",
+    "error": {
+     "type": "provider.invalid-request",
+     "message": "fake 400 for m-c",
+     "status": 400,
+     "response": {
+      "body": "{\"error\":{\"message\":\"fake 400 for m-c\",\"type\":\"probe_error\",\"code\":400}}"
+     }
+    }
+   },
+   {
+    "id": "msg_17f519b82001rrXM66Bwv8PhaT",
+    "time": {
+     "created": 1793137417111
+    },
+    "text": "bad-tiered",
+    "files": [],
+    "type": "user"
+   },
+   {
+    "id": "msg_17f519b8d001XCSF2jMpNWXmzG",
+    "time": {
+     "created": 1793137417101
+    },
+    "type": "model-switched",
+    "model": {
+     "id": "m-c",
+     "providerID": "fake"
+    }
+   },
+   {
+    "id": "msg_17f519b83001eFpZbJaPhtOnKn",
+    "time": {
+     "created": 1793137417091
+    },
+    "type": "agent-switched",
+    "agent": "tiered",
+    "previous": "tiered"
+   }
+  ]
+ }
+]

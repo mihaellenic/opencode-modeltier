@@ -1,0 +1,212 @@
+[
+ {
+  "session": {
+   "id": "ses_e80ae11b1ffehkHDll1Q07yaCr",
+   "projectID": "9a944a4bf7eb3556affda42f8875dc6e9f343279",
+   "agent": "tiered",
+   "model": {
+    "id": "m-b",
+    "providerID": "fake",
+    "variant": "default"
+   },
+   "cost": 0,
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "reasoning": 0,
+    "cache": {
+     "read": 0,
+     "write": 0
+    }
+   },
+   "outcome": "succeeded",
+   "time": {
+    "created": 1793137438293,
+    "updated": 1793137438576,
+    "idle": 1793137438587
+   },
+   "title": "FAKE_OK from m-c",
+   "location": {
+    "directory": "<ROOT>/project"
+   }
+  },
+  "messages": [
+   {
+    "id": "msg_17f51ef7b001J34QmSxNAgmm3B",
+    "time": {
+     "created": 1793137438587
+    },
+    "type": "idle",
+    "outcome": "succeeded"
+   },
+   {
+    "id": "msg_17f51ef700015nK6SIve20kC3d",
+    "time": {
+     "created": 1793137438576
+    },
+    "type": "model-switched",
+    "model": {
+     "id": "m-b",
+     "providerID": "fake"
+    },
+    "previous": {
+     "id": "m-c",
+     "providerID": "fake",
+     "variant": "default"
+    }
+   },
+   {
+    "type": "compaction",
+    "id": "msg_17f51ef550014NzHVwPeVZvBvS",
+    "time": {
+     "created": 1793137438552
+    },
+    "status": "failed",
+    "reason": "manual",
+    "error": {
+     "type": "compaction.failed",
+     "message": "Compaction summary did not match the required template"
+    },
+    "cost": 0,
+    "tokens": {
+     "input": 0,
+     "output": 0,
+     "reasoning": 0,
+     "cache": {
+      "read": 0,
+      "write": 0
+     }
+    }
+   },
+   {
+    "id": "msg_17f51ef49002FYaR4qxLMBIdtM",
+    "time": {
+     "created": 1793137438537
+    },
+    "type": "idle",
+    "outcome": "succeeded"
+   },
+   {
+    "id": "msg_17f51ef3c0014gbVyeHA1BqDwD",
+    "time": {
+     "created": 1793137438528,
+     "streamed": 1793137438535,
+     "completed": 1793137438536
+    },
+    "type": "assistant",
+    "agent": "tiered",
+    "model": {
+     "id": "m-c",
+     "providerID": "fake",
+     "variant": "default"
+    },
+    "content": [
+     {
+      "type": "text",
+      "text": "FAKE_OK from m-c"
+     }
+    ],
+    "finish": "stop",
+    "rawFinish": "stop",
+    "cost": 0,
+    "tokens": {
+     "input": 0,
+     "output": 0,
+     "reasoning": 0,
+     "cache": {
+      "read": 0,
+      "write": 0
+     }
+    }
+   },
+   {
+    "id": "msg_17f51ef2c0019GWQuY4zr0tXkU",
+    "time": {
+     "created": 1793137438519
+    },
+    "text": "aux-two",
+    "files": [],
+    "type": "user"
+   },
+   {
+    "id": "msg_17f51ef2d001h0Vq0uYdhc5XoE",
+    "time": {
+     "created": 1793137438509
+    },
+    "type": "agent-switched",
+    "agent": "tiered",
+    "previous": "tiered"
+   },
+   {
+    "id": "msg_17f51eed90017E1fXuptigWMfm",
+    "time": {
+     "created": 1793137438425
+    },
+    "type": "idle",
+    "outcome": "succeeded"
+   },
+   {
+    "id": "msg_17f51eec6001SFLEyTSPjF0u2W",
+    "time": {
+     "created": 1793137438411,
+     "streamed": 1793137438423,
+     "completed": 1793137438423
+    },
+    "type": "assistant",
+    "agent": "tiered",
+    "model": {
+     "id": "m-c",
+     "providerID": "fake",
+     "variant": "default"
+    },
+    "content": [
+     {
+      "type": "text",
+      "text": "FAKE_OK from m-c"
+     }
+    ],
+    "finish": "stop",
+    "rawFinish": "stop",
+    "cost": 0,
+    "tokens": {
+     "input": 0,
+     "output": 0,
+     "reasoning": 0,
+     "cache": {
+      "read": 0,
+      "write": 0
+     }
+    }
+   },
+   {
+    "id": "msg_17f51eea70013f5IUAgYYu8RI3",
+    "time": {
+     "created": 1793137438396
+    },
+    "text": "aux-one",
+    "files": [],
+    "type": "user"
+   },
+   {
+    "id": "msg_17f51eeb3001H4fzCPnFSKaoqc",
+    "time": {
+     "created": 1793137438387
+    },
+    "type": "model-switched",
+    "model": {
+     "id": "m-c",
+     "providerID": "fake"
+    }
+   },
+   {
+    "id": "msg_17f51eea8001pi5fZXB3kfEE0F",
+    "time": {
+     "created": 1793137438376
+    },
+    "type": "agent-switched",
+    "agent": "tiered",
+    "previous": "tiered"
+   }
+  ]
+ }
+]

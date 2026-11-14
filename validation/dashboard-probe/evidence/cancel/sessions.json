@@ -1,0 +1,89 @@
+[
+ {
+  "session": {
+   "id": "ses_e80ae58bcffehh01GDJcSQc252",
+   "projectID": "7d5340c7285579040879730c1bd2a506b2367791",
+   "agent": "tiered",
+   "model": {
+    "id": "m-c",
+    "providerID": "fake",
+    "variant": "default"
+   },
+   "cost": 0,
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "reasoning": 0,
+    "cache": {
+     "read": 0,
+     "write": 0
+    }
+   },
+   "outcome": "interrupted",
+   "time": {
+    "created": 1793137420109,
+    "updated": 1793137421739,
+    "idle": 1793137421740
+   },
+   "title": "FAKE_OK from m-c",
+   "location": {
+    "directory": "<ROOT>/project"
+   }
+  },
+  "messages": [
+   {
+    "id": "msg_17f51adac001VjGnc785rA5OgI",
+    "time": {
+     "created": 1793137421740
+    },
+    "type": "idle",
+    "outcome": "interrupted"
+   },
+   {
+    "id": "msg_17f51a775001xr1NQSIvgJdvnC",
+    "time": {
+     "created": 1793137420154,
+     "streamed": 1793137421738,
+     "completed": 1793137421739
+    },
+    "type": "assistant",
+    "agent": "tiered",
+    "model": {
+     "id": "m-c",
+     "providerID": "fake",
+     "variant": "default"
+    },
+    "content": [
+     {
+      "type": "text",
+      "text": "partial "
+     }
+    ],
+    "finish": "error",
+    "error": {
+     "type": "aborted",
+     "message": "Step interrupted"
+    }
+   },
+   {
+    "id": "msg_17f51a755001IwXZO8ZOPx66ky",
+    "time": {
+     "created": 1793137420139
+    },
+    "text": "cancelme",
+    "type": "user"
+   },
+   {
+    "id": "msg_17f51a7600013y1oJO7nYJnZOm",
+    "time": {
+     "created": 1793137420128
+    },
+    "type": "model-switched",
+    "model": {
+     "id": "m-c",
+     "providerID": "fake"
+    }
+   }
+  ]
+ }
+]

@@ -1,0 +1,122 @@
+[
+ {
+  "session": {
+   "id": "ses_e80ae6feeffe5ss6SNaWwUGV72",
+   "projectID": "f6dc47a6dd295831c71b3810b65b9f378a8a9656",
+   "agent": "tiered",
+   "model": {
+    "id": "m-b",
+    "providerID": "fake",
+    "variant": "default"
+   },
+   "cost": 0,
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "reasoning": 0,
+    "cache": {
+     "read": 0,
+     "write": 0
+    }
+   },
+   "outcome": "succeeded",
+   "time": {
+    "created": 1793137414164,
+    "updated": 1793137414245,
+    "idle": 1793137414246
+   },
+   "title": "FAKE_OK from m-c",
+   "location": {
+    "directory": "<ROOT>/project"
+   }
+  },
+  "messages": [
+   {
+    "id": "msg_17f519066002FcyvmJn4Ycu2Uu",
+    "time": {
+     "created": 1793137414246
+    },
+    "type": "idle",
+    "outcome": "succeeded"
+   },
+   {
+    "id": "msg_17f51903c0010fAWbLnrb1EBO7",
+    "time": {
+     "created": 1793137414230,
+     "streamed": 1793137414244,
+     "completed": 1793137414245
+    },
+    "type": "assistant",
+    "agent": "tiered",
+    "model": {
+     "id": "m-b",
+     "providerID": "fake",
+     "variant": "default"
+    },
+    "content": [
+     {
+      "type": "text",
+      "text": "FAKE_OK from m-b"
+     }
+    ],
+    "finish": "stop",
+    "rawFinish": "stop",
+    "cost": 0,
+    "tokens": {
+     "input": 0,
+     "output": 0,
+     "reasoning": 0,
+     "cache": {
+      "read": 0,
+      "write": 0
+     }
+    }
+   },
+   {
+    "id": "msg_17f51904b001c82yqPrBqyNwnK",
+    "time": {
+     "created": 1793137414219
+    },
+    "type": "model-switched",
+    "model": {
+     "id": "m-b",
+     "providerID": "fake"
+    },
+    "previous": {
+     "id": "m-c",
+     "providerID": "fake",
+     "variant": "default"
+    }
+   },
+   {
+    "id": "msg_17f5190180014y019O36gMcjlT",
+    "time": {
+     "created": 1793137414194
+    },
+    "text": "limited",
+    "files": [],
+    "type": "user"
+   },
+   {
+    "id": "msg_17f519027001VNqH1Cy91bCC77",
+    "time": {
+     "created": 1793137414183
+    },
+    "type": "model-switched",
+    "model": {
+     "id": "m-c",
+     "providerID": "fake"
+    }
+   },
+   {
+    "id": "msg_17f5190190014rWe91MIwGzzth",
+    "time": {
+     "created": 1793137414169
+    },
+    "type": "agent-switched",
+    "agent": "tiered",
+    "previous": "tiered"
+   }
+  ]
+ }
+]

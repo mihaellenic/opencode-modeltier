@@ -1,0 +1,11 @@
+{"at":"2026-10-27T21:43:55.309Z","level":"warn","event":"marker_registration_not_applied","pid":20319,"instance":"761d5d50-cf5e-46b8-8071-43a8d2e39878"}
+{"at":"2026-10-27T21:43:55.313Z","level":"warn","event":"marker_provider_inactive","pid":20319,"instance":"761d5d50-cf5e-46b8-8071-43a8d2e39878","tier":"standard","provider":"fake"}
+{"at":"2026-10-27T21:43:55.313Z","level":"warn","event":"marker_unavailable","pid":20319,"instance":"761d5d50-cf5e-46b8-8071-43a8d2e39878","tier":"standard"}
+{"at":"2026-10-27T21:43:55.313Z","level":"warn","event":"marker_provider_inactive","pid":20319,"instance":"761d5d50-cf5e-46b8-8071-43a8d2e39878","tier":"cheap","provider":"fake"}
+{"at":"2026-10-27T21:43:55.313Z","level":"warn","event":"marker_unavailable","pid":20319,"instance":"761d5d50-cf5e-46b8-8071-43a8d2e39878","tier":"cheap"}
+{"at":"2026-10-27T21:43:55.328Z","level":"info","event":"plugin_ready","pid":20319,"instance":"761d5d50-cf5e-46b8-8071-43a8d2e39878"}
+{"at":"2026-10-27T21:43:55.465Z","level":"info","event":"selection","pid":20319,"instance":"761d5d50-cf5e-46b8-8071-43a8d2e39878","sessionID":"ses_e80ae1cc9ffeYPjR25O6gzVNkn","agentID":"tiered","tier":"standard","model":"fake/m-d","pool":["fake/m-b","fake/m-c","fake/m-d"],"source":"marker"}
+{"at":"2026-10-27T21:43:55.505Z","level":"info","event":"fallback","pid":20319,"instance":"761d5d50-cf5e-46b8-8071-43a8d2e39878","sessionID":"ses_e80ae1cc9ffeYPjR25O6gzVNkn","tier":"standard","from":"fake/m-d","to":"fake/m-c"}
+{"at":"2026-10-27T21:43:55.524Z","level":"info","event":"fallback","pid":20319,"instance":"761d5d50-cf5e-46b8-8071-43a8d2e39878","sessionID":"ses_e80ae1cc9ffeYPjR25O6gzVNkn","tier":"standard","from":"fake/m-c","to":"fake/m-b"}
+{"at":"2026-10-27T21:43:55.536Z","level":"error","event":"exhausted","pid":20319,"instance":"761d5d50-cf5e-46b8-8071-43a8d2e39878","sessionID":"ses_e80ae1cc9ffeYPjR25O6gzVNkn","tier":"standard","tried":["fake/m-d","fake/m-c","fake/m-b"],"unavailable":[],"error":"fake 429 for m-b"}
+{"at":"2026-10-27T21:43:57.092Z","level":"info","event":"plugin_disposed","pid":20319,"instance":"761d5d50-cf5e-46b8-8071-43a8d2e39878"}

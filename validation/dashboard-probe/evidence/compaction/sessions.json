@@ -1,0 +1,196 @@
+[
+ {
+  "session": {
+   "id": "ses_e80ae348bffeQxNmSHXeuU1ilf",
+   "projectID": "af4e3e23c1d94fe74dbb49befcf8aa00b5b56d31",
+   "agent": "tiered",
+   "model": {
+    "id": "m-c",
+    "providerID": "fake",
+    "variant": "default"
+   },
+   "cost": 0,
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "reasoning": 0,
+    "cache": {
+     "read": 0,
+     "write": 0
+    }
+   },
+   "outcome": "succeeded",
+   "time": {
+    "created": 1793137429371,
+    "updated": 1793137429650,
+    "idle": 1793137429668
+   },
+   "title": "FAKE_OK from m-c",
+   "location": {
+    "directory": "<ROOT>/project"
+   }
+  },
+  "messages": [
+   {
+    "id": "msg_17f51cca40014ekOMzv7UWOdYJ",
+    "time": {
+     "created": 1793137429668
+    },
+    "type": "idle",
+    "outcome": "succeeded"
+   },
+   {
+    "type": "compaction",
+    "id": "msg_17f51cc91001x9TMcHHCMY6ad3",
+    "time": {
+     "created": 1793137429652
+    },
+    "status": "failed",
+    "reason": "manual",
+    "error": {
+     "type": "compaction.failed",
+     "message": "Compaction summary did not match the required template"
+    },
+    "cost": 0,
+    "tokens": {
+     "input": 0,
+     "output": 0,
+     "reasoning": 0,
+     "cache": {
+      "read": 0,
+      "write": 0
+     }
+    }
+   },
+   {
+    "id": "msg_17f51cc88001DGPLs5O1AKQNNQ",
+    "time": {
+     "created": 1793137429640
+    },
+    "type": "idle",
+    "outcome": "succeeded"
+   },
+   {
+    "id": "msg_17f51cc7b0012Ba5QvMfKEmxBW",
+    "time": {
+     "created": 1793137429630,
+     "streamed": 1793137429638,
+     "completed": 1793137429639
+    },
+    "type": "assistant",
+    "agent": "tiered",
+    "model": {
+     "id": "m-c",
+     "providerID": "fake",
+     "variant": "default"
+    },
+    "content": [
+     {
+      "type": "text",
+      "text": "FAKE_OK from m-c"
+     }
+    ],
+    "finish": "stop",
+    "rawFinish": "stop",
+    "cost": 0,
+    "tokens": {
+     "input": 0,
+     "output": 0,
+     "reasoning": 0,
+     "cache": {
+      "read": 0,
+      "write": 0
+     }
+    }
+   },
+   {
+    "id": "msg_17f51cc630011AHGNWEw9bbERZ",
+    "time": {
+     "created": 1793137429624
+    },
+    "text": "history-two",
+    "files": [],
+    "type": "user"
+   },
+   {
+    "id": "msg_17f51cc640015eNAiuT0ilHhA2",
+    "time": {
+     "created": 1793137429604
+    },
+    "type": "agent-switched",
+    "agent": "tiered",
+    "previous": "tiered"
+   },
+   {
+    "id": "msg_17f51cc11001CbvFPGgjC3lff9",
+    "time": {
+     "created": 1793137429521
+    },
+    "type": "idle",
+    "outcome": "succeeded"
+   },
+   {
+    "id": "msg_17f51cbfc0012IqzUnAht64k8N",
+    "time": {
+     "created": 1793137429505,
+     "streamed": 1793137429519,
+     "completed": 1793137429519
+    },
+    "type": "assistant",
+    "agent": "tiered",
+    "model": {
+     "id": "m-c",
+     "providerID": "fake",
+     "variant": "default"
+    },
+    "content": [
+     {
+      "type": "text",
+      "text": "FAKE_OK from m-c"
+     }
+    ],
+    "finish": "stop",
+    "rawFinish": "stop",
+    "cost": 0,
+    "tokens": {
+     "input": 0,
+     "output": 0,
+     "reasoning": 0,
+     "cache": {
+      "read": 0,
+      "write": 0
+     }
+    }
+   },
+   {
+    "id": "msg_17f51cbdb001qlvosorGx4SAdU",
+    "time": {
+     "created": 1793137429491
+    },
+    "text": "history-one",
+    "files": [],
+    "type": "user"
+   },
+   {
+    "id": "msg_17f51cbe8001HC2K5bsR61FGUS",
+    "time": {
+     "created": 1793137429480
+    },
+    "type": "model-switched",
+    "model": {
+     "id": "m-c",
+     "providerID": "fake"
+    }
+   },
+   {
+    "id": "msg_17f51cbdd0013aTDGBRm9Zyb1k",
+    "time": {
+     "created": 1793137429469
+    },
+    "type": "agent-switched",
+    "agent": "tiered",
+    "previous": "tiered"
+   }
+  ]
+ }
+]

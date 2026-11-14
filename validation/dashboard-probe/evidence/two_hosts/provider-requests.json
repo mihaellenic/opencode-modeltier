@@ -1,0 +1,60 @@
+[
+ {
+  "n": 1,
+  "t": 1793137210457,
+  "model": "m-c",
+  "lastUser": "Here is the first message of the conversation:\n\n<message>\nviaserver\n</message>\n\nReply with only the title.",
+  "system": "You name conversations so the user can find them later in a list of past session",
+  "stream": true,
+  "headers": {
+   "accept": "*/*",
+   "accept-encoding": "gzip, deflate, br, zstd",
+   "b3": "2938dbee0ae79c72eafebe2c291458e6-6af4236dd2803c1d-1-330565936d4b3067",
+   "connection": "keep-alive",
+   "content-length": "2109",
+   "content-type": "application/json",
+   "host": "127.0.0.1:59323",
+   "traceparent": "00-2938dbee0ae79c72eafebe2c291458e6-6af4236dd2803c1d-01",
+   "user-agent": "opencode/latest/2.2.0/cli",
+   "x-opencode-client": "cli",
+   "x-opencode-project": "3472f418f21b98dc8725b8c31127a15eb1ab59fa",
+   "x-opencode-session": "ses_e80b18bdaffeHY42GG8Ps3xSfe",
+   "x-opencode-session-id": "ses_e80b18bdaffeHY42GG8Ps3xSfe",
+   "x-probe-http": "30b1d776:1",
+   "x-probe-kind": "title",
+   "x-probe-session": "ses_e80b18bdaffeHY42GG8Ps3xSfe",
+   "x-session-affinity": "ses_e80b18bdaffeHY42GG8Ps3xSfe",
+   "x-session-id": "ses_e80b18bdaffeHY42GG8Ps3xSfe"
+  },
+  "plan": "ok"
+ },
+ {
+  "n": 2,
+  "t": 1793137210457,
+  "model": "m-c",
+  "lastUser": "viaserver",
+  "system": "You are tiered.\n# Your Model\n- Name: m-c\n- Provider ID: fake\n- Model ID: m-c\n# C",
+  "stream": true,
+  "headers": {
+   "accept": "*/*",
+   "accept-encoding": "gzip, deflate, br, zstd",
+   "b3": "2938dbee0ae79c72eafebe2c291458e6-7246edaed8a23a55-1-3d034df9af303ede",
+   "connection": "keep-alive",
+   "content-length": "20977",
+   "content-type": "application/json",
+   "host": "127.0.0.1:59323",
+   "traceparent": "00-2938dbee0ae79c72eafebe2c291458e6-7246edaed8a23a55-01",
+   "user-agent": "opencode/latest/2.2.0/cli",
+   "x-opencode-client": "cli",
+   "x-opencode-project": "3472f418f21b98dc8725b8c31127a15eb1ab59fa",
+   "x-opencode-session": "ses_e80b18bdaffeHY42GG8Ps3xSfe",
+   "x-opencode-session-id": "ses_e80b18bdaffeHY42GG8Ps3xSfe",
+   "x-probe-http": "30b1d776:2",
+   "x-probe-kind": "primary",
+   "x-probe-session": "ses_e80b18bdaffeHY42GG8Ps3xSfe",
+   "x-session-affinity": "ses_e80b18bdaffeHY42GG8Ps3xSfe",
+   "x-session-id": "ses_e80b18bdaffeHY42GG8Ps3xSfe"
+  },
+  "plan": "ok"
+ }
+]

@@ -1,0 +1,123 @@
+[
+ {
+  "session": {
+   "id": "ses_e80ae1cc9ffeYPjR25O6gzVNkn",
+   "projectID": "ad16ee74c40b243409296fffb8761a907d311f1e",
+   "agent": "tiered",
+   "model": {
+    "id": "m-b",
+    "providerID": "fake",
+    "variant": "default"
+   },
+   "cost": 0,
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "reasoning": 0,
+    "cache": {
+     "read": 0,
+     "write": 0
+    }
+   },
+   "outcome": "failed",
+   "time": {
+    "created": 1793137435448,
+    "updated": 1793137435524,
+    "idle": 1793137435537
+   },
+   "title": "FAKE_OK from m-d",
+   "location": {
+    "directory": "<ROOT>/project"
+   }
+  },
+  "messages": [
+   {
+    "id": "msg_17f51e39100141LoXip3Am3oCq",
+    "time": {
+     "created": 1793137435537
+    },
+    "type": "idle",
+    "outcome": "failed",
+    "error": {
+     "type": "unknown",
+     "message": "ModelTier: all models in tier \"standard\" failed (fake/m-d, fake/m-c, fake/m-b); last error: fake 429 for m-b"
+    }
+   },
+   {
+    "id": "msg_17f51e383001yiBvRoR1dkv0dW",
+    "time": {
+     "created": 1793137435523
+    },
+    "type": "model-switched",
+    "model": {
+     "id": "m-b",
+     "providerID": "fake"
+    },
+    "previous": {
+     "id": "m-c",
+     "providerID": "fake",
+     "variant": "default"
+    }
+   },
+   {
+    "id": "msg_17f51e35b001EyHIK6e5yIkZ7g",
+    "time": {
+     "created": 1793137435514
+    },
+    "type": "assistant",
+    "agent": "tiered",
+    "model": {
+     "id": "m-c",
+     "providerID": "fake",
+     "variant": "default"
+    },
+    "content": []
+   },
+   {
+    "id": "msg_17f51e3700010vazsTILNt69n8",
+    "time": {
+     "created": 1793137435504
+    },
+    "type": "model-switched",
+    "model": {
+     "id": "m-c",
+     "providerID": "fake"
+    },
+    "previous": {
+     "id": "m-d",
+     "providerID": "fake",
+     "variant": "default"
+    }
+   },
+   {
+    "id": "msg_17f51e33d0010zpdFdQ0BdeLHs",
+    "time": {
+     "created": 1793137435474
+    },
+    "text": "doomed",
+    "files": [],
+    "type": "user"
+   },
+   {
+    "id": "msg_17f51e348001jeeovQNRRnXNc7",
+    "time": {
+     "created": 1793137435464
+    },
+    "type": "model-switched",
+    "model": {
+     "id": "m-d",
+     "providerID": "fake"
+    }
+   },
+   {
+    "id": "msg_17f51e33e001rtZ2u4tclvtf0m",
+    "time": {
+     "created": 1793137435454
+    },
+    "type": "agent-switched",
+    "agent": "tiered",
+    "previous": "tiered"
+   }
+  ]
+ }
+]

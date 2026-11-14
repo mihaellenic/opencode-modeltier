@@ -1,0 +1,8 @@
+{"at":"2026-10-27T21:43:46.383Z","level":"warn","event":"marker_registration_not_applied","pid":20111,"instance":"68ebf67f-0476-4177-ba40-8b54a2335d2d"}
+{"at":"2026-10-27T21:43:46.387Z","level":"warn","event":"marker_provider_inactive","pid":20111,"instance":"68ebf67f-0476-4177-ba40-8b54a2335d2d","tier":"standard","provider":"fake"}
+{"at":"2026-10-27T21:43:46.387Z","level":"warn","event":"marker_unavailable","pid":20111,"instance":"68ebf67f-0476-4177-ba40-8b54a2335d2d","tier":"standard"}
+{"at":"2026-10-27T21:43:46.387Z","level":"warn","event":"marker_provider_inactive","pid":20111,"instance":"68ebf67f-0476-4177-ba40-8b54a2335d2d","tier":"cheap","provider":"fake"}
+{"at":"2026-10-27T21:43:46.387Z","level":"warn","event":"marker_unavailable","pid":20111,"instance":"68ebf67f-0476-4177-ba40-8b54a2335d2d","tier":"cheap"}
+{"at":"2026-10-27T21:43:46.396Z","level":"info","event":"plugin_ready","pid":20111,"instance":"68ebf67f-0476-4177-ba40-8b54a2335d2d"}
+{"at":"2026-10-27T21:43:46.595Z","level":"info","event":"selection","pid":20111,"instance":"68ebf67f-0476-4177-ba40-8b54a2335d2d","sessionID":"ses_e80ae3f61ffeBpOYyH9Cub2hrm","agentID":"worker","tier":"standard","model":"fake/m-d","pool":["fake/m-b","fake/m-c","fake/m-d"],"source":"reservation"}
+{"at":"2026-10-27T21:43:48.168Z","level":"info","event":"plugin_disposed","pid":20111,"instance":"68ebf67f-0476-4177-ba40-8b54a2335d2d"}

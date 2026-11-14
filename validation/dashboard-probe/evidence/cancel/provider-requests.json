@@ -1,0 +1,61 @@
+[
+ {
+  "n": 1,
+  "t": 1793137420158,
+  "model": "m-c",
+  "lastUser": "Here is the first message of the conversation:\n\n<message>\ncancelme\n</message>\n\nReply with only the title.",
+  "system": "You name conversations so the user can find them later in a list of past session",
+  "stream": true,
+  "headers": {
+   "accept": "*/*",
+   "accept-encoding": "gzip, deflate, br, zstd",
+   "b3": "8c66a28c4da1cd90f9e269aaf04ee01f-3dc8d6313fc0cd6b-1-68a30999e48e19d8",
+   "connection": "keep-alive",
+   "content-length": "2108",
+   "content-type": "application/json",
+   "host": "127.0.0.1:59744",
+   "traceparent": "00-8c66a28c4da1cd90f9e269aaf04ee01f-3dc8d6313fc0cd6b-01",
+   "user-agent": "opencode/latest/2.2.0/cli",
+   "x-opencode-client": "cli",
+   "x-opencode-project": "7d5340c7285579040879730c1bd2a506b2367791",
+   "x-opencode-session": "ses_e80ae58bcffehh01GDJcSQc252",
+   "x-opencode-session-id": "ses_e80ae58bcffehh01GDJcSQc252",
+   "x-probe-http": "afe16d0b:1",
+   "x-probe-kind": "title",
+   "x-probe-session": "ses_e80ae58bcffehh01GDJcSQc252",
+   "x-session-affinity": "ses_e80ae58bcffehh01GDJcSQc252",
+   "x-session-id": "ses_e80ae58bcffehh01GDJcSQc252"
+  },
+  "plan": "ok"
+ },
+ {
+  "n": 2,
+  "t": 1793137420159,
+  "model": "m-c",
+  "lastUser": "cancelme",
+  "system": "You are tiered.\n# Your Model\n- Name: m-c\n- Provider ID: fake\n- Model ID: m-c\n# C",
+  "stream": true,
+  "headers": {
+   "accept": "*/*",
+   "accept-encoding": "gzip, deflate, br, zstd",
+   "b3": "8c66a28c4da1cd90f9e269aaf04ee01f-27ad58bd77af4036-1-f409b17381bab72d",
+   "connection": "keep-alive",
+   "content-length": "20967",
+   "content-type": "application/json",
+   "host": "127.0.0.1:59744",
+   "traceparent": "00-8c66a28c4da1cd90f9e269aaf04ee01f-27ad58bd77af4036-01",
+   "user-agent": "opencode/latest/2.2.0/cli",
+   "x-opencode-client": "cli",
+   "x-opencode-project": "7d5340c7285579040879730c1bd2a506b2367791",
+   "x-opencode-session": "ses_e80ae58bcffehh01GDJcSQc252",
+   "x-opencode-session-id": "ses_e80ae58bcffehh01GDJcSQc252",
+   "x-probe-http": "afe16d0b:2",
+   "x-probe-kind": "primary",
+   "x-probe-session": "ses_e80ae58bcffehh01GDJcSQc252",
+   "x-session-affinity": "ses_e80ae58bcffehh01GDJcSQc252",
+   "x-session-id": "ses_e80ae58bcffehh01GDJcSQc252"
+  },
+  "plan": "hang",
+  "aborted": 1793137421736
+ }
+]

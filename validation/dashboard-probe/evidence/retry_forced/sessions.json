@@ -1,0 +1,89 @@
+[
+ {
+  "session": {
+   "id": "ses_e80ae94d5ffeUkUr2Plvs4qd7I",
+   "projectID": "b5faa667e690d53eb0741d5ceec279233d9648ad",
+   "agent": "build",
+   "cost": 0,
+   "tokens": {
+    "input": 0,
+    "output": 0,
+    "reasoning": 0,
+    "cache": {
+     "read": 0,
+     "write": 0
+    }
+   },
+   "outcome": "succeeded",
+   "time": {
+    "created": 1793137404716,
+    "updated": 1793137411297,
+    "idle": 1793137411298
+   },
+   "title": "FAKE_OK from m-a",
+   "location": {
+    "directory": "<ROOT>/project"
+   }
+  },
+  "messages": [
+   {
+    "id": "msg_17f5184e2002OoiXegUpBZUiRF",
+    "time": {
+     "created": 1793137411298
+    },
+    "type": "idle",
+    "outcome": "succeeded"
+   },
+   {
+    "id": "msg_17f516b4d001eMcYdsiW7jo9uh",
+    "time": {
+     "created": 1793137411288,
+     "streamed": 1793137411296,
+     "completed": 1793137411297
+    },
+    "type": "assistant",
+    "agent": "build",
+    "model": {
+     "id": "m-a",
+     "providerID": "fake"
+    },
+    "content": [
+     {
+      "type": "text",
+      "text": "FAKE_OK from m-a"
+     }
+    ],
+    "finish": "stop",
+    "rawFinish": "stop",
+    "cost": 0,
+    "tokens": {
+     "input": 0,
+     "output": 0,
+     "reasoning": 0,
+     "cache": {
+      "read": 0,
+      "write": 0
+     }
+    }
+   },
+   {
+    "id": "msg_17f516b30001U9noK7akFMlApb",
+    "time": {
+     "created": 1793137404737
+    },
+    "text": "flaky",
+    "files": [],
+    "type": "user"
+   },
+   {
+    "id": "msg_17f516b31001Serb2N43W4gxnK",
+    "time": {
+     "created": 1793137404721
+    },
+    "type": "agent-switched",
+    "agent": "build",
+    "previous": "build"
+   }
+  ]
+ }
+]

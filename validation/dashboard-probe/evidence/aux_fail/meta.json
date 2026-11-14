@@ -1,0 +1,25 @@
+{
+ "host": {
+  "bin": "/opt/homebrew/bin/opencode",
+  "version": "2.2.0",
+  "pinned": false
+ },
+ "openapi": {
+  "title": "opencode HttpApi",
+  "version": "0.0.1",
+  "description": "Experimental HttpApi surface for selected instance routes."
+ },
+ "sessionID": "ses_e80ae11b1ffehkHDll1Q07yaCr",
+ "compactResult": {
+  "data": {
+   "id": "msg_17f51ef550014NzHVwPeVZvBvS",
+   "sessionID": "ses_e80ae11b1ffehkHDll1Q07yaCr",
+   "time": {
+    "created": 1793137438549
+   },
+   "type": "compaction",
+   "payload": {},
+   "delivery": "steer"
+  }
+ }
+}

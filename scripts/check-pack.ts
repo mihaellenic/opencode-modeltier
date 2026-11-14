@@ -1,0 +1,36 @@
+// Verifies the npm tarball contents: only the built bundle, the root entrypoint, and the
+// metadata npm always includes. Run after `bun run build` (it requires dist/server.js).
+export const ALLOWED_PACK_FILES = [
+  "dist/server.js",
+  "server.js",
+  "README.md",
+  "LICENSE",
+  "package.json",
+] as const
+
+const REQUIRED = ["server.js", "README.md", "LICENSE", "package.json"]
+
+/** Returns a list of problems (empty when the file list is acceptable). */
+export function checkPackFiles(files: string[], o: { requireBuilt: boolean }): string[] {
+  const problems: string[] = []
+  const allowed = new Set<string>(ALLOWED_PACK_FILES)
+  for (const f of files) if (!allowed.has(f)) problems.push(`unexpected file in package: ${f}`)
+  const required = o.requireBuilt ? [...REQUIRED, "dist/server.js"] : REQUIRED
+  for (const f of required) if (!files.includes(f)) problems.push(`missing file in package: ${f}`)
+  return problems
+}
+
+if (import.meta.main) {
+  const r = Bun.spawnSync(["npm", "pack", "--dry-run", "--json", "--ignore-scripts"])
+  if (r.exitCode !== 0) {
+    console.error(r.stderr.toString())
+    process.exit(1)
+  }
+  const files = (JSON.parse(r.stdout.toString())[0].files as { path: string }[]).map((f) => f.path)
+  const problems = checkPackFiles(files, { requireBuilt: true })
+  if (problems.length > 0) {
+    for (const p of problems) console.error(p)
+    process.exit(1)
+  }
+  console.log(`npm pack file list ok: ${files.join(", ")}`)
+}

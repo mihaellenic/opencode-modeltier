@@ -25,9 +25,12 @@
     "build": "bun scripts/build.ts",
     "test": "bun test",
     "test:e2e": "bun run build && bun test --timeout 120000 ./test/e2e/acceptance.e2e.ts",
+    "test:e2e:tarball": "bun test --timeout 120000 ./test/e2e/acceptance.e2e.ts",
     "typecheck": "tsc --noEmit",
     "lint": "biome lint src test scripts",
     "format": "biome format --write src test scripts",
+    "check:pack": "bun scripts/check-pack.ts",
+    "dev:opencode": "bash scripts/dev-opencode.sh",
     "check": "biome check src test scripts && bun run typecheck && bun test",
     "prepack": "bun run build"
   },

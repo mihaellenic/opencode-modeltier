@@ -155,6 +155,19 @@ afterEach(async () => {
   expect(problems).toEqual([])
 })
 
+/**
+ * Whether the undefined-tier warning reaches the log file. Host 2.1.4 reads agent definitions
+ * lazily, so the overlay (and its warning) can land a moment after the first turn completes.
+ */
+async function undefinedTierWarned(ws: Workspace, timeoutMs = 15_000): Promise<boolean> {
+  const deadline = Date.now() + timeoutMs
+  for (;;) {
+    if (ws.logLines().some((l) => l.event === "undefined_tier" && l.tier === "ghost")) return true
+    if (Date.now() > deadline) return false
+    await Bun.sleep(100)
+  }
+}
+
 /** A seed whose first draw selects index `want` of `n`. */
 function seedFor(n: number, want: number): number {
   for (let seed = 1; seed < 10_000; seed++) {
@@ -163,6 +176,15 @@ function seedFor(n: number, want: number): number {
   }
   throw new Error("no seed")
 }
+
+/** Structured `selection` events (initial tier bindings) from the real plugin log. */
+const selections = (ws: Workspace, sessionID?: string) =>
+  ws
+    .logLines()
+    .filter(
+      (l) => l.event === "selection" && (sessionID === undefined || l.sessionID === sessionID),
+    )
+const poolIDs = POOL.map((m) => `fake/${m}`)
 
 async function newSession(ws: Workspace, agentID: string): Promise<string> {
   const res = await ws.api("POST", "/api/session", { agent: agentID })
@@ -225,6 +247,16 @@ describe("ModelTier acceptance (real host, fake provider)", () => {
       (m: any) => `${m.providerID}/${m.id}`,
     )
     expect(registry).toContain("fake/tier-standard")
+    // the one initial binding is logged once, with the marker source and the full pool
+    const sel = selections(ws)
+    expect(sel).toHaveLength(1)
+    expect(sel[0]).toMatchObject({
+      agentID: "tiered",
+      tier: "standard",
+      model: "fake/m-c",
+      pool: poolIDs,
+      source: "marker",
+    })
   })
 
   test("(b) subagent spawn gets a pool member; native child identity and reservation line up", async () => {
@@ -246,6 +278,17 @@ describe("ModelTier acceptance (real host, fake provider)", () => {
     )
     expect(kid.agent).toBe("worker")
     expect(`${kid.model.providerID}/${kid.model.id}`).toBe("fake/m-d") // child session model == dispatched model
+    // only the child adopts a tier binding; the parent (no tier) logs no selection
+    const sel = selections(ws)
+    expect(sel).toHaveLength(1)
+    expect(sel[0]).toMatchObject({
+      sessionID: kid.id,
+      agentID: "worker",
+      tier: "standard",
+      model: "fake/m-d",
+      pool: poolIDs,
+      source: "reservation",
+    })
   })
 
   test("(b2) concurrent sibling spawns of different tiers each stay inside their own pool", async () => {
@@ -295,6 +338,15 @@ describe("ModelTier acceptance (real host, fake provider)", () => {
     expect(models(turn(fake, "one"))).toEqual(["m-b"])
     expect(models(turn(fake, "two"))).toEqual(["m-b"])
     expect(await sessionModel(ws, id)).toBe("fake/m-b")
+    // one selection for the session, from the first prompt; the second prompt logs none
+    const sel = selections(ws, id)
+    expect(sel).toHaveLength(1)
+    expect(sel[0]).toMatchObject({
+      agentID: "tiered",
+      tier: "standard",
+      model: "fake/m-b",
+      source: "marker",
+    })
   })
 
   test("(d) an explicit -m model beats the tier", async () => {
@@ -302,6 +354,8 @@ describe("ModelTier acceptance (real host, fake provider)", () => {
     const r = await ws.run({ prompt: "explicit", agent: "tiered", model: "fake/m-a" })
     expect(r.code).toBe(0)
     expect(models(turn(fake, "explicit"))).toEqual(["m-a"])
+    // an explicit model is not a tier binding, so no selection is logged
+    expect(selections(ws)).toHaveLength(0)
   })
 
   test("(e) an agent with both modelTier and model uses the tier", async () => {
@@ -400,7 +454,7 @@ describe("ModelTier acceptance (real host, fake provider)", () => {
     const r = await ws.run({ prompt: "ghostly", agent: "ghost" })
     expect(r.code).toBe(0)
     expect(models(turn(fake, "ghostly"))).toEqual(["m-a"])
-    expect(ws.logLines().some((l) => l.event === "undefined_tier" && l.tier === "ghost")).toBe(true)
+    expect(await undefinedTierWarned(ws)).toBe(true)
   })
 
   test("(j) a project tier replaces the global one", async () => {
@@ -617,7 +671,7 @@ describe("subagent model precedence (real host)", () => {
     expect(childRequests(fake, "TOKEN-L")).toEqual(["m-a"])
     const facts = await childFacts(ws, await parentOf(ws))
     expect(facts["TOKEN-L"]).toEqual({ agent: "lost", sessionModel: undefined, answered: ["m-a"] })
-    expect(ws.logLines().some((l) => l.event === "undefined_tier" && l.tier === "ghost")).toBe(true)
+    expect(await undefinedTierWarned(ws)).toBe(true)
     expect(reservationLogs(ws)).toEqual([])
   })
 })

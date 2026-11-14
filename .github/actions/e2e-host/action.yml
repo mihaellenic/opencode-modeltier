@@ -1,0 +1,42 @@
+name: Fake-provider e2e on the pinned OpenCode host
+description: >
+  Installs the exact OpenCode host the e2e suite is pinned to (npm @opencode/cli, whole dependency
+  graph installed with `npm ci` from the committed lock in scripts/host/<version>, root artifact
+  also checked against a pinned registry integrity hash and the reported version), then runs the
+  deterministic fake-provider acceptance suite. No provider credentials, network model calls or
+  publishing. The caller must already have checked out the repository (persist-credentials: false),
+  set up bun and run `bun install`. Run it only in jobs that have no write permissions and no credentials.
+  Optional `tarball` + `sha256` inputs run the suite against the exact digest-verified tarball
+  (nothing is rebuilt) instead of the rebuilt source.
+inputs:
+  tarball:
+    description: Absolute path of a release tarball to test instead of rebuilding the source
+    required: false
+    default: ""
+  sha256:
+    description: Expected SHA-256 of the tarball; the harness refuses any other bytes
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+      with:
+        node-version: 24
+        package-manager-cache: false
+    - name: Install and verify the pinned OpenCode host
+      shell: bash
+      run: |
+        bin="$(bun scripts/install-host.ts "$RUNNER_TEMP/opencode-host")"
+        echo "MODELTIER_E2E_OPENCODE=$bin" >> "$GITHUB_ENV"
+    - name: Run fake-provider e2e (loopback only)
+      shell: bash
+      env:
+        MODELTIER_E2E_TARBALL: ${{ inputs.tarball }}
+        MODELTIER_E2E_TARBALL_SHA256: ${{ inputs.sha256 }}
+      run: |
+        if [ -n "$MODELTIER_E2E_TARBALL" ]; then
+          bun run test:e2e:tarball
+        else
+          bun run test:e2e
+        fi

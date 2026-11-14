@@ -16,6 +16,7 @@ import {
 } from "node:fs"
 import { tmpdir } from "node:os"
 import { basename, delimiter, dirname, isAbsolute, join, resolve, sep } from "node:path"
+import { tarballFromEnv } from "./tarball"
 
 /**
  * Approved temp root: every run directory is created beneath it. `MODELTIER_E2E_TMP` overrides it
@@ -101,10 +102,20 @@ export function buildPlugin(outdir = resolve(REPO_ROOT, "dist")): string {
   return join(outdir, "server.js")
 }
 let built = false
-function ensureBuilt() {
-  if (built) return
-  buildPlugin()
-  built = true
+let pluginSource: string | undefined
+/**
+ * The bundle the host loads. With MODELTIER_E2E_TARBALL(+_SHA256) it is extracted from that
+ * digest-verified tarball and nothing is rebuilt; otherwise (default) the current source is rebuilt.
+ */
+function pluginBundle(): string {
+  if (pluginSource) return pluginSource
+  pluginSource = tarballFromEnv()
+  if (!pluginSource) {
+    if (!built) buildPlugin()
+    built = true
+    pluginSource = BUILT_PLUGIN
+  }
+  return pluginSource
 }
 
 const SENSITIVE_PREFIXES = [
@@ -396,8 +407,10 @@ async function buildWorkspace(
   const pluginDir = join(project, ".opencode", "plugins", "modeltier")
   mkdirSync(pluginDir, { recursive: true })
   if (o.hooks?.build) o.hooks.build()
-  else ensureBuilt()
-  ;(o.hooks?.copyPlugin ?? copyFileSync)(BUILT_PLUGIN, join(pluginDir, "server.js"))
+  ;(o.hooks?.copyPlugin ?? copyFileSync)(
+    o.hooks?.build ? BUILT_PLUGIN : pluginBundle(),
+    join(pluginDir, "server.js"),
+  )
   writeFileSync(
     join(pluginDir, "package.json"),
     JSON.stringify({

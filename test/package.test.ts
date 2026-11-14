@@ -4,6 +4,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parse } from "yaml"
+import { checkPackFiles } from "../scripts/check-pack"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const read = (path: string): string => readFileSync(`${root}${path}`, "utf8")
@@ -38,7 +39,7 @@ describe("package manifest", () => {
     }
   })
 
-  test("does not declare an unverified repository", () => {
+  test("does not declare an unverified repository (publish asserts it before releasing)", () => {
     expect(manifest.repository).toBeUndefined()
   })
 
@@ -64,11 +65,85 @@ describe("package manifest", () => {
   })
 })
 
+describe("documentation", () => {
+  const readme = read("README.md")
+
+  test("README has the required headings", () => {
+    for (const heading of ["Known limitations", "Tier files", "modelTier"]) {
+      expect(readme).toMatch(new RegExp(`^#{1,4} .*${heading}`, "m"))
+    }
+  })
+
+  test("README documents the real configuration, limits and versions", () => {
+    for (const needle of [
+      "modeltier.jsonc",
+      "XDG_CONFIG_HOME",
+      "XDG_STATE_HOME",
+      "modeltier.log",
+      "2.1.4",
+      "2.2.0",
+      "tier-<name>",
+      "marker",
+      "ambiguous",
+      "10",
+    ]) {
+      expect(readme).toContain(needle)
+    }
+  })
+
+  test("README does not invent a repository URL", () => {
+    expect(readme).not.toMatch(/github\.com\/(?!anomalyco\/opencode)/)
+  })
+
+  test("README discloses project overrides, cross-provider data, the unrotated log and CI status", () => {
+    const text = readme.replace(/\s+/g, " ")
+    expect(readme).toMatch(/^## Security and trust/m)
+    for (const needle of [
+      "override your global tiers",
+      "sent to another provider",
+      "never rotated",
+      "have not run on GitHub yet",
+      "Debian 12",
+    ]) {
+      expect(text).toContain(needle)
+    }
+  })
+
+  test("CONTRIBUTING and CHANGELOG exist", () => {
+    expect(read("CONTRIBUTING.md")).toContain("bun run check")
+    expect(read("CHANGELOG.md")).toStartWith("# Changelog")
+  })
+})
+
+describe("npm pack", () => {
+  test("ships only the allowed files", () => {
+    const r = Bun.spawnSync(["npm", "pack", "--dry-run", "--json", "--ignore-scripts"], {
+      cwd: root,
+    })
+    expect(r.exitCode).toBe(0)
+    const files = (JSON.parse(r.stdout.toString())[0].files as { path: string }[]).map(
+      (f) => f.path,
+    )
+    expect(checkPackFiles(files, { requireBuilt: false })).toEqual([])
+    for (const f of ["README.md", "LICENSE", "package.json", "server.js"])
+      expect(files).toContain(f)
+  })
+
+  test("checkPackFiles rejects stray files and, when built, requires dist/server.js", () => {
+    const base = ["README.md", "LICENSE", "package.json", "server.js", "dist/server.js"]
+    expect(checkPackFiles(base, { requireBuilt: true })).toEqual([])
+    expect(checkPackFiles([...base, "src/server.ts"], { requireBuilt: true })).toHaveLength(1)
+    expect(checkPackFiles([...base, "dist/server.js.map"], { requireBuilt: true })).toHaveLength(1)
+    expect(checkPackFiles(base.slice(0, 4), { requireBuilt: true })).toHaveLength(1)
+    expect(checkPackFiles(base.slice(1), { requireBuilt: false })).toHaveLength(1)
+  })
+})
+
 describe("release workflow", () => {
   const release = read(".github/workflows/release.yml")
 
   test("uses the published release-please-action v5", () => {
-    expect(release).toContain("googleapis/release-please-action@v5")
+    expect(release).toMatch(/googleapis\/release-please-action@[0-9a-f]{40} # v5/)
   })
 
   test("validates release PRs without extra secrets", () => {
@@ -89,15 +164,15 @@ describe("release workflow", () => {
   }
   const job = doc.jobs["validate-release-pr"]
   const prBranchExpr = ["${{", "needs.release-please.outputs.pr_branch", "}}"].join(" ")
-  const shaExpr = ["${{", "steps.sha.outputs.sha", "}}"].join(" ")
 
   test("only validates when a release PR branch exists", () => {
     expect(job?.if).toContain("outputs.prs_created == 'true'")
     expect(job?.if).toContain("outputs.pr_branch != ''")
   })
 
-  test("validation job has least-privilege permissions", () => {
-    expect(job?.permissions).toEqual({ contents: "read", statuses: "write" })
+  test("validation job is read-only; only the report job can write statuses", () => {
+    expect(job?.permissions).toEqual({ contents: "read" })
+    expect(doc.jobs["report-release-pr"]?.permissions).toEqual({ statuses: "write" })
   })
 
   test("checks out the release PR branch without persisting credentials", () => {
@@ -109,7 +184,9 @@ describe("release workflow", () => {
   test("reports status on the checked-out commit SHA", () => {
     const sha = job?.steps.find((s) => s.id === "sha")
     expect(sha?.run).toContain("git rev-parse HEAD")
-    const report = job?.steps.find((s) => s.run?.includes("statuses/$SHA"))
-    expect(report?.env?.SHA).toBe(shaExpr)
+    const report = doc.jobs["report-release-pr"]?.steps.find((s) =>
+      s.run?.includes("statuses/$SHA"),
+    )
+    expect(report?.env?.SHA).toBe("${{ needs.validate-release-pr.outputs.sha }}")
   })
 })

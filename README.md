@@ -1,0 +1,331 @@
+# opencode-modeltier
+
+Model tiers with random same-tier fallback for OpenCode V2.
+
+Instead of pinning an agent to one model, write `modelTier: standard` in the agent definition.
+Tier pools are defined once in a tier file. When a session starts the plugin picks a random model
+from the pool, keeps it for the whole session, and on a qualifying failure switches to another
+untried model in the same pool. It never crosses tiers and never silently rerolls a session.
+
+This is a server-only plugin. It patches nothing in OpenCode and uses only the public plugin API.
+
+> **Status: pre-release (0.0.0).** The package has not been published, and its GitHub Actions
+> workflows (CI, release) have not run on GitHub yet. Read
+> [Known limitations](#known-limitations) and [Supported OpenCode versions](#supported-opencode-versions)
+> before relying on it.
+
+## Install
+
+Add the plugin to your OpenCode configuration. OpenCode V2 reads plugins from the `plugins` array:
+
+```jsonc
+// opencode.jsonc (global or project)
+{
+  "plugins": ["opencode-modeltier"]
+}
+```
+
+The package exposes a single entry point, `opencode-modeltier/server`, and has a `^2` peer
+dependency on `@opencode/plugin`.
+
+What has been verified: the built bundle loaded as a directory plugin (`plugins: ["/path/to/dir"]`
+whose `package.json` exports `./server`) against real OpenCode hosts. Resolving the bare package
+name from the npm registry could not be checked because nothing has been published yet.
+
+## Tier files
+
+A tier file maps tier names to ordered lists of `provider/model` identifiers. Nothing else is
+allowed per entry (no weights, no per-model settings).
+
+Global, applies to every project (`$XDG_CONFIG_HOME/opencode/modeltier.jsonc`, otherwise
+`~/.config/opencode/modeltier.jsonc`):
+
+```jsonc
+{
+  "tiers": {
+    "standard": ["anthropic/claude-sonnet-4-5", "openai/gpt-5", "google/gemini-2.5-pro"],
+    "cheap": ["anthropic/claude-haiku-4-5", "openai/gpt-5-mini"]
+  }
+}
+```
+
+Project, applies to one project (`.opencode/modeltier.jsonc`):
+
+```jsonc
+{
+  "tiers": {
+    "standard": ["openai/gpt-5", "openai/gpt-5-mini"]
+  }
+}
+```
+
+Rules:
+
+- `.json` is accepted instead of `.jsonc`. If both exist at one location, neither is used and an
+  error is logged.
+- A project tier **replaces** the whole same-named global tier. An empty project tier stays empty
+  (it does not fall back to the global pool). Global tiers with other names stay available.
+- Entries must be `provider/model`. Invalid entries are dropped with a warning, duplicates are
+  removed.
+- An invalid project file blocks all tiers (including global ones) rather than silently falling
+  back to a lower layer. An invalid global file yields no global tiers. Either way a diagnostic
+  naming the file goes to the log.
+- Pools of any size load. Pools over 10 models log a warning, see the retry budget limitation.
+- Edits affect new sessions only. An existing session keeps the pool snapshot it started with,
+  including across OpenCode restarts.
+
+## modelTier
+
+Set `modelTier` on the agent, in Markdown frontmatter:
+
+```markdown
+---
+description: Reviews diffs
+mode: subagent
+modelTier: standard
+---
+Review the change for correctness.
+```
+
+or in a JSONC agent entry (`opencode.json` / `opencode.jsonc`):
+
+```jsonc
+{
+  "agents": {
+    "reviewer": { "mode": "subagent", "modelTier": "standard" }
+  }
+}
+```
+
+The plugin reads `modelTier` itself because OpenCode strips it, and it follows OpenCode's agent
+discovery: `agent/` and `agents/` (nested ids supported) under the global config directory and
+`.opencode/`, `mode/` and `modes/` for top-level ids, `opencode.json(c)` files, and `disabled`.
+OpenCode may warn that `modelTier` is an unknown field; that is expected.
+
+Not covered: ancestor-directory config layering, `OPENCODE_CONFIG`, inline config content,
+managed system config, and legacy `agent`/`mode` JSON keys.
+
+### Precedence
+
+1. A model given explicitly at invocation (`opencode run --model ...`, or a `model` passed when
+   spawning a subagent). It bypasses the tier.
+2. The agent's `modelTier`.
+3. The agent's `model`. If both are set, the tier wins.
+
+An agent without a tier uses OpenCode's native model resolution. An undefined or empty tier (a
+typo, say) also uses native resolution and logs a warning naming the agent and tier. There is no
+chooser prompt.
+
+A concrete model chosen by hand on an existing managed session is respected and ends tier
+management for that session. Fixed sessions are never rerolled.
+
+## Fallback
+
+Fallback is triggered by: rate limit (429), server or overload errors (5xx), model not found or
+unavailable (404, only when the error identifies the model), connection failures, and auth errors
+(other pool members may be on a different provider).
+
+It is not triggered by malformed requests, context overflow, user cancellation or tool errors.
+
+On a trigger the plugin picks a random untried member of the session's pool snapshot, switches
+the session to it and lets OpenCode retry, keeping completed output and tool results. The tried set
+belongs to one fallback sequence and resets after a success. Members missing from the catalog count
+as tried. A successful fallback is silent in the UI. When every member has failed, the turn errors
+with a message naming the tier, the models tried and the last error, and no model outside the tier
+is used.
+
+## Log file
+
+A `selection` is written for each successful initial tier selection (it is not a request count; see
+Manual testing). Fallbacks, warnings and exhaustion are also written, as JSON lines to
+`$XDG_STATE_HOME/opencode/modeltier.log`, otherwise `~/.local/state/opencode/modeltier.log`.
+Undefined tiers, invalid tier files and large pools are reported there only.
+
+## Security and trust
+
+Read this before enabling the plugin.
+
+- **Project files can change where your prompts go.** A project's `.opencode/modeltier.jsonc`
+  (and project agent definitions with `modelTier`) override your global tiers. Opening an
+  untrusted repository with this plugin enabled means that repository decides which
+  `provider/model` entries a tier resolves to, so your prompts, file contents and tool results can
+  be sent to any provider you have credentials for, in place of the ones you chose. Review project
+  tier files the way you review project scripts. The plugin only uses models that exist in your
+  OpenCode catalog (providers you have configured), but it does not ask for confirmation.
+- **Data crosses providers on fallback.** After a qualifying failure the same conversation
+  (history, completed output and tool results) is sent to another provider's model in the pool.
+  Put only models you are willing to share a session with in the same tier. There is no per-model
+  data policy and no opt-out per request.
+- **The log is sensitive and never rotated.** `modeltier.log` is appended forever and is not
+  rotated or truncated. It records session ids, agent names, tier names, chosen and tried models
+  and the last error text of each failure, which can contain provider messages and request
+  details. It is not designed to record prompt text, but entries are not scrubbed, so treat it as sensitive: restrict access, do not attach
+  it to public issues unreviewed, and delete or rotate it yourself.
+- **No telemetry.** The plugin itself makes no network calls; only OpenCode talks to providers.
+
+## Supported OpenCode versions
+
+| Version | Status |
+| --- | --- |
+| 2.1.4 | Pinned, validated host. The end-to-end suite (26 cases against a loopback fake provider, no network and no paid calls) passed on exactly this version in a Linux container (Debian 12 bookworm, aarch64, Node 24, Bun 1.4.4, host installed from the pinned lock) and was run on macOS during development. The GitHub Actions workflows that repeat this on `ubuntu-latest` are written but have not run on GitHub yet, so there is no CI evidence so far. |
+| 2.2.0 | Observed locally with the same suite. Not a substitute for 2.1.4 and not run in CI. |
+| Other 2.x | Supported by intent (`@opencode/plugin` `^2`, no `engines` cap), untested. |
+
+The Linux container run is a local, manual validation, not CI. Only the terminal UI and
+`opencode run` were exercised. Web and desktop clients are untested.
+
+## Known limitations
+
+- Tested on OpenCode 2.1.4 (pinned) and 2.2.0 (observed) only. "All V2 TUI versions" is an
+  assumption.
+- **Marker models.** OpenCode cannot create a plugin-owned provider, so the plugin registers a
+  marker model with the reserved id `tier-<name>` under the provider of the first pool entry whose
+  provider is active (for example `anthropic/tier-standard`). Tier agents point at this marker and
+  the plugin replaces it with a real pool member before any request. Consequences:
+  - Markers may appear in the model picker. A deliberate picker choice cannot be told from a
+    remembered default on a new session, so choosing a marker means "use the tier".
+  - A real model that already has the id `tier-<name>` under that provider is never overwritten:
+    the collision is logged (`marker_collision`) and the plugin tries the next provider in the
+    pool. If none qualifies the tier has no marker and its agents keep native resolution.
+    Do not give real models ids starting with `tier-`.
+  - **Marker guard.** A marker must never reach a provider. The plugin refuses dispatch of any
+    registered marker, of any stale `tier-*` id that is not a verified real model, and of the
+    legacy `modeltier` provider, on the context, compaction, generate and model-request hooks.
+    The refused request fails with `ModelTier: tier marker ... cannot be used as a model; start a
+    new session or choose a concrete model`. Title generation on a marker session is answered with
+    a placeholder. Failing closed was chosen over silently rerouting.
+- **Subagent child association is key-based.** OpenCode exposes no id linking a `subagent` tool
+  call to the child session it creates, so the plugin matches a child to its tier selection by
+  (parent session, agent, prompt text). Identical keys cannot be told apart, so ambiguous cases
+  are declined rather than guessed: for example two simultaneous spawns of the same agent with
+  identical prompt text but different tiers or pools, or a tier spawn racing an explicit-model
+  spawn with the same key. A declined child is treated as unmanaged: it keeps the model it
+  actually started on, fixed, with no tier fallback, and a diagnostic is logged. A spawn that never
+  settles blocks same-key association until a 10 minute backstop expires. Distinct prompts or
+  sequential spawns are not affected.
+- OpenCode's retry budget is 10 attempts. Fallback ends after it, so pools over 10 models may not
+  have every member tried. Exhaustion reporting at exactly 11 is unverified.
+- A typo'd or empty tier falls back to native selection, not to a prompt.
+- Mid-turn fallback can repeat the side effects of non-idempotent tools.
+- Mixed TUI and CLI submissions to one session are unsupported.
+- If the binding record for a managed session is lost (including a partial write), the plugin
+  fails closed with a diagnostic and does not reroll; start a new session. A session's binding is
+  kept when its agent's tier later changes; a new session is needed to pick up the change.
+- Catalog removal was tested only through simulated registry removal. A model removed externally
+  mid-turn may fail before the retry hook runs.
+- Tier files and agent definitions are re-read when OpenCode emits `agent.updated` or on
+  restart; a tier file edited while OpenCode runs may not apply until then.
+- `/compact` was inconclusive; the auxiliary marker-throw branch is unexercised; arbitrary
+  corruption of binding storage was not tested.
+- Evidence is fake-provider scoped. No real provider was called to validate this plugin.
+
+## Manual testing
+
+`scripts/dev-opencode.sh` (also `bun run dev:opencode`) starts a standalone OpenCode with only this
+checkout's plugin configured, for interactive testing. It installs dependencies if missing
+(frozen lockfile, scripts disabled), builds `dist/server.js`, import-checks it, then launches.
+
+```sh
+scripts/dev-opencode.sh                 # throwaway scratch project
+scripts/dev-opencode.sh ~/code/my-app   # start in an existing project
+scripts/dev-opencode.sh --doctor        # preflight only, no UI
+MODELTIER_SKIP_BUILD=1 scripts/dev-opencode.sh
+MODELTIER_DEV_MODELS=provider/model-a,provider/model-b scripts/dev-opencode.sh
+```
+
+- Config, cache and state live in a temporary directory under `$TMPDIR/opencode/` that is **kept**
+  after exit. The script prints the paths of the generated `opencode.jsonc` (one plugin: this
+  checkout, plus the six fixture agents below; default primary agent `test-standard`), the
+  generated `modeltier.jsonc`, and `modeltier.log`. Follow the log with `tail -f <log path>`.
+- At startup it also prints each tier's pool and agent mapping, so you can check what is seeded.
+- `OPENCODE_CONFIG`, `OPENCODE_CONFIG_CONTENT`, `OPENCODE_CONFIG_DIR` and
+  `OPENCODE_CLI_CONFIG_CONTENT` are cleared. A project config in an existing target directory and
+  system managed config are not controlled by the script and may still add plugins or settings.
+- `XDG_DATA_HOME` is **not** overridden: your real credentials and session database are used, and
+  prompts call real providers, which can be paid. The script never sends prompts itself.
+- The fixture pools are real provider/model IDs, not a guarantee that those providers are
+  authenticated or available in the isolated host. The isolated host may not expose every
+  provider model you use elsewhere; unavailable pool members are skipped or fail, and the global
+  config is intentionally not imported. Set `MODELTIER_DEV_MODELS` to a comma-separated list of
+  models from providers you have authenticated to replace **only** the `standard` pool; the
+  `low-cost` and `premium` pools and all helper mappings are unchanged.
+- Start a fresh session to exercise a pick; tier edits apply to new sessions only. A session keeps
+  its binding even after you change agents, so switching agents in an existing session does not
+  re-pick.
+- Extra flags: `--print-logs` (or `OPENCODE_PRINT_LOGS=1`), `--log-level`, `--continue`/`-c`,
+  `--session`/`-s`. `--standalone`, `--server` and unknown flags are rejected.
+
+### Fixtures
+
+| Tier | Primary agent | Subagent | Pool (in order) |
+| --- | --- | --- | --- |
+| `low-cost` | `test-low-cost` | `helper-low-cost` | `ollama-cloud/deepseek-v4.1-flash:1017`, `ollama-cloud/glm-5.3-flash`, `openai/gpt-6-luna` |
+| `standard` | `test-standard` (default) | `helper-standard` | `openai/gpt-6.1-terra`, `ollama-cloud/glm-5.3` |
+| `premium` | `test-premium` | `helper-premium` | `openai/gpt-6.1-sol`, `openai/gpt-6-astra` |
+
+Primary agents are `mode: primary` and default to `test-standard`; helpers are `mode: subagent`.
+Each agent sets only `mode`, `description` and `modelTier`, so the tier picks its model.
+
+### Interactive recipe
+
+1. Start with `scripts/dev-opencode.sh` and read the startup mapping.
+2. Pick a primary agent (`test-standard` is the default). Start a fresh session with it, then send
+   a short prompt, for example `say hello`.
+3. Inspect the log: `grep '"selection"' <log path>`. One `selection` line shows the session ID,
+   agent, tier, model, pool and `source`.
+4. Send another prompt in the same session. The binding is sticky, so there is no new `selection`.
+5. Start more fresh sessions with the same agent. Random choices can repeat, so do not read
+   repetition as a bug. Each new session logs one `selection` only.
+6. In a primary agent, ask it to invoke a named helper, for example `helper-standard`, with a
+   distinct short prompt such as `reply with the word alpha`. The helper's session logs a
+   `selection` with `source: "reservation"` when it adopts the parent's reservation.
+7. To try another tier, start a **new** session with that agent. Existing sessions keep their
+   bindings even when you change agents.
+
+### Reading the log
+
+- A `selection` event means a session's initial tier binding was established: the model was chosen
+  from the pool and persisted, and for the marker path the host switch succeeded. Its fields are
+  `sessionID`, `agentID` (when the session has one), `tier`, `model` (`provider/model`), `pool` and
+  `source`.
+- `source` is `marker` when the session's first prompt resolved a tier marker. That covers primary
+  agents and reserved marker children alike. `reservation` means a child session adopted a
+  reservation made for it by its parent (the adoption path), so it is not the same as "subagent".
+- A failed initial switch can leave the binding durable. A later prompt restores that model
+  without a new event, so a session may have a binding with no `selection` line. A failed write
+  logs no `selection` either.
+- Later prompts, restores, and manual model choices log no `selection`.
+- A `selection` is **not** a completed provider request and not a usage counter. The log does not
+  count successful or failed requests.
+- The `selection` event carries only the fields above and never prompt text or auth data. Other
+  plugin events, including the last-error text of failures, can contain provider messages (see
+  Security and trust).
+
+### Fake-provider fallback and exhaustion checks
+
+Fallback and exhaustion are deterministic only with the fake provider, not with real models.
+Run the unit fake-host suite and the loopback fake-provider acceptance suite, never a real
+provider:
+
+```sh
+bun test test/retry-hook.test.ts   # fallback and exhaustion against a fake host
+bun run test:e2e                   # builds, then the loopback fake-provider acceptance suite
+```
+
+The acceptance suite runs the `opencode` binary on PATH. `MODELTIER_E2E_OPENCODE` selects another
+binary. `MODELTIER_E2E_HOST_VERSION` is the host version the run expects; the suite refuses a host
+with a different version. Use it to run against a local host, for example:
+
+```sh
+MODELTIER_E2E_HOST_VERSION=2.2.0 bun run test:e2e
+```
+
+That run is not pinned-host evidence (the pinned version is 2.1.4), and the suite prints a warning
+saying so. The suite uses only the loopback fake provider: no network and no paid calls.
+
+Counting `selection` lines tells you how many sessions were bound, not how many requests were sent
+or how many succeeded.
+
+## License
+
+MIT

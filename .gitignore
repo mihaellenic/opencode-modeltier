@@ -2,3 +2,4 @@ node_modules
 dist
 .superpowers
 validation/results/*/tmp
+__pycache__/

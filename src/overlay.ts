@@ -167,6 +167,13 @@ export type MarkerRegistration = {
 
 const markerName = (tier: string) => `ModelTier ${tier}`
 
+const FIRST_RUN_WAIT_MS = 2000
+
+async function waitUntil(done: () => boolean, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs
+  while (!done() && Date.now() < deadline) await new Promise((r) => setTimeout(r, 5))
+}
+
 export async function registerMarkers(
   ctx: { model: ModelHost },
   initial: TierMap,
@@ -230,6 +237,9 @@ export async function registerMarkers(
 
   const registration = await ctx.model.transform(callback)
   if (!ran) await ctx.model.reload()
+  // The host may deliver the callback after both promises resolve (observed ~25ms on a real
+  // start), so wait for the first run, bounded, before reporting it as not applied.
+  if (!ran) await waitUntil(() => ran, FIRST_RUN_WAIT_MS)
   if (!ran) o.logger("warn", "marker_registration_not_applied", {})
 
   return {

@@ -75,6 +75,8 @@ export function createPromptHook(
     let sessionModel = asModel(session?.model)
     const parentID: string | undefined =
       typeof session?.parentID === "string" && session.parentID ? session.parentID : undefined
+    const sessionAgent: string | undefined =
+      typeof session?.agent === "string" && session.agent ? session.agent : undefined
     // Storage errors propagate: fail closed rather than treat as unbound.
     const binding = await d.store.get(sessionID)
     const managed = binding ? true : await d.store.isManaged(sessionID)
@@ -100,11 +102,9 @@ export function createPromptHook(
     // evidence the spawn wrapper should have reserved). Non-tier or explicit-model children are
     // legitimately unreserved, so there it is an info-level diagnostic.
     const claimFor = (markerChild: boolean, model?: string): ReservationClaim | undefined => {
-      const agentID =
-        typeof session?.agent === "string" && session.agent ? session.agent : undefined
       if (!parentID) return undefined
       const level = markerChild ? "warn" : "info"
-      if (!agentID) {
+      if (!sessionAgent) {
         d.logger(level, "child_reservation_missing", { sessionID, parentID, reason: "no-agent" })
         return undefined
       }
@@ -112,16 +112,34 @@ export function createPromptHook(
       const claim = d.claimReservation(
         {
           parentSessionID: parentID,
-          agentID,
+          agentID: sessionAgent,
           promptText: text.startsWith(CHILD_PROMPT_PREFIX)
             ? text.slice(CHILD_PROMPT_PREFIX.length)
             : text,
         },
         model,
       )
-      if (!claim) d.logger(level, "child_reservation_missing", { sessionID, agentID, parentID })
+      if (!claim)
+        d.logger(level, "child_reservation_missing", { sessionID, agentID: sessionAgent, parentID })
       return claim
     }
+
+    // Session-selection evidence for a NEW tier binding. Call only after the binding is durable
+    // (and, for markers, the host switch succeeded). It is not a provider request or usage count.
+    const logSelection = (
+      source: "marker" | "reservation",
+      tier: string,
+      model: string,
+      pool: string[],
+    ) =>
+      d.logger("info", "selection", {
+        sessionID,
+        ...(sessionAgent ? { agentID: sessionAgent } : {}),
+        tier,
+        model,
+        pool,
+        source,
+      })
 
     // After a failed put: release only when storage proves nothing durable was written (no
     // binding, not managed). A partial or unverifiable write consumes the reservation so it
@@ -212,6 +230,14 @@ export function createPromptHook(
           throw e
         }
         claim?.commit()
+        if (claim) {
+          logSelection(
+            "reservation",
+            claim.reservation.tier,
+            decision.model,
+            dedupe(claim.reservation.pool),
+          )
+        }
         return
       }
       case "resolve-marker": {
@@ -272,6 +298,7 @@ export function createPromptHook(
           claim?.commit()
           committed = true
           await d.session.switchModel({ sessionID, model: chosen.ref })
+          logSelection("marker", decision.tier, chosen.text, pool)
         } catch (e) {
           if (!committed) claim?.release()
           throw e

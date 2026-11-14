@@ -24,9 +24,13 @@ function setup(
     failSet?: boolean
     /** Fail writes to keys starting with this prefix (e.g. "binding:"). */
     failKey?: string
+    /** Reject host model switches (read at call time, so tests may toggle it). */
+    failSwitch?: boolean
   } = {},
 ) {
   const calls: string[] = []
+  /** Writes, switches and selection logs in order (calls omits logs). */
+  const seq: string[] = []
   const storage = o.storage ?? new Map<string, unknown>()
   const raw = {
     async get(k: string) {
@@ -34,7 +38,9 @@ function setup(
     },
     async set(k: string, v: never) {
       if (o.failSet || (o.failKey && k.startsWith(o.failKey))) throw new Error("disk full")
-      calls.push(`set:${k.split(":")[0]}`)
+      const label = `set:${k.split(":")[0]}`
+      calls.push(label)
+      seq.push(label)
       storage.set(k, v)
     },
   }
@@ -47,6 +53,7 @@ function setup(
   const claimArgs: unknown[] = []
   const claimModels: (string | undefined)[] = []
   const claimState = { committed: 0, released: 0 }
+  const events: { level: string; event: string; data: Record<string, unknown> }[] = []
   const deps: PromptDeps = {
     session: {
       async get({ sessionID }) {
@@ -56,6 +63,8 @@ function setup(
       },
       async switchModel(a) {
         calls.push("switch")
+        seq.push("switch")
+        if (o.failSwitch) throw new Error("host refused switch")
         switches.push(a)
         const s = sessions[a.sessionID]
         if (s) s.model = a.model
@@ -85,9 +94,11 @@ function setup(
     knownReal: o.knownReal,
     agentMarker: o.agentMarker,
     rng: () => state.rngValue,
-    logger: (l, e) => {
+    logger: (l, e, data) => {
       logs.push(e)
       levels[e] = l
+      events.push({ level: l, event: e, data: data ?? {} })
+      if (e === "selection") seq.push("selection")
     },
   }
   return {
@@ -98,7 +109,9 @@ function setup(
     state,
     switches,
     calls,
+    seq,
     logs,
+    events,
     storage,
     deps,
     claimArgs,
@@ -108,6 +121,8 @@ function setup(
 }
 const ev = (sessionID: string, text = "hi") => ({ sessionID, prompt: { text } })
 const marker = { providerID: "p", id: "tier-std" }
+const selections = (t: ReturnType<typeof setup>) =>
+  t.events.filter((e) => e.event === "selection").map((e) => e.data)
 
 describe("prompt hook", () => {
   test("marker -> binding stored before one switch to a pool member", async () => {
@@ -477,6 +492,141 @@ describe("prompt hook", () => {
     t.deps.available = async () => true
     await t.hook(ev("s"))
     expect(t.switches).toHaveLength(1)
+  })
+})
+
+describe("prompt hook: selection evidence", () => {
+  const FIELDS = ["agentID", "model", "pool", "sessionID", "source", "tier"]
+
+  test("marker resolution logs one selection after the switch, with marker source", async () => {
+    const t = setup({ sessions: { s: { agent: "test-standard", model: marker } } })
+    await t.hook(ev("s"))
+    expect(selections(t)).toEqual([
+      {
+        sessionID: "s",
+        agentID: "test-standard",
+        tier: "std",
+        model: "a/one",
+        pool: ["a/one", "b/two", "c/three"],
+        source: "marker",
+      },
+    ])
+    expect(t.seq).toEqual(["set:managed", "set:binding", "switch", "selection"])
+    expect(t.events.find((e) => e.event === "selection")?.level).toBe("info")
+  })
+
+  test("selection omits agentID when the session has no agent", async () => {
+    const t = setup({ sessions: { s: { model: marker } } })
+    await t.hook(ev("s"))
+    expect(selections(t)).toHaveLength(1)
+    expect(selections(t)[0]).not.toHaveProperty("agentID")
+  })
+
+  test("adopted reservation logs one selection after the commit, with reservation source", async () => {
+    const t = setup({
+      sessions: {
+        c: { parentID: "p", agent: "helper-standard", model: { providerID: "b", id: "two" } },
+      },
+      reservation: { tier: "std", pool: ["a/one", "b/two"], agentID: "helper-standard" },
+    })
+    await t.hook(ev("c"))
+    expect(selections(t)).toEqual([
+      {
+        sessionID: "c",
+        agentID: "helper-standard",
+        tier: "std",
+        model: "b/two",
+        pool: ["a/one", "b/two"],
+        source: "reservation",
+      },
+    ])
+    expect(t.claimState).toEqual({ committed: 1, released: 0 })
+    expect(t.switches).toHaveLength(0)
+    expect(t.seq.at(-1)).toBe("selection")
+    expect(t.seq.indexOf("set:binding")).toBeLessThan(t.seq.indexOf("selection"))
+  })
+
+  test("a reserved marker child logs a marker selection from its reserved pool", async () => {
+    const t = setup({
+      sessions: { c: { parentID: "p", agent: "rev", model: marker } },
+      reservation: { tier: "std", pool: ["b/two"], agentID: "rev" },
+    })
+    await t.hook(ev("c"))
+    expect(selections(t)).toEqual([
+      {
+        sessionID: "c",
+        agentID: "rev",
+        tier: "std",
+        model: "b/two",
+        pool: ["b/two"],
+        source: "marker",
+      },
+    ])
+  })
+
+  test("subsequent prompts on a bound session log no new selection", async () => {
+    const t = setup({ sessions: { s: { agent: "test-standard", model: marker } } })
+    await t.hook(ev("s"))
+    await t.hook(ev("s", "second prompt"))
+    await t.hook(ev("s", "third prompt"))
+    expect(selections(t)).toHaveLength(1)
+    expect(t.switches).toHaveLength(1)
+  })
+
+  test("a failed switch logs no selection; the next prompt restores without one", async () => {
+    const opts: NonNullable<Parameters<typeof setup>[0]> = {
+      sessions: { s: { agent: "test-standard", model: marker } },
+      failSwitch: true,
+    }
+    const t = setup(opts)
+    await expect(t.hook(ev("s"))).rejects.toThrow("host refused switch")
+    expect(selections(t)).toEqual([])
+    expect(await t.store.get("s")).toMatchObject({ mode: "tier", current: "a/one" })
+    opts.failSwitch = false
+    await t.hook(ev("s", "retry"))
+    expect(t.switches).toEqual([{ sessionID: "s", model: { providerID: "a", id: "one" } }])
+    expect(selections(t)).toEqual([])
+  })
+
+  test("a failed binding write on the marker path logs no selection and no switch", async () => {
+    const t = setup({ sessions: { s: { model: marker } }, failKey: "binding:" })
+    await expect(t.hook(ev("s"))).rejects.toThrow("disk full")
+    expect(selections(t)).toEqual([])
+    expect(t.switches).toHaveLength(0)
+  })
+
+  test("a failed binding write on the adopt path logs no selection", async () => {
+    const t = setup({
+      sessions: { c: { parentID: "p", agent: "rev", model: { providerID: "b", id: "two" } } },
+      reservation: { tier: "std", pool: ["a/one", "b/two"], agentID: "rev" },
+      failKey: "binding:",
+    })
+    await expect(t.hook(ev("c"))).rejects.toThrow("disk full")
+    expect(selections(t)).toEqual([])
+    expect(t.claimState.committed + t.claimState.released).toBe(1)
+  })
+
+  test("manual concrete sessions and unreserved children log no selection", async () => {
+    const other = { providerID: "z", id: "other" }
+    const t = setup({
+      sessions: {
+        m: { model: other },
+        n: { parentID: "p", agent: "rev", model: other },
+      },
+    })
+    await t.hook(ev("m"))
+    await t.hook(ev("n"))
+    expect(await t.store.get("m")).toMatchObject({ mode: "fixed" })
+    expect(await t.store.get("n")).toMatchObject({ mode: "fixed", reason: "adopted-unbound" })
+    expect(selections(t)).toEqual([])
+  })
+
+  test("selection fields are exactly the documented set and never carry prompt text", async () => {
+    const t = setup({ sessions: { s: { agent: "test-standard", model: marker } } })
+    await t.hook(ev("s", "SECRET PROMPT TEXT"))
+    const [sel] = selections(t)
+    expect(Object.keys(sel ?? {}).sort()).toEqual(FIELDS)
+    expect(JSON.stringify(t.events)).not.toContain("SECRET PROMPT TEXT")
   })
 })
 

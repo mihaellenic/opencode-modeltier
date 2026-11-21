@@ -32,6 +32,32 @@ What has been verified: the built bundle loaded as a directory plugin (`plugins:
 whose `package.json` exports `./server`) against real OpenCode hosts. Resolving the bare package
 name from the npm registry could not be checked because nothing has been published yet.
 
+### Local install
+
+Install a built copy that lives outside the repo, so development can continue without touching the
+installed plugin. The bundle only imports Node built-ins, so the copy needs no `node_modules`.
+
+```sh
+bun install
+D=~/.config/opencode/local-plugins/opencode-modeltier
+MODELTIER_BUILD_OUTDIR="$D/dist" bun run build
+cp package.json server.js LICENSE "$D/"
+```
+
+Reference the copy from `opencode.jsonc` and restart OpenCode:
+
+```jsonc
+{
+  "plugins": [
+    { "package": "file:///Users/you/.config/opencode/local-plugins/opencode-modeltier" }
+  ]
+}
+```
+
+Use an absolute `file://` URL with your own home directory. To update the installed copy, rerun the
+`MODELTIER_BUILD_OUTDIR` build command and restart OpenCode. The plugin does nothing until a
+[tier file](#tier-files) exists and an agent sets `modelTier`.
+
 ## Tier files
 
 A tier file maps tier names to ordered lists of `provider/model` identifiers. Nothing else is

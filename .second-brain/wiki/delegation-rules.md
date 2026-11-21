@@ -7,7 +7,7 @@ Type: query
 Default: **stay in-session.** Delegate only when a trigger fires and no veto applies. Delegation costs 1.4-3.3x the tokens (3-10x per Anthropic) and rarely saves wall-clock time, so it must buy something else: isolation, a clean-context check, or real parallel work.
 
 **Vetoes (any one: stay in-session)**
-1. **Small or bounded task.** Expected solo work is short (about 2 files, or under roughly 150k tokens of context). [local heuristic]
+1. **Small handoff.** The work you would hand off is under about 30k tokens of reading or tool output, or under about 3 tool calls (about 10k tokens if the child runs on a cheaper model). Judge the work you would hand off, not the size of the whole task.
 2. **Shared decisions.** Pieces share types, names, state or sequence, or the next step needs the previous result.
 3. **Role split.** Do not hand planning, implementation, tests and review of one feature to different agents. The agent that writes a feature also writes its tests.
 4. **Parallel writers on overlapping files** or shared state.
@@ -17,9 +17,9 @@ Default: **stay in-session.** Delegate only when a trigger fires and no veto app
 
 **Triggers (any one, with no veto: delegate)**
 1. **Context isolation.** A lookup, log scan or exploration will produce 1,000+ tokens (in practice tens of thousands) of mostly irrelevant material, and you can specify a short return (about 5-100 lines).
-2. **Your own context is large and growing** (past roughly 300k tokens [local heuristic]); offload noisy side work.
+2. **Your own context is large and growing.** The bar for offloading noisy side work falls as your context grows: below about 100k tokens, only work expected to take 6+ turns; at 150-200k, 2+ turns; above about 250k, from the first turn.
 3. **Clean-context review.** A reviewer gets only the diff and criteria and writes nothing. Run the tests yourself anyway; reviewers approved broken code in 14 of 15 runs in one experiment.
-4. **3+ independent units on disjoint files**, each big enough that its work exceeds the spawn overhead (about 25-50k tokens per child, measured locally). Writable subagents each own their files; you merge once and run the full verification once.
+4. **3+ independent units on disjoint files**, each big enough that its work exceeds the spawn overhead (about 30-50k tokens of reading per child on the same model). Writable subagents each own their files; you merge once and run the full verification once.
 5. **Breadth-first research over independent facets:** 2-4 subagents for a comparison, more only for complex research.
 6. **Tool or capability specialization:** 15-20+ unrelated tools, or a task needing a different model's strength.
 
@@ -40,7 +40,8 @@ Default: **stay in-session.** Delegate only when a trigger fires and no veto app
 - Trigger 3, single-writer pattern, review caveat: [Cognition 2026](cognition-multi-agents-whats-actually-working.md); [Programming the Loop](programming-the-loop-split-spec-experiment.md) (reviewer approvals of broken code).
 - Trigger 5 and effort scaling: [Anthropic](anthropic-multi-agent-research-system.md).
 - Cost multipliers: [Bytes of Purpose](bytes-of-purpose-skills-or-a-team-of-agents.md) (3.2x cost, 2.6x time); arXiv 2610.10263; Claude guidance; Anthropic.
-- Local heuristics marked [local heuristic] (150k and 300k thresholds, 25-50k spawn overhead) come from the delegation benchmark runs in `benchmarks/delegation/` (GLM-5.3, Sol, Terra, Luna; one to three pairs each). They are not recorded in a saved results file: `unknown` locator.
+- Veto 1, trigger 2 and the spawn-overhead figure come from practitioner write-ups, not the nine pages (retrieved 2026-11-21, not ingested as pages): parent-context break-even table and 6+/2+/first-turn cutoffs, [The Infinity](https://theinfinity.dev/articles/subagent-cost-measured) (one developer, 23,747 billed turns); about 54k-token spawn cost, 30-50k break-even on the same model and about 10k on a cheaper one, [Zeeshan Mahmood](https://zeeshank9.com/claude-code-subagent-spawn-cost-break-even-math/) (the author corrected an earlier 436k figure); short tasks (3 or fewer tool calls) do not pay, [FutureCraft](https://futurecraft.pro/blog/claude-code-subagents/); single-question spawns paid back 19% of the time, [TruPath Labs](https://trupathventures.net/labs/research/subagent-roi-audit); delegate volume, not difficulty, [AI//COST](https://aicost.tools/blog/parallel-agents-token-cost/).
+- Peer-reviewed work gives no context-size threshold: context rot onset is unstable, with a 90K-character failure that did not reproduce and 299K characters risky only on one model-task pair ([arXiv 2607.17937](https://arxiv.org/abs/2607.17937)); length alone degrades performance 13.9-85% ([arXiv 2510.05381](https://arxiv.org/abs/2510.05381)).
 
 ## Related
 
@@ -48,6 +49,5 @@ Default: **stay in-session.** Delegate only when a trigger fires and no veto app
 
 ## Open questions
 
-- The 150k and 300k context thresholds and the 25-50k spawn overhead are single-task observations; they have not been tested on other tasks or harnesses.
+- The break-even cutoffs come from single-developer data with one caching and pricing setup; treat them as a shape, not exact values. Peer-reviewed work gives no threshold.
 - Sources disagree on whether review subagents help (Cognition says yes, Programming the Loop found approvals unreliable); the rule keeps the review but requires running tests.
-- Does a read-only reviewer job or a much larger task shift the break-even? Untested.

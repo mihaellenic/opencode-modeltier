@@ -1,4 +1,4 @@
-The sources agree that delegation pays off for large, separable, or context-heavy work, and costs more on small or tightly coupled work. Your Sol and Terra results fit that pattern.
+The sources agree that delegation pays off for large, separable, or context-heavy work, and costs more on small or tightly coupled work.
 
 **Where delegation helps**
 - **Long-horizon tasks.** A study of three coding agents (Codex, Claude Code, Kimi Code) ran 2,124 executions with delegation on or off. Delegation helped most on the longest tasks and gave little or negative gains on bounded ones. Claude Code's pass rate fell 24 points on SWE-bench Verified and rose 14 points on the longest benchmark. [arXiv 2610.10263](https://arxiv.org/abs/2610.10263)
@@ -18,16 +18,4 @@ The sources agree that delegation pays off for large, separable, or context-heav
 - **Splitting by role.** Anthropic warns against giving the planner, implementer, tester and reviewer to different agents. The handoffs lose context, and in one experiment the agents spent more tokens coordinating than working. Split by context boundary instead.
 - **Parallel writers.** Cognition's original argument was that parallel writers make conflicting implicit decisions. In 2026 it says that still holds, and that setups with a single writer plus extra agents contributing intelligence work.
 
-**How this fits your results**
-- **GLM-5.3 saved tokens, with same-model subagents.** Its solo context grew to 1.6M tokens, which is the context-protection case. Delegation also gave a small saving in cost.
-- **Sol and Terra cost more with delegation.** The task is small, and a solo run was short and cheap, at 46k–77k tokens. The root didn't offload its own work, and each subagent re-read the workspace. That matches the "bounded tasks" and "1.4–3.3× tokens" findings.
-- **Terra resumed the same tester up to 4 times.** The sources describe this as coordination overhead.
-- **The task favors delegation but is still small.** It has six independent files, which fits the clean-boundary condition, but each piece is tiny.
-
-**What I'd test next**
-- A larger task where solo context grows past about 300k tokens.
-- A read-only job, such as a separate reviewer that only runs tests.
-
-A plain cost comparison like ours doesn't capture the quality benefits (review, validation) that these sources describe.
-
-The sources are blog posts, a preprint, and vendor writeups, so treat the numbers as indicative. Several used different models and benchmarks from yours.
+The sources are blog posts, a preprint, and vendor writeups, so treat the numbers as indicative. Several used different models and benchmarks from one another.

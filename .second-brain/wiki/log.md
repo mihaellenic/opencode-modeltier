@@ -6,3 +6,4 @@ Append-only. Timestamps are local date, time and numeric UTC offset.
 - 2026-11-21T17:24+01:00 query: added delegation-rules.md (rules derived from the nine reference pages); added index entry.
 - 2026-11-21T17:27+01:00 edit: removed unsupported resume-cost rule from delegation-rules.md; noted unsupported raw claim in delegation-vs-in-session-summary.md.
 - 2026-11-21T17:27+01:00 edit: removed unsupported cheap-model-on-children rule from delegation-rules.md.
+- 2026-11-21T17:38+01:00 edit: removed local benchmark-run content (Sol, Terra, GLM, resumes) from raw/ summary, the summary page and rules page at the user request; reworded veto 1 (handoff size) and made trigger 2 a sliding bar using practitioner break-even sources.

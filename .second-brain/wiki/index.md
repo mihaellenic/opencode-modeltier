@@ -10,4 +10,4 @@
 - [Programming the Loop, split-spec experiment](programming-the-loop-split-spec-experiment.md): one agent versus split coders on hidden acceptance tests.
 - [Bytes of Purpose, skills or a team of agents](bytes-of-purpose-skills-or-a-team-of-agents.md): one agent with skills versus lead with subagents, cost and time.
 - [Google, scaling agent systems](google-towards-a-science-of-scaling-agent-systems.md): 260-configuration study, sequential penalty and capability saturation.
-- [Rules: delegate or continue in-session](delegation-rules.md): decision rules (vetoes, triggers, how to delegate) distilled from the nine references and local benchmark runs.
+- [Rules: delegate or continue in-session](delegation-rules.md): decision rules (vetoes, triggers, how to delegate) distilled from the nine references and practitioner break-even data.

@@ -5,7 +5,7 @@
 #   scripts/dev-opencode.sh                  throwaway scratch project
 #   scripts/dev-opencode.sh ~/code/my-app    start in an existing project
 #   scripts/dev-opencode.sh --doctor         run preflight checks only, no UI
-#   MODELTIER_SKIP_BUILD=1 scripts/dev-opencode.sh   reuse the current dist/server.js
+#   MODELTIER_SKIP_BUILD=1 scripts/dev-opencode.sh   reuse the current dist/server.js and dist/tui.js
 #   MODELTIER_DEV_MODELS=prov/model-a,prov/model-b scripts/dev-opencode.sh
 #   OPENCODE_PRINT_LOGS=1 scripts/dev-opencode.sh
 #
@@ -50,7 +50,7 @@ Options:
 Not accepted (they would defeat isolation or are ambiguous): --standalone, --server, other flags.
 
 Environment:
-  MODELTIER_SKIP_BUILD=1      Reuse the current dist/server.js instead of building
+  MODELTIER_SKIP_BUILD=1      Reuse the current dist/server.js and dist/tui.js instead of building
   MODELTIER_DEV_MODELS=a/b,c/d  Comma-separated provider/model list that REPLACES only the
                               "standard" tier pool (low-cost and premium keep their fixtures).
                               Default standard: openai/gpt-6.1-terra,ollama-cloud/glm-5.3.
@@ -144,15 +144,17 @@ if [ ! -d "${PLUGIN_ROOT}/node_modules/@opencode/plugin" ]; then
   (cd "${PLUGIN_ROOT}" && "${BUN[@]}" install --frozen-lockfile --ignore-scripts)
 fi
 
-# The package entrypoint is dist/server.js, which is gitignored and must exist.
+# The package entrypoints are dist/server.js and dist/tui.js, which are gitignored and must exist.
 if [ "${MODELTIER_SKIP_BUILD:-0}" != "1" ]; then
   echo "▶ build..."
   (cd "${PLUGIN_ROOT}" && "${BUN[@]}" scripts/build.ts)
 fi
-if [ ! -s "${PLUGIN_ROOT}/dist/server.js" ]; then
-  echo "✗ ${PLUGIN_ROOT}/dist/server.js is missing; run without MODELTIER_SKIP_BUILD=1" >&2
-  exit 1
-fi
+for entry in server tui; do
+  if [ ! -s "${PLUGIN_ROOT}/dist/${entry}.js" ]; then
+    echo "✗ ${PLUGIN_ROOT}/dist/${entry}.js is missing; run without MODELTIER_SKIP_BUILD=1" >&2
+    exit 1
+  fi
+done
 
 echo "▶ import smoke..."
 (cd "${PLUGIN_ROOT}" && "${BUN[@]}" -e "await import('./dist/server.js'); console.log('  imports ok')")
@@ -184,9 +186,9 @@ const dir = process.env.MT_CONFIG_DIR
 const valid = (m) => /^[^/\s]+\/\S+$/.test(m)
 // Approved fixture pools (spec table). Only "standard" may be replaced by MODELTIER_DEV_MODELS.
 const tiers = {
-  "low-cost": ["ollama-cloud/deepseek-v4.1-flash:1017", "ollama-cloud/glm-5.3-flash", "openai/gpt-6-luna"],
-  standard: ["openai/gpt-6.1-terra", "ollama-cloud/glm-5.3"],
   premium: ["openai/gpt-6.1-sol", "openai/gpt-6-astra"],
+  standard: ["openai/gpt-6.1-terra", "ollama-cloud/glm-5.3"],
+  "low-cost": ["ollama-cloud/deepseek-v4.1-flash:1017", "ollama-cloud/glm-5.3-flash", "openai/gpt-6-luna"],
 }
 const override = process.env.MT_STANDARD_OVERRIDE ?? ""
 if (override !== "") {

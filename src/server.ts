@@ -3,7 +3,13 @@ import { dirname } from "node:path"
 import type { Plugin } from "@opencode/plugin"
 import { createBindingStore } from "./binding"
 import { readAgentDecl } from "./config/agents"
-import { globalTierFile, loadTiers, projectTierFile, type TierMap } from "./config/tiers"
+import {
+  globalTierFile,
+  loadTierConfig,
+  loadTiers,
+  projectTierFile,
+  type TierMap,
+} from "./config/tiers"
 import { createContextGuard, createPromptHook, createTitleGuard } from "./hooks/prompt"
 import { createRetryHook } from "./hooks/retry"
 import { createSessionSerial } from "./hooks/serial"
@@ -12,6 +18,8 @@ import { createLogger, defaultLogPath } from "./log"
 import { MARKER_PROVIDER, type ModelRef, modelString } from "./marker"
 import { type AgentOverlay, registerAgentOverlay, registerMarkers } from "./overlay"
 import { rngFromEnv } from "./policy/select"
+import { createRouteCounts } from "./route-counts"
+import { RouteCountsRpc } from "./route-counts-rpc"
 
 type Disposer = () => Promise<void> | void
 
@@ -321,6 +329,78 @@ async function setup(ctx: Plugin.Context): Promise<() => Promise<void>> {
     ready = true
     logger("info", "plugin_ready", {})
     kick()
+
+    // Read-only counts bridge for the sidebar widget. Optional and independent of routing: the
+    // registration is not awaited, a late registration after disposal is released at once, and
+    // its disposer never blocks the routing cleanup chain.
+    {
+      const counts = createRouteCounts(defaultLogPath(env, home), async (sessionID, signal) => {
+        const { directory } = ctx.location
+        const info = await ctx.session.get({ sessionID }, { signal })
+        if (info?.location?.directory !== directory) return
+
+        // Resolve the live subtree on every poll; the log cursor is valid only for the same IDs.
+        const maxSessions = 256
+        let pagesLeft = maxSessions * 2
+        const ids = new Set([sessionID])
+        for (const parentID of ids) {
+          let cursor: string | undefined
+          do {
+            if (signal?.aborted || pagesLeft-- <= 0) return
+            const page = await ctx.session.list(
+              cursor ? { cursor, limit: 100 } : { directory, parentID, limit: 100 },
+              { signal },
+            )
+            for (const child of page.data) {
+              if (child.parentID !== parentID || child.location.directory !== directory) continue
+              ids.add(child.id)
+              if (ids.size > maxSessions) return
+            }
+            cursor = page.cursor.next ?? undefined
+          } while (cursor)
+        }
+        return ids
+      })
+      let rpcClosed = false
+      let rpcReg: { dispose: () => Promise<void> | void } | undefined
+      const release = (reg: { dispose: () => Promise<void> | void }) => {
+        try {
+          void Promise.resolve(reg.dispose()).catch(() => {})
+        } catch {}
+      }
+      disposers.push(() => {
+        rpcClosed = true
+        if (rpcReg) release(rpcReg)
+      })
+      const handler = async (input: unknown, signal: AbortSignal) => {
+        const sessionID = (input as { sessionID?: unknown } | null)?.sessionID
+        if (typeof sessionID !== "string" || sessionID === "") return undefined
+        const result = await counts(sessionID, signal)
+        if (!result || result.counts.length < 2) return result
+        const { order } = await loadTierConfig({ globalDir, projectDir })
+        if (signal.aborted) return undefined
+        const rank = new Map(order.map((tier, index) => [tier, index]))
+        // Stable sort keeps retired tiers in the reader's alphabetical order.
+        result.counts.sort(
+          (a, b) => (rank.get(a.tier) ?? order.length) - (rank.get(b.tier) ?? order.length),
+        )
+        return result
+      }
+      void (async () => {
+        try {
+          const reg = await ctx.rpc.register(RouteCountsRpc, {
+            counts: async (input, { error, signal }) =>
+              (await handler(input, signal)) ??
+              error("counts_unavailable", "Route counts unavailable", {}),
+          })
+          if (rpcClosed) release(reg)
+          else rpcReg = reg
+        } catch (e) {
+          if (!rpcClosed)
+            logger("warn", "route_counts_rpc_failed", { message: (e as Error).message })
+        }
+      })()
+    }
 
     return dispose
   } catch (e) {

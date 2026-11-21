@@ -15,13 +15,21 @@ describe("package manifest", () => {
     expect(manifest.name).toBe("opencode-modeltier")
   })
 
-  test("exports only the server entrypoint", () => {
-    expect(manifest.exports["./server"]).toBe("./dist/server.js")
+  test("exports the server and tui entrypoints and nothing else", () => {
+    expect(manifest.exports).toEqual({
+      "./server": "./dist/server.js",
+      "./tui": "./dist/tui.js",
+    })
   })
 
-  test("publishes dist and the root entrypoint", () => {
+  test("publishes dist and the root entrypoints", () => {
     expect(manifest.files).toContain("dist/")
     expect(manifest.files).toContain("server.js")
+    expect(manifest.files).toContain("tui.js")
+  })
+
+  test("root tui.js shim exists", () => {
+    expect(existsSync(`${root}tui.js`)).toBe(true)
   })
 
   test("declares a ^2 plugin peer dependency and no engines cap", () => {
@@ -43,8 +51,9 @@ describe("package manifest", () => {
     expect(manifest.repository).toBeUndefined()
   })
 
-  test("builds a server bundle whose default export is the plugin, re-exported by server.js", async () => {
+  test("builds server and tui bundles into a fresh outdir; the server default export is the plugin, re-exported by server.js", async () => {
     // Isolated directory: never touches or trusts a pre-existing ./dist.
+    // The TUI bundle is only checked for existence: it imports host-provided deps.
     const dir = mkdtempSync(join(tmpdir(), "modeltier-build-"))
     try {
       const result = Bun.spawnSync(["bun", "scripts/build.ts"], {
@@ -53,6 +62,7 @@ describe("package manifest", () => {
       })
       expect(result.exitCode).toBe(0)
       expect(existsSync(join(dir, "dist", "server.js"))).toBe(true)
+      expect(existsSync(join(dir, "dist", "tui.js"))).toBe(true)
       copyFileSync(`${root}server.js`, join(dir, "server.js"))
       const built = (await import(join(dir, "dist", "server.js"))).default
       const rootExport = (await import(join(dir, "server.js"))).default
@@ -125,16 +135,49 @@ describe("npm pack", () => {
       (f) => f.path,
     )
     expect(checkPackFiles(files, { requireBuilt: false })).toEqual([])
-    for (const f of ["README.md", "LICENSE", "package.json", "server.js"])
+    for (const f of ["README.md", "LICENSE", "package.json", "server.js", "tui.js"])
       expect(files).toContain(f)
   })
 
-  test("checkPackFiles rejects stray files and, when built, requires dist/server.js", () => {
-    const base = ["README.md", "LICENSE", "package.json", "server.js", "dist/server.js"]
+  test("checkPackFiles rejects stray files, requires the root shims always and both dist outputs when built", () => {
+    const base = [
+      "README.md",
+      "LICENSE",
+      "package.json",
+      "server.js",
+      "tui.js",
+      "dist/server.js",
+      "dist/tui.js",
+    ]
     expect(checkPackFiles(base, { requireBuilt: true })).toEqual([])
+    expect(checkPackFiles(base, { requireBuilt: false })).toEqual([])
     expect(checkPackFiles([...base, "src/server.ts"], { requireBuilt: true })).toHaveLength(1)
     expect(checkPackFiles([...base, "dist/server.js.map"], { requireBuilt: true })).toHaveLength(1)
-    expect(checkPackFiles(base.slice(0, 4), { requireBuilt: true })).toHaveLength(1)
+    expect(checkPackFiles([...base, "dist/tui.js.map"], { requireBuilt: true })).toHaveLength(1)
+    expect(
+      checkPackFiles(
+        base.filter((f) => f !== "dist/server.js"),
+        { requireBuilt: true },
+      ),
+    ).toHaveLength(1)
+    expect(
+      checkPackFiles(
+        base.filter((f) => f !== "dist/tui.js"),
+        { requireBuilt: true },
+      ),
+    ).toHaveLength(1)
+    expect(
+      checkPackFiles(
+        base.filter((f) => f !== "tui.js"),
+        { requireBuilt: true },
+      ),
+    ).toHaveLength(1)
+    expect(
+      checkPackFiles(
+        base.filter((f) => f !== "tui.js"),
+        { requireBuilt: false },
+      ),
+    ).toHaveLength(1)
     expect(checkPackFiles(base.slice(1), { requireBuilt: false })).toHaveLength(1)
   })
 })

@@ -3,7 +3,7 @@ export {}
 const outdir = process.env.MODELTIER_BUILD_OUTDIR ?? "dist"
 
 const result = await Bun.build({
-  entrypoints: ["src/server.ts"],
+  entrypoints: ["src/server.ts", "src/tui.ts"],
   outdir,
   target: "node",
   format: "esm",
@@ -19,7 +19,15 @@ const result = await Bun.build({
       },
     },
   ],
-  external: ["@opencode/plugin", "@opencode/plugin/*", "effect", "effect/*"],
+  external: [
+    "@opencode/plugin",
+    "@opencode/plugin/*",
+    "effect",
+    "effect/*",
+    "solid-js",
+    "solid-js/*",
+    "@opentui/*",
+  ],
 })
 
 if (!result.success) {
@@ -27,4 +35,4 @@ if (!result.success) {
   process.exit(1)
 }
 
-console.log(`built ${outdir}/server.js (${result.outputs.length} outputs)`)
+console.log(`built ${outdir}/server.js and ${outdir}/tui.js (${result.outputs.length} outputs)`)

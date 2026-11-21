@@ -7,7 +7,8 @@ Tier pools are defined once in a tier file. When a session starts the plugin pic
 from the pool, keeps it for the whole session, and on a qualifying failure switches to another
 untried model in the same pool. It never crosses tiers and never silently rerolls a session.
 
-This is a server-only plugin. It patches nothing in OpenCode and uses only the public plugin API.
+It has a server plugin and a TUI entry that adds a read-only [ModelTier sidebar block](#sidebar).
+It patches nothing in OpenCode and uses only the public plugin and TUI APIs.
 
 > **Status: pre-release (0.0.0).** The package has not been published, and its GitHub Actions
 > workflows (CI, release) have not run on GitHub yet. Read
@@ -25,37 +26,41 @@ Add the plugin to your OpenCode configuration. OpenCode V2 reads plugins from th
 }
 ```
 
-The package exposes a single entry point, `opencode-modeltier/server`, and has a `^2` peer
-dependency on `@opencode/plugin`.
+The package exposes two entry points: `opencode-modeltier/server` (the plugin) and
+`opencode-modeltier/tui` (the sidebar block, see [Sidebar](#sidebar)). It has a `^2` peer dependency
+on `@opencode/plugin`. The TUI entry adds no runtime dependency; OpenCode supplies the TUI runtime.
 
-What has been verified: the built bundle loaded as a directory plugin (`plugins: ["/path/to/dir"]`
+What has been verified: the built server bundle loaded as a directory plugin (`plugins: ["/path/to/dir"]`
 whose `package.json` exports `./server`) against real OpenCode hosts. Resolving the bare package
-name from the npm registry could not be checked because nothing has been published yet.
+name from the npm registry could not be checked because nothing has been published yet. The TUI
+entry loads and renders in an installed copy on OpenCode 2.3.2; see [Sidebar](#sidebar).
 
 ### Local install
 
 Install a built copy that lives outside the repo, so development can continue without touching the
-installed plugin. The bundle only imports Node built-ins, so the copy needs no `node_modules`.
+installed plugin. The bundles import only Node built-ins and packages the host supplies, so the copy
+needs no `node_modules`.
 
 ```sh
 bun install
 D=~/.config/opencode/local-plugins/opencode-modeltier
 MODELTIER_BUILD_OUTDIR="$D/dist" bun run build
-cp package.json server.js LICENSE "$D/"
+cp package.json server.js tui.js LICENSE "$D/"
 ```
 
-Reference the copy from `opencode.jsonc` and restart OpenCode:
+Link the copy into the directory the host discovers, then restart OpenCode:
 
-```jsonc
-{
-  "plugins": [
-    { "package": "file:///Users/you/.config/opencode/local-plugins/opencode-modeltier" }
-  ]
-}
+```sh
+ln -sfn ~/.config/opencode/local-plugins/opencode-modeltier ~/.config/opencode/plugins/modeltier
 ```
 
-Use an absolute `file://` URL with your own home directory. To update the installed copy, rerun the
-`MODELTIER_BUILD_OUTDIR` build command and restart OpenCode. The plugin does nothing until a
+A `plugins` entry in `opencode.jsonc` is not enough. Outside `--standalone`, that array is loaded by
+the server runtime only; the TUI runtime resolves `./tui` from the npm store and from
+`~/.config/opencode/plugins`, so a config-only install loads routing and shows no sidebar block. Do
+not list the plugin in both places: the server then registers two copies of the same hooks.
+
+To update the installed copy, rerun the `MODELTIER_BUILD_OUTDIR` build command and restart OpenCode;
+the link keeps pointing at the same directory. The plugin does nothing until a
 [tier file](#tier-files) exists and an agent sets `modelTier`.
 
 ## Tier files
@@ -169,6 +174,31 @@ Undefined tiers, invalid tier files and large pools are reported there only. A `
 provider id owned by something else is logged as `marker_provider_collision` (the earlier
 `marker_collision` and `marker_provider_inactive` events no longer exist).
 
+## Sidebar
+
+The TUI entry (`opencode-modeltier/tui`) appends a read-only block to the existing sidebar. Its
+heading is exactly `ModelTier · current session`.
+
+- One row per observed tier, in definition order: project tiers first, then inherited global
+  tiers. Previously recorded tiers no longer defined appear last, alphabetically.
+- Counts are `selection` records (initial picks) and successful `fallback` records in the host's
+  `modeltier.log`. Totals include the current session and its descendants in the same directory,
+  but not its ancestors, siblings or unrelated sessions. Other records (restore, reroute failures)
+  are ignored.
+- Source is the existing `modeltier.log` (see [Log file](#log-file)), read only. The widget writes
+  nothing and never influences bindings, markers or fallback. No new store and no new runtime
+  dependency.
+- Availability and persistence follow the log. Counts survive restart and session reopen for as long
+  as the log retains the records and the descendant sessions still exist. If the log or session
+  tree cannot be read, the block shows unavailable rather than a partial total.
+- Counts are diagnostic tallies of recorded events. They are not billing, usage, or a complete
+  routing history.
+
+On OpenCode 2.1.4, the TUI smoke test verifies tier rows, session switching, and reopening a
+session. The acceptance suite verifies descendant totals through the sidebar RPC after real child
+routing against a local fake provider. On 2.3.2, an installed copy was checked for the heading and
+`No routing yet` only.
+
 ## Security and trust
 
 Read this before enabling the plugin.
@@ -256,7 +286,8 @@ The Linux container run is a local, manual validation, not CI. Only the terminal
 
 `scripts/dev-opencode.sh` (also `bun run dev:opencode`) starts a standalone OpenCode with only this
 checkout's plugin configured, for interactive testing. It installs dependencies if missing
-(frozen lockfile, scripts disabled), builds `dist/server.js`, import-checks it, then launches.
+(frozen lockfile, scripts disabled), builds `dist/server.js` and `dist/tui.js`, import-checks
+`dist/server.js` (the TUI entry needs a running host, so it is not import-checked), then launches.
 
 ```sh
 scripts/dev-opencode.sh                 # throwaway scratch project

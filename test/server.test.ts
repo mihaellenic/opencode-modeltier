@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test"
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import {
+  appendFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import server from "../src/server"
@@ -59,6 +66,7 @@ function makeCtx(
   const subscription = { signal: undefined as AbortSignal | undefined }
   const pushers: ((e: any) => void)[] = []
   const reloads = { agent: 0, provider: 0 }
+  const rpcHandlers: Record<string, any> = {}
   const modelsList = o.models ?? [{ providerID: "p", id: "one" }]
   const providers = new Map<string, any>()
   const editorHooks: { onProviderTransform?: () => void } = {}
@@ -87,8 +95,15 @@ function makeCtx(
       get: async (k: string) => store.get(k),
       set: async (k: string, v: unknown) => void store.set(k, v),
     },
+    rpc: {
+      register: async (definition: any, handlers: any) => {
+        rpcHandlers[definition.id] = handlers
+        return track(`rpc:${definition.id}`)
+      },
+    },
     session: {
       get: async () => ({}),
+      list: async () => ({ data: [], cursor: {} }),
       switchModel: async () => {},
       hook: async (name: string, cb: (e: any) => any) => {
         hooks[name] = cb
@@ -170,6 +185,7 @@ function makeCtx(
     ctx,
     regs,
     hooks,
+    rpcHandlers,
     agents,
     agentCallbacks,
     toolCallbacks,
@@ -265,6 +281,222 @@ describe("server plugin", () => {
     expect(names.filter((n) => n === "tool.transform")).toHaveLength(1)
     expect(h.subscription.signal?.aborted).toBe(false)
     await (dispose as () => Promise<void>)()
+  })
+
+  describe("route counts rpc", () => {
+    const error = (type: string, message: string, data: unknown) => ({ type, message, data })
+    const unavailable = {
+      type: "counts_unavailable",
+      message: "Route counts unavailable",
+      data: {},
+    }
+    const ctxArg = () => ({ error, signal: new AbortController().signal })
+    const tick = () => Bun.sleep(0)
+    const writeLog = () => {
+      mkdirSync(join(logFile(), ".."), { recursive: true })
+      appendFileSync(
+        logFile(),
+        `${JSON.stringify({ level: "info", event: "selection", sessionID: "ses_a", tier: "fast" })}\n` +
+          `${JSON.stringify({ level: "info", event: "fallback", sessionID: "ses_b", tier: "fast" })}\n`,
+      )
+    }
+    const here = (h: ReturnType<typeof makeCtx>) => ({
+      location: { directory: h.ctx.location.directory },
+    })
+
+    test("counts a session without children, then disposes the registration", async () => {
+      const h = makeCtx()
+      h.ctx.session.get = async () => here(h)
+      const dispose = await server.setup(h.ctx)
+      await tick()
+      const handlers = h.rpcHandlers["modeltier-routes"]
+      writeLog()
+      expect(await handlers.counts({ sessionID: "ses_a" }, ctxArg())).toEqual({
+        counts: [{ tier: "fast", count: 1 }],
+      })
+      expect(await handlers.counts({ sessionID: 7 }, ctxArg())).toEqual(unavailable)
+      await (dispose as () => Promise<void>)()
+      expect(h.regs.find((r) => r.name === "rpc:modeltier-routes")?.disposed).toBe(true)
+    })
+
+    test("orders observed tiers by project definition, then inherited global and retired tiers", async () => {
+      const h = makeCtx({
+        projectFiles: {
+          ".opencode/modeltier.jsonc": '{"tiers":{"premium":[],"standard":[],"10":[],"2":[]}}',
+        },
+      })
+      const globalDir = join(root, "config", "opencode")
+      mkdirSync(globalDir, { recursive: true })
+      writeFileSync(
+        join(globalDir, "modeltier.jsonc"),
+        '{"tiers":{"low-cost":[],"standard":[],"premium":[]}}',
+      )
+      h.ctx.session.get = async () => here(h)
+      const dispose = await server.setup(h.ctx)
+      try {
+        await tick()
+        appendFileSync(
+          logFile(),
+          `${["archived", "low-cost", "2", "10", "standard", "premium", "abandoned"]
+            .map((tier) =>
+              JSON.stringify({ level: "info", event: "selection", sessionID: "a", tier }),
+            )
+            .join("\n")}\n`,
+        )
+        const tierNames = async () => {
+          const { counts } = await h.rpcHandlers["modeltier-routes"].counts(
+            { sessionID: "a" },
+            ctxArg(),
+          )
+          return counts.map(({ tier }: { tier: string }) => tier)
+        }
+        expect(await tierNames()).toEqual([
+          "premium",
+          "standard",
+          "10",
+          "2",
+          "low-cost",
+          "abandoned",
+          "archived",
+        ])
+        writeFileSync(join(h.ctx.location.directory, ".opencode/modeltier.jsonc"), '{"tiers":{}}')
+        expect((await tierNames()).slice(0, 3)).toEqual(["low-cost", "standard", "premium"])
+      } finally {
+        await (dispose as () => Promise<void>)()
+      }
+    })
+
+    test("rolls up descendants, refreshes the scope, and excludes siblings and other locations", async () => {
+      const h = makeCtx()
+      const session = (id: string, parentID: string) => ({ id, parentID, ...here(h) })
+      const children = [session("ses_b", "ses_a"), session("ses_c", "ses_a")]
+      h.ctx.session.get = async () => here(h)
+      h.ctx.session.list = async ({ parentID, cursor }: { parentID?: string; cursor?: string }) => {
+        if (cursor === "next") return { data: children.slice(1), cursor: {} }
+        if (parentID === "ses_a")
+          return {
+            data: [
+              children[0],
+              { ...session("ses_foreign", "ses_a"), location: { directory: "/elsewhere" } },
+            ],
+            cursor: { next: "next" },
+          }
+        return {
+          data: parentID === "ses_b" ? [session("ses_nested", "ses_b")] : [],
+          cursor: {},
+        }
+      }
+      const dispose = await server.setup(h.ctx)
+      try {
+        await tick()
+        const { counts } = h.rpcHandlers["modeltier-routes"]
+        writeLog()
+        appendFileSync(
+          logFile(),
+          `${["ses_c", "ses_nested", "ses_late", "ses_foreign", "unrelated"]
+            .map((sessionID) =>
+              JSON.stringify({ level: "info", event: "selection", sessionID, tier: "low-cost" }),
+            )
+            .join("\n")}\n`,
+        )
+        expect(await counts({ sessionID: "ses_a" }, ctxArg())).toEqual({
+          counts: [
+            { tier: "fast", count: 2 },
+            { tier: "low-cost", count: 2 },
+          ],
+        })
+        expect(await counts({ sessionID: "ses_b" }, ctxArg())).toEqual({
+          counts: [
+            { tier: "fast", count: 1 },
+            { tier: "low-cost", count: 1 },
+          ],
+        })
+        children.push(session("ses_late", "ses_a"))
+        expect(await counts({ sessionID: "ses_a" }, ctxArg())).toEqual({
+          counts: [
+            { tier: "fast", count: 2 },
+            { tier: "low-cost", count: 3 },
+          ],
+        })
+        children.splice(1, 1)
+        expect(await counts({ sessionID: "ses_a" }, ctxArg())).toEqual({
+          counts: [
+            { tier: "fast", count: 2 },
+            { tier: "low-cost", count: 2 },
+          ],
+        })
+        h.ctx.session.list = async () => {
+          throw new Error("session list unavailable")
+        }
+        expect(await counts({ sessionID: "ses_a" }, ctxArg())).toEqual(unavailable)
+      } finally {
+        await (dispose as () => Promise<void>)()
+      }
+    })
+
+    test("unknown or other-location sessions are unavailable without reading the log", async () => {
+      const h = makeCtx()
+      const dispose = await server.setup(h.ctx)
+      await tick()
+      const handlers = h.rpcHandlers["modeltier-routes"]
+      writeLog()
+      h.ctx.session.get = async () => {
+        throw new Error("secret /path")
+      }
+      expect(await handlers.counts({ sessionID: "ses_a" }, ctxArg())).toEqual(unavailable)
+      h.ctx.session.get = async () => ({ location: { directory: "/elsewhere" } })
+      expect(await handlers.counts({ sessionID: "ses_a" }, ctxArg())).toEqual(unavailable)
+      h.ctx.session.get = async () => ({})
+      expect(await handlers.counts({ sessionID: "ses_a" }, ctxArg())).toEqual(unavailable)
+      await (dispose as () => Promise<void>)()
+    })
+
+    test("a failing registration is logged and setup survives", async () => {
+      const h = makeCtx()
+      h.ctx.rpc.register = async () => {
+        throw new Error("nope")
+      }
+      const dispose = await server.setup(h.ctx)
+      await tick()
+      expect(logLines().some((l) => l.event === "route_counts_rpc_failed")).toBe(true)
+      await (dispose as () => Promise<void>)()
+    })
+
+    test("a never-resolving registration does not block setup or disposal", async () => {
+      const h = makeCtx()
+      h.ctx.rpc.register = () => new Promise(() => {})
+      const dispose = await server.setup(h.ctx)
+      await (dispose as () => Promise<void>)()
+      expect(logLines().filter((l) => l.event === "plugin_disposed")).toHaveLength(1)
+    })
+
+    test("a registration that lands after disposal is released immediately", async () => {
+      const h = makeCtx()
+      let finish: (r: Reg) => void = () => {}
+      const late: Reg = {
+        name: "late",
+        disposed: false,
+        dispose: async () => {
+          late.disposed = true
+        },
+      }
+      h.ctx.rpc.register = () => new Promise<Reg>((r) => (finish = r))
+      const dispose = await server.setup(h.ctx)
+      await (dispose as () => Promise<void>)()
+      finish(late)
+      await tick()
+      expect(late.disposed).toBe(true)
+    })
+
+    test("a never-resolving registration disposal does not block the cleanup chain", async () => {
+      const h = makeCtx()
+      const dispose = await server.setup(h.ctx)
+      await tick()
+      const reg = h.regs.find((r) => r.name === "rpc:modeltier-routes") as Reg
+      reg.dispose = () => new Promise(() => {})
+      await (dispose as () => Promise<void>)()
+      expect(logLines().filter((l) => l.event === "plugin_disposed")).toHaveLength(1)
+    })
   })
 
   test("agent.updated re-registers the overlay and disposes the first", async () => {

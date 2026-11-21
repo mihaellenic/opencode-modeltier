@@ -58,7 +58,9 @@ function executable(path: string, body: string): void {
 
 // A fake checkout (path contains spaces) holding a copy of the script, with stub `bun` and
 // `opencode` binaries first on PATH. Nothing here can reach a provider.
-function fixture(o: { deps?: boolean; dist?: boolean; buildFails?: boolean } = {}): Fixture {
+function fixture(
+  o: { deps?: boolean; dist?: boolean; missingTui?: boolean; buildFails?: boolean } = {},
+): Fixture {
   const top = realpathSync(mkdtempSync(join(tmpdir(), "mt-dev-")))
   sandboxes.push(top)
   const checkout = join(top, "my check out")
@@ -73,6 +75,7 @@ function fixture(o: { deps?: boolean; dist?: boolean; buildFails?: boolean } = {
   if (o.dist) {
     mkdirSync(join(checkout, "dist"), { recursive: true })
     writeFileSync(join(checkout, "dist", "server.js"), "export {}\n")
+    if (!o.missingTui) writeFileSync(join(checkout, "dist", "tui.js"), "export {}\n")
   }
   // bun stub: records calls; fakes install/build/import smoke; runs real bun for config generation.
   executable(
@@ -82,7 +85,7 @@ case "$1" in
   --version) echo 9.9.9; exit 0;;
   install) exit 0;;
   scripts/build.ts)
-    ${o.buildFails ? "echo build exploded >&2; exit 3" : 'mkdir -p dist && echo "export {}" > dist/server.js; exit 0'};;
+    ${o.buildFails ? "echo build exploded >&2; exit 3" : 'mkdir -p dist && echo "export {}" > dist/server.js && echo "export {}" > dist/tui.js; exit 0'};;
   -e)
     case "$2" in
       *"dist/server.js"*) echo "  imports ok"; exit 0;;
@@ -170,6 +173,14 @@ describe("scripts/dev-opencode.sh", () => {
     expect(calls(f)).not.toContain("scripts/build.ts")
   })
 
+  test("MODELTIER_SKIP_BUILD=1 fails clearly when only dist/tui.js is missing", () => {
+    const f = fixture({ dist: true, missingTui: true })
+    const r = run(f, [], { MODELTIER_SKIP_BUILD: "1" })
+    expect(r.code).toBe(1)
+    expect(r.err).toContain("dist/tui.js is missing")
+    expect(launched(f)).toBe(false)
+  })
+
   test("MODELTIER_SKIP_BUILD=1 with a missing build fails clearly", () => {
     const f = fixture()
     const r = run(f, [], { MODELTIER_SKIP_BUILD: "1" })
@@ -234,9 +245,9 @@ describe("scripts/dev-opencode.sh", () => {
     const f = fixture()
     expect(run(f).code).toBe(0)
     const file = join(launchEnv(f).XDG_CONFIG_HOME as string, "opencode", "modeltier.jsonc")
-    const { tiers, diagnostics } = parseTierFile(readFileSync(file, "utf8"), file)
+    const { tiers, diagnostics, order } = parseTierFile(readFileSync(file, "utf8"), file)
     expect(diagnostics).toEqual([])
-    expect(Object.keys(tiers).sort()).toEqual(["low-cost", "premium", "standard"])
+    expect(order).toEqual(["premium", "standard", "low-cost"])
     const markers = Object.keys(tiers).map((tier) => modelString(markerRef(tier)))
     expect(new Set(markers).size).toBe(3)
     expect(markers).toContain("modeltier/premium")

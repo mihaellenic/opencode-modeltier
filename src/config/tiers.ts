@@ -1,10 +1,10 @@
 import { readFile } from "node:fs/promises"
 import { join } from "node:path"
-import { type ParseError, parse, printParseErrorCode } from "jsonc-parser"
+import { getNodeValue, type ParseError, parseTree, printParseErrorCode } from "jsonc-parser"
 import type { Logger } from "../log"
 
 export type TierMap = Record<string, string[]>
-const hasOwn = (o: object, k: string) => Object.hasOwn(o, k)
+type TierConfig = { tiers: TierMap; order: string[] }
 
 function setOwn(target: TierMap, key: string, value: string[]) {
   Object.defineProperty(target, key, {
@@ -37,25 +37,35 @@ function isModelId(v: unknown): v is string {
 export function parseTierFile(
   text: string,
   file: string,
-): { tiers: TierMap; diagnostics: Diagnostic[] } {
+): TierConfig & { diagnostics: Diagnostic[] } {
   const fail = (why: string) => ({
     tiers: Object.create(null) as TierMap,
+    order: [],
     diagnostics: [{ file, level: "error" as const, message: `${file}: ${why}` }],
   })
   const errors: ParseError[] = []
-  const root: unknown = parse(text, errors, { allowTrailingComma: true })
+  const root = parseTree(text, errors, { allowTrailingComma: true })
   if (errors.length > 0) {
     return fail(`invalid JSONC (${printParseErrorCode(errors[0]?.error ?? 1)})`)
   }
-  if (typeof root !== "object" || root === null || Array.isArray(root))
-    return fail("expected a JSON object")
-  const rawTiers = hasOwn(root, "tiers") ? (root as Record<string, unknown>).tiers : undefined
-  if (typeof rawTiers !== "object" || rawTiers === null || Array.isArray(rawTiers)) {
+  if (root?.type !== "object") return fail("expected a JSON object")
+  const tiersNode = root.children?.findLast((p) => p.children?.[0]?.value === "tiers")
+    ?.children?.[1]
+  if (tiersNode?.type !== "object") {
     return fail(`expected "tiers" to be an object`)
+  }
+  const rawTiers = getNodeValue(tiersNode) as Record<string, unknown>
+  // Object.keys would put integer-like names first, regardless of their order in the file.
+  const order = new Set<string>()
+  for (const property of tiersNode.children ?? []) {
+    const name: unknown = property.children?.[0]?.value
+    // The previous JSONC object parser omitted this key; keep it excluded.
+    if (typeof name === "string" && name !== "__proto__") order.add(name)
   }
   const tiers: TierMap = Object.create(null)
   const diagnostics: Diagnostic[] = []
-  for (const [name, pool] of Object.entries(rawTiers)) {
+  for (const name of order) {
+    const pool = rawTiers[name]
     if (!Array.isArray(pool))
       return fail(`tier "${name}" must be an array of "provider/model" strings`)
     const out: string[] = []
@@ -70,7 +80,7 @@ export function parseTierFile(
     }
     setOwn(tiers, name, out)
   }
-  return { tiers, diagnostics }
+  return { tiers, order: [...order], diagnostics }
 }
 
 export function mergeTiers(global: TierMap, project: TierMap): TierMap {
@@ -82,7 +92,7 @@ export function mergeTiers(global: TierMap, project: TierMap): TierMap {
 
 async function readLayer(
   dir: string,
-): Promise<{ tiers: TierMap; diagnostics: Diagnostic[]; present: boolean; failed: boolean }> {
+): Promise<TierConfig & { diagnostics: Diagnostic[]; present: boolean; failed: boolean }> {
   const jsonc = join(dir, "modeltier.jsonc")
   const json = join(dir, "modeltier.json")
   const [a, b] = await Promise.all([readIfExists(jsonc), readIfExists(json)])
@@ -95,7 +105,7 @@ async function readLayer(
       level: "error",
       message: `${jsonc} and ${json} both exist (ambiguous); neither is used. Remove one.`,
     })
-    return { tiers: Object.create(null), diagnostics, present: true, failed: true }
+    return { tiers: Object.create(null), order: [], diagnostics, present: true, failed: true }
   }
   const chosen =
     a.text !== undefined
@@ -105,10 +115,16 @@ async function readLayer(
         : undefined
   const readFailed = a.error !== undefined || b.error !== undefined
   if (!chosen)
-    return { tiers: Object.create(null), diagnostics, present: readFailed, failed: readFailed }
+    return {
+      tiers: Object.create(null),
+      order: [],
+      diagnostics,
+      present: readFailed,
+      failed: readFailed,
+    }
   const parsed = parseTierFile(chosen.text, chosen.file)
   return {
-    tiers: parsed.tiers,
+    ...parsed,
     diagnostics: [...diagnostics, ...parsed.diagnostics],
     present: true,
     failed: parsed.diagnostics.some((d) => d.level === "error") || readFailed,
@@ -126,26 +142,38 @@ async function readIfExists(
   }
 }
 
+export async function loadTierConfig(o: {
+  globalDir: string
+  projectDir: string
+  logger?: Logger
+}): Promise<TierConfig> {
+  try {
+    const g = await readLayer(o.globalDir)
+    const p = await readLayer(o.projectDir)
+    for (const d of [...g.diagnostics, ...p.diagnostics]) {
+      o.logger?.(d.level, "tier_file_diagnostic", { file: d.file, message: d.message })
+    }
+    const merged = p.failed ? mergeTiers({}, {}) : mergeTiers(g.tiers, p.tiers)
+    for (const [tier, pool] of Object.entries(merged)) {
+      if (pool.length > LARGE_POOL_THRESHOLD) {
+        o.logger?.("warn", "large_pool", {
+          tier,
+          size: pool.length,
+          threshold: LARGE_POOL_THRESHOLD,
+        })
+      }
+    }
+    return { tiers: merged, order: p.failed ? [] : [...new Set([...p.order, ...g.order])] }
+  } catch (e) {
+    o.logger?.("error", "tier_load_failed", { message: (e as Error).message })
+    return { tiers: Object.create(null), order: [] }
+  }
+}
+
 export async function loadTiers(o: {
   globalDir: string
   projectDir: string
   logger: Logger
 }): Promise<TierMap> {
-  try {
-    const g = await readLayer(o.globalDir)
-    const p = await readLayer(o.projectDir)
-    for (const d of [...g.diagnostics, ...p.diagnostics]) {
-      o.logger(d.level, "tier_file_diagnostic", { file: d.file, message: d.message })
-    }
-    const merged = p.failed ? mergeTiers({}, {}) : mergeTiers(g.tiers, p.tiers)
-    for (const [tier, pool] of Object.entries(merged)) {
-      if (pool.length > LARGE_POOL_THRESHOLD) {
-        o.logger("warn", "large_pool", { tier, size: pool.length, threshold: LARGE_POOL_THRESHOLD })
-      }
-    }
-    return merged
-  } catch (e) {
-    o.logger("error", "tier_load_failed", { message: (e as Error).message })
-    return Object.create(null)
-  }
+  return (await loadTierConfig(o)).tiers
 }

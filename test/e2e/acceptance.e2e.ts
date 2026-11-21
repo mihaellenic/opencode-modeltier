@@ -314,7 +314,8 @@ describe("ModelTier acceptance (real host, fake provider)", () => {
     }
     expect(childRequests(fake, "TOKEN-T1")).toEqual(CHEAP)
     // Each child session is mapped to its own request by its exact prompt token.
-    const facts = await childFacts(ws, await parentOf(ws))
+    const parent = await parentOf(ws)
+    const facts = await childFacts(ws, parent)
     expect(Object.keys(facts).sort()).toEqual(["TOKEN-T1", "TOKEN-W1", "TOKEN-W2"])
     expect(facts["TOKEN-T1"]).toEqual({
       agent: "thrifty",
@@ -329,6 +330,19 @@ describe("ModelTier acceptance (real host, fake provider)", () => {
         answered: seen,
       })
     }
+    const query = new URLSearchParams({ "location[directory]": ws.project })
+    const counts = async (sessionID: string) =>
+      (await ws.api("POST", `/api/rpc/modeltier-routes/counts?${query}`, { input: { sessionID } }))
+        .output
+    expect(selections(ws, parent)).toHaveLength(0)
+    expect(await counts(parent)).toEqual({
+      counts: [
+        { tier: "standard", count: 2 },
+        { tier: "cheap", count: 1 },
+      ],
+    })
+    const thrifty = (await children(ws, parent)).find((child) => child.agent === "thrifty")
+    expect(await counts(thrifty.id)).toEqual({ counts: [{ tier: "cheap", count: 1 }] })
   })
 
   test("(c) a second prompt in the same session keeps the model", async () => {

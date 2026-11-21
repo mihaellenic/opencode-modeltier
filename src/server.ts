@@ -9,7 +9,7 @@ import { createRetryHook } from "./hooks/retry"
 import { createSessionSerial } from "./hooks/serial"
 import { createReservations, wrapSubagent } from "./hooks/subagent"
 import { createLogger, defaultLogPath } from "./log"
-import { type ModelRef, modelString } from "./marker"
+import { MARKER_PROVIDER, type ModelRef, modelString } from "./marker"
 import { type AgentOverlay, registerAgentOverlay, registerMarkers } from "./overlay"
 import { rngFromEnv } from "./policy/select"
 
@@ -129,6 +129,7 @@ async function setup(ctx: Plugin.Context): Promise<() => Promise<void>> {
         const res = await ctx.model.list()
         for (const m of res?.data ?? []) {
           if ((m as { enabled?: boolean }).enabled === false) continue
+          if (String(m.providerID) === MARKER_PROVIDER) continue
           next.add(`${String(m.providerID)}/${String(m.id)}`)
         }
       } catch (e) {

@@ -60,6 +60,8 @@ Failure modes the spec implies but no requirement line pins; each has a test in 
 
 ### Task 2: Marker and selection policy
 
+> Marker ref format is superseded by [2026-11-21-modeltier-provider.md](2026-11-21-modeltier-provider.md): markers are now `modeltier/<tier>`.
+
 **Files:**
 - Create: `src/marker.ts`, `src/policy/select.ts`, `test/marker.test.ts`, `test/select.test.ts`
 
@@ -209,6 +211,8 @@ Failure modes the spec implies but no requirement line pins; each has a test in 
 ---
 
 ### Task 7: Agent overlay and marker registration
+
+> Marker registration is superseded by [2026-11-21-modeltier-provider.md](2026-11-21-modeltier-provider.md): markers are now models of a plugin-owned `modeltier` provider registered via `ctx.provider.transform`.
 
 **Files:**
 - Create: `src/overlay.ts`, `test/overlay.test.ts`

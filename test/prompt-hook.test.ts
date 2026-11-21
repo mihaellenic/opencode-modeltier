@@ -72,7 +72,7 @@ function setup(
     },
     store,
     tiers: async () => state.tiers,
-    markers: () => new Map([["p/tier-std", "std"]]),
+    markers: () => new Map([["modeltier/std", "std"]]),
     available: async (m) => !(o.unavailable ?? []).includes(m),
     claimReservation: (k, m) => {
       claimArgs.push(k)
@@ -120,7 +120,7 @@ function setup(
   }
 }
 const ev = (sessionID: string, text = "hi") => ({ sessionID, prompt: { text } })
-const marker = { providerID: "p", id: "tier-std" }
+const marker = { providerID: "modeltier", id: "std" }
 const selections = (t: ReturnType<typeof setup>) =>
   t.events.filter((e) => e.event === "selection").map((e) => e.data)
 
@@ -220,14 +220,20 @@ describe("prompt hook", () => {
     expect(t.switches[1]?.model).toEqual({ providerID: "a", id: "one" })
   })
 
-  test("unverified stale tier-* model is never adopted; verified real one is", async () => {
-    const stale = { providerID: "q", id: "tier-old" }
+  test("unregistered modeltier model is never adopted, even if knownReal claims it is real", async () => {
+    const stale = { providerID: "modeltier", id: "old" }
     const t = setup({ sessions: { s: { model: stale } } })
     await expect(t.hook(ev("s"))).rejects.toThrow("stale tier marker")
     expect(await t.store.get("s")).toBeUndefined()
     const r = setup({ sessions: { s: { model: stale } }, knownReal: () => true })
-    await r.hook(ev("s"))
-    expect(await r.store.get("s")).toMatchObject({ mode: "fixed", model: "q/tier-old" })
+    await expect(r.hook(ev("s"))).rejects.toThrow("stale tier marker")
+    expect(await r.store.get("s")).toBeUndefined()
+  })
+
+  test("tier-* id under a real provider is adopted as a concrete model", async () => {
+    const t = setup({ sessions: { s: { model: { providerID: "q", id: "tier-old" } } } })
+    await t.hook(ev("s"))
+    expect(await t.store.get("s")).toMatchObject({ mode: "fixed", model: "q/tier-old" })
   })
 
   test("no-tier session with no model is untouched", async () => {
@@ -703,7 +709,7 @@ describe("prompt hook: session without a resolved model", () => {
 
 describe("createContextGuard", () => {
   test("throws for legacy and registered markers, passes real models", () => {
-    const guard = createContextGuard({ markers: () => new Map([["p/tier-std", "std"]]) })
+    const guard = createContextGuard({ markers: () => new Map([["modeltier/std", "std"]]) })
     expect(() =>
       guard({ sessionID: "s", model: { providerID: "modeltier", id: "standard" } }),
     ).toThrow()
@@ -711,28 +717,29 @@ describe("createContextGuard", () => {
     expect(() => guard({ sessionID: "s", model: { providerID: "a", id: "one" } })).not.toThrow()
     expect(() => guard({ sessionID: "s" })).not.toThrow()
   })
-  test("stale tier-* throws unless verified real", () => {
-    const stale = { providerID: "q", id: "tier-old" }
+  test("unregistered modeltier model throws; tier-* under a real provider passes", () => {
+    const stale = { providerID: "modeltier", id: "old" }
     expect(() => createContextGuard()({ sessionID: "s", model: stale })).toThrow()
     const g = createContextGuard({ knownReal: () => true })
-    expect(() => g({ sessionID: "s", model: stale })).not.toThrow()
+    expect(() => g({ sessionID: "s", model: stale })).toThrow()
+    expect(() => g({ sessionID: "s", model: { providerID: "q", id: "tier-old" } })).not.toThrow()
   })
   // Cases the real host cannot reach (it rejects or rewrites them before any hook runs).
   test("error text names the exact refused model", () => {
-    const guard = createContextGuard({ markers: () => new Map([["p/tier-std", "std"]]) })
+    const guard = createContextGuard({ markers: () => new Map([["modeltier/std", "std"]]) })
     expect(() => guard({ sessionID: "s", model: marker })).toThrow(
-      "ModelTier: tier marker p/tier-std cannot be used as a model",
+      "ModelTier: tier marker modeltier/std cannot be used as a model",
     )
     expect(() =>
-      createContextGuard()({ sessionID: "s", model: { providerID: "q", id: "tier-old" } }),
-    ).toThrow("ModelTier: tier marker q/tier-old cannot be used as a model")
+      createContextGuard()({ sessionID: "s", model: { providerID: "modeltier", id: "old" } }),
+    ).toThrow("ModelTier: tier marker modeltier/old cannot be used as a model")
   })
   test("a registered marker is refused even if knownReal claims it is real", () => {
     const guard = createContextGuard({
-      markers: () => new Map([["p/tier-std", "std"]]),
+      markers: () => new Map([["modeltier/std", "std"]]),
       knownReal: () => true,
     })
-    expect(() => guard({ sessionID: "s", model: marker })).toThrow(/tier marker p\/tier-std/)
+    expect(() => guard({ sessionID: "s", model: marker })).toThrow(/tier marker modeltier\/std/)
   })
   test("the legacy modeltier provider is refused even if knownReal claims it is real", () => {
     const guard = createContextGuard({ knownReal: () => true })
@@ -740,12 +747,13 @@ describe("createContextGuard", () => {
       guard({ sessionID: "s", model: { providerID: "modeltier", id: "standard" } }),
     ).toThrow(/tier marker modeltier\/standard/)
   })
-  test("knownReal is consulted per model: a stale id is refused unless that id is verified", () => {
+  test("knownReal does not affect the reserved provider; other providers always pass", () => {
     const g = createContextGuard({ knownReal: (m) => m.id === "tier-real" })
     expect(() => g({ sessionID: "s", model: { providerID: "q", id: "tier-real" } })).not.toThrow()
-    expect(() => g({ sessionID: "s", model: { providerID: "q", id: "tier-fake" } })).toThrow(
-      /q\/tier-fake/,
-    )
+    expect(() => g({ sessionID: "s", model: { providerID: "q", id: "tier-fake" } })).not.toThrow()
+    expect(() =>
+      g({ sessionID: "s", model: { providerID: "modeltier", id: "tier-real" } }),
+    ).toThrow(/modeltier\/tier-real/)
   })
   test("a model that merely contains the prefix is a real model", () => {
     const g = createContextGuard({})
@@ -755,7 +763,7 @@ describe("createContextGuard", () => {
 
 describe("createTitleGuard", () => {
   // Auxiliary title requests run on the session model and bypass the primary context hook.
-  const guard = createContextGuard({ markers: () => new Map([["p/tier-std", "std"]]) })
+  const guard = createContextGuard({ markers: () => new Map([["modeltier/std", "std"]]) })
   test("a marker model gets a placeholder title so no request is made", () => {
     const hook = createTitleGuard(guard, "New session")
     const e: { sessionID: string; model: ModelRef; result?: string } = {

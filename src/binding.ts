@@ -164,7 +164,7 @@ export function decidePrompt(i: {
     sm !== undefined &&
     i.binding !== undefined &&
     modelString(sm) === (i.binding.mode === "tier" ? i.binding.current : i.binding.model)
-  if (sm && looksReserved(sm) && !matchesBinding && !i.knownReal?.(sm)) {
+  if (sm && looksReserved(sm) && !matchesBinding) {
     // Unverified reserved-looking model outside the live index: never persist it as concrete.
     if (i.binding?.mode === "tier") return { action: "restore", model: i.binding.current }
     if (i.binding?.mode === "fixed") return { action: "restore", model: i.binding.model }

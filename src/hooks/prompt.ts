@@ -323,9 +323,7 @@ export function createContextGuard(
     const model = event.model
     if (!model) return
     const isMarker =
-      parseMarker(model, d.markers?.() ?? new Map()) !== undefined ||
-      model.providerID === "modeltier" ||
-      (looksReserved(model) && !d.knownReal?.(model))
+      parseMarker(model, d.markers?.() ?? new Map()) !== undefined || looksReserved(model)
     if (isMarker) {
       throw new Error(
         `ModelTier: tier marker ${modelString(model)} cannot be used as a model; start a new session or choose a concrete model`,

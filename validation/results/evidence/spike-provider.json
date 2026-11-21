@@ -1,0 +1,91 @@
+{
+  "host_models": [
+    "fake/model-a",
+    "fake/model-b",
+    "modeltier/standard"
+  ],
+  "providers": {
+    "location": {
+      "directory": "/private/var/folders/g4/1c3drxkd7099x31fjzffcjjw0000gn/T/opencode/modeltier-spike-provider-mr1hrdes/project"
+    },
+    "data": [
+      {
+        "id": "modeltier",
+        "name": "ModelTier",
+        "activation": "enabled",
+        "package": "@opencode/ai/providers/openai-compatible",
+        "settings": {
+          "baseURL": "http://127.0.0.1:63170/v1"
+        }
+      },
+      {
+        "id": "fake",
+        "name": "ModelTier local fake",
+        "activation": "enabled",
+        "package": "@opencode/ai/providers/openai-compatible",
+        "settings": {
+          "baseURL": "http://127.0.0.1:63170/v1"
+        }
+      }
+    ]
+  },
+  "run": {
+    "rc": 0,
+    "stdout": "FAKE_OK\n",
+    "stderr": "\u001b[0m\n> build \u00b7 model-b\n"
+  },
+  "fake_request_models": [
+    "model-b",
+    "model-b"
+  ],
+  "hooks": [
+    {
+      "event": "provider_transform",
+      "template": "blueclaw",
+      "activation": "auto",
+      "pkg": "@opencode/ai/providers/openai-compatible"
+    },
+    {
+      "event": "provider_add",
+      "result": "ok",
+      "modelIDs": [
+        "standard"
+      ]
+    },
+    {
+      "event": "provider_transform",
+      "template": "blueclaw",
+      "activation": "auto",
+      "pkg": "@opencode/ai/providers/openai-compatible"
+    },
+    {
+      "event": "provider_add",
+      "result": "ok",
+      "modelIDs": [
+        "standard"
+      ]
+    },
+    {
+      "event": "prompt",
+      "observed": "modeltier/standard"
+    },
+    {
+      "event": "switched",
+      "to": "fake/model-b"
+    },
+    {
+      "event": "provider_transform",
+      "template": "blueclaw",
+      "activation": "auto",
+      "pkg": "@opencode/ai/providers/openai-compatible"
+    },
+    {
+      "event": "provider_add",
+      "result": "ok",
+      "modelIDs": [
+        "standard"
+      ]
+    }
+  ],
+  "server_stderr_tail": ""
+}

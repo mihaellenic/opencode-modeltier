@@ -53,14 +53,21 @@ function makeCtx(
   const regs: Reg[] = []
   const hooks: Record<string, (e: any) => any> = {}
   const agentCallbacks: ((editor: any) => void)[] = []
-  const modelCallbacks: ((editor: any) => void)[] = []
+  const providerCallbacks: ((editor: any) => void)[] = []
   const toolCallbacks: ((editor: any) => void)[] = []
   const store = new Map<string, unknown>()
   const subscription = { signal: undefined as AbortSignal | undefined }
   const pushers: ((e: any) => void)[] = []
-  const reloads = { agent: 0, model: 0 }
+  const reloads = { agent: 0, provider: 0 }
   const modelsList = o.models ?? [{ providerID: "p", id: "one" }]
-  const registered = new Map<string, any>()
+  const providers = new Map<string, any>()
+  const editorHooks: { onProviderTransform?: () => void } = {}
+  const providerEditor = {
+    get: (id: string) => providers.get(id),
+    add: ({ info, models }: any) => providers.set(info.id, { provider: info, models }),
+    remove: (id: string) => providers.delete(id),
+    list: () => [...providers.values()],
+  }
   const track = (name: string): Reg => {
     const r: Reg = {
       name,
@@ -71,20 +78,6 @@ function makeCtx(
     }
     regs.push(r)
     return r
-  }
-  // Runs synchronously inside every host model.transform callback (via editor.list).
-  const editorHooks: { onList?: () => void } = {}
-  const modelEditor = {
-    get: (p: string, id: string) => registered.get(`${p}/${id}`),
-    list: (p?: string) => {
-      editorHooks.onList?.()
-      return modelsList.filter((m) => p === undefined || m.providerID === p)
-    },
-    update: (p: string, id: string, fn: (m: any) => void) => {
-      const m = registered.get(`${p}/${id}`) ?? {}
-      fn(m)
-      registered.set(`${p}/${id}`, m)
-    },
   }
   const self = { emit: false }
   const agents = (o.agents ?? []).map((id) => ({ id, model: { providerID: "p", id: "orig" } }))
@@ -118,20 +111,29 @@ function makeCtx(
     },
     model: {
       list: async () => ({ data: modelsList }),
+    },
+    provider: {
+      list: async () => {
+        for (const cb of [...providerCallbacks]) cb(providerEditor)
+        return { data: [...providers.values()].map((value) => value.provider) }
+      },
       reload: async () => {
-        reloads.model++
-        // Like the host: a reload re-runs live transform callbacks against the registry.
-        for (const cb of [...modelCallbacks]) cb(modelEditor)
+        reloads.provider++
+        for (const cb of [...providerCallbacks]) {
+          editorHooks.onProviderTransform?.()
+          cb(providerEditor)
+        }
       },
       transform: async (cb: (editor: any) => void) => {
-        modelCallbacks.push(cb)
-        const r = track("model.transform")
+        providerCallbacks.push(cb)
+        const r = track("provider.transform")
         r.dispose = async () => {
           r.disposed = true
-          const i = modelCallbacks.indexOf(cb)
-          if (i >= 0) modelCallbacks.splice(i, 1)
+          const i = providerCallbacks.indexOf(cb)
+          if (i >= 0) providerCallbacks.splice(i, 1)
         }
-        cb(modelEditor)
+        editorHooks.onProviderTransform?.()
+        cb(providerEditor)
         return r
       },
     },
@@ -175,7 +177,7 @@ function makeCtx(
     emit: (e: any) => pushers[0]?.(e),
     self,
     reloads,
-    registered,
+    providers,
     store,
     editorHooks,
   }
@@ -184,6 +186,24 @@ function makeCtx(
 const tick = (ms = 20) => new Promise((r) => setTimeout(r, ms))
 
 describe("server plugin", () => {
+  const guardedPaths = ["context", "compaction", "generate", "model.request"]
+  const expectMarkerBlocked = (
+    h: ReturnType<typeof makeCtx>,
+    model: { providerID: string; id: string },
+  ) => {
+    for (const name of guardedPaths) {
+      expect(() => h.hooks[name]?.({ sessionID: "s", model })).toThrow(/tier marker/)
+    }
+  }
+  const expectNormalModel = (
+    h: ReturnType<typeof makeCtx>,
+    model: { providerID: string; id: string },
+  ) => {
+    for (const name of guardedPaths) {
+      expect(() => h.hooks[name]?.({ sessionID: "s", model })).not.toThrow()
+    }
+  }
+
   test("exports plugin id and setup", () => {
     expect(server.id).toBe("modeltier")
     expect(typeof server.setup).toBe("function")
@@ -198,10 +218,8 @@ describe("server plugin", () => {
       },
     })
     await server.setup(h.ctx)
-    const marker = { providerID: "p", id: "tier-standard" }
-    for (const name of ["compaction", "generate", "model.request"]) {
-      expect(() => h.hooks[name]?.({ sessionID: "s", model: marker })).toThrow(/tier marker/)
-    }
+    const marker = { providerID: "modeltier", id: "standard" }
+    expectMarkerBlocked(h, marker)
     const title: { sessionID: string; model: unknown; result?: string } = {
       sessionID: "s",
       model: marker,
@@ -243,7 +261,7 @@ describe("server plugin", () => {
     ])
     const names = h.regs.map((r) => r.name)
     expect(names.filter((n) => n.startsWith("agent.transform"))).toHaveLength(1)
-    expect(names.filter((n) => n === "model.transform")).toHaveLength(1)
+    expect(names.filter((n) => n === "provider.transform")).toHaveLength(1)
     expect(names.filter((n) => n === "tool.transform")).toHaveLength(1)
     expect(h.subscription.signal?.aborted).toBe(false)
     await (dispose as () => Promise<void>)()
@@ -329,22 +347,18 @@ describe("server plugin", () => {
       },
     })
     const dispose = await server.setup(h.ctx)
-    const real = () =>
-      h.hooks.context?.({ sessionID: "s", model: { providerID: "p", id: "tier-real" } })
-    const marker = () =>
-      h.hooks.context?.({ sessionID: "s", model: { providerID: "p", id: "tier-standard" } })
-    expect(real).not.toThrow() // known-real from the initial snapshot
-    expect(marker).toThrow(/tier marker/)
+    expectNormalModel(h, { providerID: "p", id: "tier-real" }) // known-real from the initial snapshot
+    expectMarkerBlocked(h, { providerID: "modeltier", id: "standard" })
     h.ctx.model.list = async () => {
       throw new Error("boom")
     }
-    h.ctx.session.get = async () => ({ model: { providerID: "p", id: "tier-standard" } })
+    h.ctx.session.get = async () => ({ model: { providerID: "modeltier", id: "standard" } })
     await expect(h.hooks.prompt?.({ sessionID: "s2", prompt: { text: "hi" } })).rejects.toThrow(
       /no available model/,
     )
     expect(logLines().map((l) => l.event)).toContain("catalog_refresh_failed")
-    expect(real).toThrow(/tier marker/) // snapshot emptied: no longer trusted
-    expect(marker).toThrow(/tier marker/)
+    expectNormalModel(h, { providerID: "p", id: "tier-real" }) // tier-* names are not reserved
+    expectMarkerBlocked(h, { providerID: "modeltier", id: "standard" })
     await dispose()
   })
 
@@ -363,7 +377,7 @@ describe("server plugin", () => {
   }
   const markerSession = (h: ReturnType<typeof makeCtx>) => {
     const switched: any[] = []
-    h.ctx.session.get = async () => ({ model: { providerID: "p", id: "tier-standard" } })
+    h.ctx.session.get = async () => ({ model: { providerID: "modeltier", id: "standard" } })
     h.ctx.session.switchModel = async (a: any) => void switched.push(a.sessionID)
     return switched
   }
@@ -412,8 +426,8 @@ describe("server plugin", () => {
     release()
     await tick(150)
     expect(h.agents.find((a) => a.id === "w1")?.model).toEqual({
-      providerID: "p",
-      id: "tier-standard",
+      providerID: "modeltier",
+      id: "standard",
     })
     const regs = h.regs.filter((r) => r.name.startsWith("agent.transform"))
     expect(regs.length).toBeGreaterThanOrEqual(3)
@@ -464,7 +478,7 @@ describe("server plugin", () => {
     const h = makeCtx({ agents: ["worker"], projectFiles: markerProject })
     const dispose = await server.setup(h.ctx)
     markerSession(h)
-    const marker = { providerID: "p", id: "tier-standard" }
+    const marker = { providerID: "modeltier", id: "standard" }
     const guard = () => h.hooks.context?.({ sessionID: "s", model: marker })
     expect(guard).toThrow(/tier marker/)
     const pending = controlledList(h)
@@ -476,17 +490,20 @@ describe("server plugin", () => {
     // afterwards (deferred microtask), so the generation check cannot discard this snapshot.
     // The removed marker is kept out by the pre-request index (the "stale" set); the signature
     // guard is covered separately below (it is not what excludes the marker here).
-    h.editorHooks.onList = () => {
-      h.editorHooks.onList = undefined
+    h.editorHooks.onProviderTransform = () => {
+      h.editorHooks.onProviderTransform = undefined
       pending[0]?.([one, marker])
     }
     writeFileSync(
       join(root, "project", ".opencode", "modeltier.jsonc"),
       '{ "tiers": { "other": ["p/one"] } }',
     )
+    const providerReloads = h.reloads.provider
     h.emit({ type: "agent.updated" })
     await tick(50)
     expect(pending.length).toBeGreaterThanOrEqual(2) // change refresh is in flight, unresolved
+    expect(h.reloads.provider).toBeGreaterThan(providerReloads)
+    expect(h.providers.get("modeltier")?.models.map((model: any) => model.id)).toEqual(["other"])
     expect(guard).toThrow(/tier marker/)
     for (const resolve of pending.slice(1)) resolve([one])
     await Promise.allSettled([p1])
@@ -498,7 +515,7 @@ describe("server plugin", () => {
     await dispose()
   })
 
-  test("index signature guard: a snapshot taken under an older marker index is untrusted until the change refresh lands", async () => {
+  test("marker rejection and tier-* real models are independent of marker index freshness", async () => {
     const h = makeCtx({
       agents: ["worker"],
       models: [
@@ -508,9 +525,8 @@ describe("server plugin", () => {
       projectFiles: markerProject,
     })
     const dispose = await server.setup(h.ctx)
-    const real = () =>
-      h.hooks.context?.({ sessionID: "s", model: { providerID: "p", id: "tier-real" } })
-    expect(real).not.toThrow() // trusted: snapshot matches the live index
+    expectNormalModel(h, { providerID: "p", id: "tier-real" }) // trusted: snapshot matches the live index
+    expectMarkerBlocked(h, { providerID: "modeltier", id: "standard" })
     const pending = controlledList(h)
     // Markers change (tier added); the change-triggered refresh is started but held in flight.
     writeFileSync(
@@ -520,13 +536,15 @@ describe("server plugin", () => {
     h.emit({ type: "agent.updated" })
     await tick(50)
     expect(pending).toHaveLength(1)
-    expect(real).toThrow(/tier marker/) // old snapshot no longer matches the index: fail closed
+    expectNormalModel(h, { providerID: "p", id: "tier-real" }) // tier-* names remain normal models
+    expectMarkerBlocked(h, { providerID: "modeltier", id: "standard" })
     pending[0]?.([
       { providerID: "p", id: "one" },
       { providerID: "p", id: "tier-real" },
     ])
     await tick(50)
-    expect(real).not.toThrow() // the fresh snapshot restores trust
+    expectNormalModel(h, { providerID: "p", id: "tier-real" })
+    expectMarkerBlocked(h, { providerID: "modeltier", id: "standard" })
     await dispose()
   })
 
@@ -644,9 +662,9 @@ describe("server plugin", () => {
       },
     })
     const dispose = await server.setup(h.ctx)
-    expect(h.agents[0]?.model).toEqual({ providerID: "p", id: "tier-standard" })
+    expect(h.agents[0]?.model).toEqual({ providerID: "modeltier", id: "standard" })
     expect(() =>
-      h.hooks.context?.({ sessionID: "s", model: { providerID: "p", id: "tier-standard" } }),
+      h.hooks.context?.({ sessionID: "s", model: { providerID: "modeltier", id: "standard" } }),
     ).toThrow(/tier marker/)
     expect(() =>
       h.hooks.context?.({ sessionID: "s", model: { providerID: "p", id: "one" } }),
@@ -654,19 +672,20 @@ describe("server plugin", () => {
     await (dispose as () => Promise<void>)()
   })
 
-  test("a real model named tier-* is verified by the catalog snapshot, a stale marker is not", async () => {
+  test("a real tier-x model is normal, and modeltier models are never real", async () => {
     const h = makeCtx({
       models: [
         { providerID: "p", id: "one" },
-        { providerID: "p", id: "tier-real" },
+        { providerID: "p", id: "tier-x" },
+        { providerID: "modeltier", id: "standard" },
       ],
     })
     const dispose = await server.setup(h.ctx)
     expect(() =>
-      h.hooks.context?.({ sessionID: "s", model: { providerID: "p", id: "tier-real" } }),
+      h.hooks.context?.({ sessionID: "s", model: { providerID: "p", id: "tier-x" } }),
     ).not.toThrow()
     expect(() =>
-      h.hooks.context?.({ sessionID: "s", model: { providerID: "p", id: "tier-gone" } }),
+      h.hooks.context?.({ sessionID: "s", model: { providerID: "modeltier", id: "standard" } }),
     ).toThrow(/tier marker/)
     await (dispose as () => Promise<void>)()
   })
@@ -680,7 +699,7 @@ describe("server plugin", () => {
       },
     })
     const switched: any[] = []
-    h.ctx.session.get = async () => ({ model: { providerID: "p", id: "tier-standard" } })
+    h.ctx.session.get = async () => ({ model: { providerID: "modeltier", id: "standard" } })
     h.ctx.session.switchModel = async (a: any) => void switched.push(a.model)
     await server.setup(h.ctx)
     await h.hooks.prompt?.({ sessionID: "s1", prompt: { text: "hi" } })

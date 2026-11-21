@@ -80,7 +80,9 @@ def _load_config(env: dict[str, str]) -> dict:
     return config
 
 
-def _assert_fake_only_policy(config: dict) -> None:
+def _assert_fake_only_policy(
+    config: dict, extra_allowed: tuple[str, ...] = ()
+) -> None:
     policies = config.get("policies")
     if not isinstance(policies, list):
         raise AssertionError("config.policies must list the provider.use policy")
@@ -107,7 +109,7 @@ def _assert_fake_only_policy(config: dict) -> None:
         raise AssertionError('provider.use policy must deny "*" before any allow')
     if "fake" not in allows:
         raise AssertionError('provider.use policy must allow "fake"')
-    unexpected = sorted(set(allows) - {"fake"})
+    unexpected = sorted(set(allows) - {"fake", *extra_allowed})
     if unexpected:
         raise AssertionError(
             f"provider.use policy allows providers other than fake: {unexpected}"
@@ -137,8 +139,14 @@ def _assert_fake_only_policy(config: dict) -> None:
         raise AssertionError(f"fake provider baseURL must carry an explicit port: {base_url!r}")
 
 
-def assert_isolated(env: dict[str, str], root: Path) -> None:
-    """Raise ``AssertionError`` if a run escapes *root* or may use a real provider."""
+def assert_isolated(
+    env: dict[str, str], root: Path, extra_allowed_providers: tuple[str, ...] = ()
+) -> None:
+    """Raise ``AssertionError`` if a run escapes *root* or may use a real provider.
+
+    ``extra_allowed_providers`` is an explicit opt-in for plugin-owned providers that
+    only forward to the loopback fake provider (default: none).
+    """
     if not isinstance(env, dict):
         raise AssertionError("env must be a mapping")
     run_root = _resolved(root)
@@ -168,7 +176,7 @@ def assert_isolated(env: dict[str, str], root: Path) -> None:
             f"OPENCODE_CONFIG_DIR must be {expected_config_dir}, got {env['OPENCODE_CONFIG_DIR']!r}"
         )
 
-    _assert_fake_only_policy(_load_config(env))
+    _assert_fake_only_policy(_load_config(env), tuple(extra_allowed_providers))
 
 
 def find_processes_for_root(root: Path, timeout: float = 10.0) -> list[int]:

@@ -212,6 +212,8 @@ execution is cancelled (proposed default 5), and an editable draft may remain.
 
 ## 6. Main-agent selection
 
+> Marker registration here is superseded by [2026-11-21-modeltier-provider.md](../plans/2026-11-21-modeltier-provider.md): markers are now models of a plugin-owned `modeltier` provider.
+
 Use catalog-visible, plugin-owned tier marker models as launch tokens, not as
 real provider models. A marker expresses a tier or missing-selection state while
 the terminal composer prepares a new session. Resolve it to a concrete model

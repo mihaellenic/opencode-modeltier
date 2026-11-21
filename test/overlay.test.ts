@@ -26,8 +26,7 @@ function setup(decls: Record<string, AgentDecl | undefined>) {
   const readDecl = async (id: string) => decls[id]
   return { editor: { list: () => items }, items, logs, logger, readDecl }
 }
-const some = (...pairs: [string, string][]) =>
-  new Map<string, ModelRef>(pairs.map(([t, p]) => [t, markerRef(t, p)]))
+const some = (...tiers: string[]) => new Map<string, ModelRef>(tiers.map((t) => [t, markerRef(t)]))
 
 describe("applyAgentOverlay", () => {
   test("tier agent gets the registered marker", async () => {
@@ -35,17 +34,17 @@ describe("applyAgentOverlay", () => {
     await applyAgentOverlay(s.editor, {
       readDecl: s.readDecl,
       tiers: { fast: ["p/x"] },
-      markers: some(["fast", "p"]),
+      markers: some("fast"),
       logger: s.logger,
     })
-    expect(s.items[0].model).toEqual(markerRef("fast", "p"))
+    expect(s.items[0].model).toEqual(markerRef("fast"))
   })
   test("no-tier agent untouched", async () => {
     const s = setup({ a: { model: "p/m" }, b: undefined })
     await applyAgentOverlay(s.editor, {
       readDecl: s.readDecl,
       tiers: { fast: ["p/x"] },
-      markers: some(["fast", "p"]),
+      markers: some("fast"),
       logger: s.logger,
     })
     expect(s.items.map((i) => i.model)).toEqual([orig, orig])
@@ -56,7 +55,7 @@ describe("applyAgentOverlay", () => {
     const o = {
       readDecl: s.readDecl,
       tiers: { fast: ["p/x"] },
-      markers: some(["fast", "p"]),
+      markers: some("fast"),
       logger: s.logger,
     }
     await applyAgentOverlay(s.editor, o)
@@ -74,7 +73,7 @@ describe("applyAgentOverlay", () => {
       await applyAgentOverlay(s.editor, {
         readDecl: s.readDecl,
         tiers,
-        markers: some(["fast", "p"]),
+        markers: some("fast"),
         logger: s.logger,
       })
       expect(s.items[0].model).toEqual(orig)
@@ -99,7 +98,7 @@ describe("applyAgentOverlay", () => {
         throw new Error("boom")
       },
       tiers: { fast: ["p/x"] },
-      markers: some(["fast", "p"]),
+      markers: some("fast"),
       logger: s.logger,
     })
     expect(s.items[0].model).toEqual(orig)
@@ -114,21 +113,21 @@ describe("sync overlay", () => {
     const r = applyResolvedOverlay(s.editor, {
       decls,
       tiers: { fast: ["p/x"] },
-      markers: some(["fast", "p"]),
+      markers: some("fast"),
       logger: s.logger,
     })
     expect(r).toBeUndefined()
-    expect(s.items[0].model).toEqual(markerRef("fast", "p"))
+    expect(s.items[0].model).toEqual(markerRef("fast"))
     expect(s.items[1].model).toEqual(orig)
   })
 })
 
 type AgentEditor = Parameters<Parameters<Plugin.Context["agent"]["transform"]>[0]>[0]
-type ModelEditor = Parameters<Parameters<Plugin.Context["model"]["transform"]>[0]>[0]
+type ProviderEditor = Parameters<Parameters<Plugin.Context["provider"]["transform"]>[0]>[0]
 test("overlay functions accept the installed host editor types", () => {
-  const check = (e: AgentEditor, m: ModelEditor) => {
+  const check = (e: AgentEditor, p: ProviderEditor) => {
     applyResolvedOverlay(e, { decls: new Map(), tiers: {}, markers: new Map(), logger: () => {} })
-    return m.list("x").length
+    return p.list().length
   }
   expect(typeof check).toBe("function")
 })
@@ -136,35 +135,47 @@ test("overlay functions accept the installed host editor types", () => {
 // ---- fake host with a real-ish lifecycle: callbacks may be deferred and rerun on reload ----
 
 type Cb<E> = (e: E) => void
+type ProviderSeed = { name?: string; models?: string[] }
+type ProviderRecord = {
+  provider: { id: string; name: string }
+  models: Map<string, { id: string; providerID: string }>
+}
 function fakeHost(o: {
   agents: string[]
-  providers: Record<string, string[]> // active providers -> real model ids
+  providers: Record<string, ProviderSeed> // pre-existing provider records, seeded once
   eager?: boolean // run a transform callback synchronously at registration
   listFails?: boolean
 }) {
-  const modelCbs = new Set<Cb<any>>()
   const agentCbs = new Set<Cb<any>>()
-  const registry = new Map<string, any>()
+  const providerCbs = new Set<Cb<any>>()
+  const registry = new Map<string, ProviderRecord>()
+  for (const [id, seed] of Object.entries(o.providers))
+    registry.set(id, {
+      provider: { id, name: seed.name ?? id },
+      models: new Map((seed.models ?? []).map((m) => [m, { id: m, providerID: id }])),
+    })
   let agentOut: any[] = []
   let agentReloads = 0
-  let modelReloads = 0
   let agentRegs = 0
-  const runModels = () => {
-    registry.clear()
-    for (const [p, ids] of Object.entries(o.providers))
-      for (const id of ids) registry.set(`${p}/${id}`, { id, providerID: p, name: id })
-    const editor = {
-      list: (p?: string) =>
-        [...registry.values()].filter((m) => p === undefined || m.providerID === p),
-      get: (p: string, id: string) => registry.get(`${p}/${id}`),
-      update(p: string, id: string, up: (m: any) => void) {
-        if (!(p in o.providers)) return // cannot create an unavailable provider
-        const m = registry.get(`${p}/${id}`) ?? { id, providerID: p }
-        up(m)
-        registry.set(`${p}/${id}`, m)
-      },
-    }
-    for (const cb of [...modelCbs]) cb(editor)
+  let providerReloads = 0
+  let providerRegs = 0
+  let providerLists = 0
+
+  const providerEditor = {
+    list: () => [...registry.values()],
+    get: (id: string) => registry.get(id),
+    add({ info, models }: { info: { id: string }; models: { modelID: string; name?: string }[] }) {
+      registry.set(info.id, {
+        provider: info as ProviderRecord["provider"],
+        models: new Map(
+          models.map((m) => [m.modelID, { id: m.modelID, providerID: info.id, name: m.name }]),
+        ),
+      })
+    },
+    remove: (id: string) => void registry.delete(id),
+  }
+  const runProviders = () => {
+    for (const cb of [...providerCbs]) cb(providerEditor)
   }
   const runAgents = () => {
     agentOut = o.agents.map((id) => ({ id, model: { ...orig } }))
@@ -172,15 +183,21 @@ function fakeHost(o: {
     for (const cb of [...agentCbs]) cb(editor)
   }
   const ctx = {
-    model: {
+    provider: {
       async transform(cb: Cb<any>) {
-        modelCbs.add(cb)
-        if (o.eager) runModels()
-        return { dispose: async () => void modelCbs.delete(cb) }
+        providerRegs++
+        providerCbs.add(cb)
+        if (o.eager) runProviders()
+        return { dispose: async () => void providerCbs.delete(cb) }
       },
       async reload() {
-        modelReloads++
-        runModels()
+        providerReloads++
+        runProviders()
+      },
+      // Host 2.3.x runs provider transforms only on catalog reads; here reload already ran them.
+      async list() {
+        providerLists++
+        return { data: [...registry.values()] }
       },
     },
     agent: {
@@ -203,105 +220,187 @@ function fakeHost(o: {
   return {
     ctx: ctx as never,
     registry,
+    // Registered model ids of a provider record, sorted; [] when the record does not exist.
+    modelsOf: (id: string) => [...(registry.get(id)?.models.keys() ?? [])].sort(),
     agentModels: () => Object.fromEntries(agentOut.map((a) => [a.id, a.model])),
     counts: () => ({
       agentReloads,
-      modelReloads,
       agentRegs,
       agentCbs: agentCbs.size,
-      modelCbs: modelCbs.size,
+      providerReloads,
+      providerRegs,
+      providerCbs: providerCbs.size,
+      providerLists,
     }),
-    runModels,
+    runProviders,
     runAgents,
   }
 }
 
 describe("registerMarkers lifecycle", () => {
-  test("registers under the first pool provider; dispose removes and clears the index", async () => {
-    const { logger } = makeLogger()
-    const h = fakeHost({ agents: [], providers: { a: ["m"], b: ["n"] }, eager: true })
-    const reg = await registerMarkers(h.ctx, { fast: ["a/x", "b/y"], slow: ["b/z"] }, { logger })
-    expect([...reg.index().keys()].sort()).toEqual(["a/tier-fast", "b/tier-slow"])
-    expect(h.registry.has("a/tier-fast")).toBe(true)
-    expect(reg.markers().get("fast")).toEqual(markerRef("fast", "a"))
-    await reg.dispose()
-    expect(reg.index().size).toBe(0)
-    expect(h.counts().modelCbs).toBe(0)
-  })
-  test("deferred callback: registration triggers a reload so markers exist when it returns", async () => {
-    const { logger } = makeLogger()
-    const h = fakeHost({ agents: [], providers: { a: ["m"] } })
-    const reg = await registerMarkers(h.ctx, { fast: ["a/x"] }, { logger })
-    expect(reg.index().get("a/tier-fast")).toBe("fast")
-    expect(h.counts().modelReloads).toBe(1)
-  })
-  test("inactive first provider falls through to the next active one", async () => {
-    const { logger, logs } = makeLogger()
-    const h = fakeHost({ agents: [], providers: { b: ["n"] }, eager: true })
-    const reg = await registerMarkers(h.ctx, { fast: ["off/x", "b/y"] }, { logger })
-    expect(reg.markers().get("fast")).toEqual(markerRef("fast", "b"))
-    expect(h.registry.has("off/tier-fast")).toBe(false)
-    expect(events(logs)).toContain("marker_provider_inactive")
-  })
-  test("no active provider: no marker, tier reported unavailable", async () => {
-    const { logger, logs } = makeLogger()
-    const h = fakeHost({ agents: [], providers: {}, eager: true })
-    const reg = await registerMarkers(h.ctx, { fast: ["off/x"] }, { logger })
-    expect(reg.markers().size).toBe(0)
-    expect(reg.index().size).toBe(0)
-    expect(events(logs)).toContain("marker_unavailable")
-  })
-  test("never overwrites an existing real model; it stays a normal model", async () => {
-    const { logger, logs } = makeLogger()
-    const h = fakeHost({ agents: [], providers: { a: ["tier-fast"], b: ["n"] }, eager: true })
-    const reg = await registerMarkers(h.ctx, { fast: ["a/x", "b/y"] }, { logger })
-    expect(h.registry.get("a/tier-fast").name).toBe("tier-fast") // untouched
-    expect(reg.markers().get("fast")).toEqual(markerRef("fast", "b"))
-    expect(parseMarker({ providerID: "a", id: "tier-fast" }, reg.index())).toBeUndefined()
-    expect(events(logs)).toContain("marker_collision")
-  })
-  test("collision with every candidate provider leaves the tier unavailable", async () => {
-    const { logger } = makeLogger()
-    const h = fakeHost({ agents: [], providers: { a: ["tier-fast"] }, eager: true })
-    const reg = await registerMarkers(h.ctx, { fast: ["a/x"] }, { logger })
-    expect(reg.markers().size).toBe(0)
-    expect(h.registry.get("a/tier-fast").name).toBe("tier-fast")
-  })
-  test("other models sharing the prefix are not markers", async () => {
+  test("registers a marker for every non-empty tier under the modeltier provider; dispose clears", async () => {
     const { logger } = makeLogger()
     const h = fakeHost({
       agents: [],
-      providers: { a: ["tier-other", "tier-fast-v2"] },
+      providers: { a: { models: ["m"] }, b: { models: ["n"] } },
+      eager: true,
+    })
+    const reg = await registerMarkers(h.ctx, { fast: ["a/x", "b/y"], slow: ["b/z"] }, { logger })
+    expect([...reg.index().keys()].sort()).toEqual(["modeltier/fast", "modeltier/slow"])
+    expect(reg.markers().get("fast")).toEqual(markerRef("fast"))
+    expect(reg.markers().get("slow")).toEqual(markerRef("slow"))
+    const marker = h.registry.get("modeltier")
+    expect(marker?.provider.name).toBe("ModelTier")
+    expect(h.modelsOf("modeltier")).toEqual(["fast", "slow"])
+    expect(marker?.models.get("fast")?.providerID).toBe("modeltier")
+    // the real providers keep only their own models; an applied registration needs no catalog read
+    expect(h.modelsOf("a")).toEqual(["m"])
+    expect(h.counts().providerLists).toBe(0)
+    await reg.dispose()
+    expect(reg.markers().size).toBe(0)
+    expect(reg.index().size).toBe(0)
+    expect(h.counts().providerCbs).toBe(0)
+  })
+  test("model names are prettified tier names; the provider keeps the ModelTier name", async () => {
+    const { logger } = makeLogger()
+    const h = fakeHost({ agents: [], providers: {}, eager: true })
+    await registerMarkers(
+      h.ctx,
+      { "low-cost": ["a/x"], standard: ["a/x"], frontier: ["a/x"], lowCost: ["a/x"] },
+      { logger },
+    )
+    const m = h.registry.get("modeltier")
+    expect(m?.provider.name).toBe("ModelTier")
+    expect(
+      ["low-cost", "standard", "frontier", "lowCost"].map(
+        (t) => (m?.models.get(t) as { name?: string } | undefined)?.name,
+      ),
+    ).toEqual(["Low-Cost", "Standard", "Frontier", "Low-Cost"])
+  })
+  test("markers exist for every non-empty tier; an empty pool gets none and warns", async () => {
+    const { logger, logs } = makeLogger()
+    const h = fakeHost({ agents: [], providers: { a: { models: ["m"] } }, eager: true })
+    const reg = await registerMarkers(h.ctx, { fast: [], slow: ["a/x"] }, { logger })
+    expect([...reg.index().keys()]).toEqual(["modeltier/slow"])
+    expect(reg.markers().has("fast")).toBe(false)
+    expect(h.registry.get("modeltier")?.models.has("fast")).toBe(false)
+    const warn = logs.find((l) => l.event === "marker_unavailable")
+    expect(warn?.data.tier).toBe("fast")
+  })
+  test("all pools empty: nothing registered, tier reported unavailable", async () => {
+    const { logger, logs } = makeLogger()
+    const h = fakeHost({ agents: [], providers: {}, eager: true })
+    const reg = await registerMarkers(h.ctx, { fast: [] }, { logger })
+    expect(reg.markers().size).toBe(0)
+    expect(reg.index().size).toBe(0)
+    expect(h.registry.has("modeltier")).toBe(false)
+    expect(events(logs)).toContain("marker_unavailable")
+  })
+  test("a foreign modeltier provider collides: nothing registered, provider untouched", async () => {
+    const { logger, logs } = makeLogger()
+    const h = fakeHost({
+      agents: [],
+      providers: { modeltier: { name: "Someone Else", models: ["x"] } },
       eager: true,
     })
     const reg = await registerMarkers(h.ctx, { fast: ["a/x"] }, { logger })
-    expect([...reg.index().keys()]).toEqual(["a/tier-fast"])
-    expect(parseMarker({ providerID: "a", id: "tier-other" }, reg.index())).toBeUndefined()
-    expect(parseMarker({ providerID: "a", id: "tier-fast-v2" }, reg.index())).toBeUndefined()
+    expect(reg.markers().size).toBe(0)
+    expect(reg.index().size).toBe(0)
+    expect(h.registry.get("modeltier")?.provider.name).toBe("Someone Else")
+    expect(h.modelsOf("modeltier")).toEqual(["x"])
+    expect(events(logs)).toContain("marker_provider_collision")
+    // warnOnce: a later reload neither repeats the warning nor registers anything
+    await reg.refresh()
+    expect(logs.filter((l) => l.event === "marker_provider_collision")).toHaveLength(1)
+    expect(reg.index().size).toBe(0)
   })
-  test("reload reruns idempotently and does not treat its own marker as a collision", async () => {
+  test("deferred host: registration triggers a reload so markers exist when it returns", async () => {
     const { logger, logs } = makeLogger()
-    const h = fakeHost({ agents: [], providers: { a: ["m"] }, eager: true })
+    const h = fakeHost({ agents: [], providers: { a: { models: ["m"] } } })
     const reg = await registerMarkers(h.ctx, { fast: ["a/x"] }, { logger })
-    h.runModels()
-    h.runModels()
-    expect(reg.index().get("a/tier-fast")).toBe("fast")
-    expect(events(logs)).not.toContain("marker_collision")
+    expect(reg.index().get("modeltier/fast")).toBe("fast")
+    expect(h.counts().providerReloads).toBe(1)
+    expect(h.counts().providerLists).toBe(0)
+    expect(events(logs)).not.toContain("marker_registration_not_applied")
+  })
+  test("pool providers are irrelevant now: the marker registers without any pool provider", async () => {
+    const { logger, logs } = makeLogger()
+    const h = fakeHost({ agents: [], providers: {}, eager: true })
+    const reg = await registerMarkers(h.ctx, { fast: ["off/x"] }, { logger })
+    expect(reg.markers().get("fast")).toEqual(markerRef("fast"))
+    expect(reg.index().get("modeltier/fast")).toBe("fast")
+    expect(events(logs)).not.toContain("marker_unavailable")
+  })
+  test("only registered ids parse as markers; lookalike models do not", async () => {
+    const { logger } = makeLogger()
+    const h = fakeHost({
+      agents: [],
+      providers: { a: { models: ["tier-fast", "tier-fast-v2"] } },
+      eager: true,
+    })
+    const reg = await registerMarkers(h.ctx, { fast: ["a/x"] }, { logger })
+    expect([...reg.index().keys()]).toEqual(["modeltier/fast"])
+    expect(parseMarker(markerRef("fast"), reg.index())).toBe("fast")
+    expect(parseMarker({ providerID: "modeltier", id: "fast-v2" }, reg.index())).toBeUndefined()
+    expect(parseMarker({ providerID: "modeltier", id: "tier-fast" }, reg.index())).toBeUndefined()
+    expect(parseMarker({ providerID: "a", id: "tier-fast" }, reg.index())).toBeUndefined()
+  })
+  test("reload reruns idempotently and does not treat our own provider as a collision", async () => {
+    const { logger, logs } = makeLogger()
+    const h = fakeHost({ agents: [], providers: { a: { models: ["m"] } }, eager: true })
+    const reg = await registerMarkers(h.ctx, { fast: ["a/x"] }, { logger })
+    h.runProviders()
+    h.runProviders()
+    expect(reg.index().get("modeltier/fast")).toBe("fast")
+    expect(h.registry.get("modeltier")?.provider.name).toBe("ModelTier")
+    expect(h.modelsOf("modeltier")).toEqual(["fast"])
+    expect(events(logs)).not.toContain("marker_provider_collision")
   })
   test("setTiers re-registers, reports changes, and drops removed tiers", async () => {
     const { logger } = makeLogger()
-    const h = fakeHost({ agents: [], providers: { a: ["m"] }, eager: true })
+    const h = fakeHost({ agents: [], providers: { a: { models: ["m"] } }, eager: true })
     let changes = 0
     const reg = await registerMarkers(
       h.ctx,
       { fast: ["a/x"] },
       { logger, onChange: () => void changes++ },
     )
+    expect(changes).toBe(0) // the first run only establishes the signature
     await reg.setTiers({ slow: ["a/y"] })
-    await Promise.resolve()
-    expect([...reg.index().keys()]).toEqual(["a/tier-slow"])
-    expect(h.registry.has("a/tier-fast")).toBe(false)
+    await new Promise((r) => setTimeout(r, 0))
+    expect([...reg.index().keys()]).toEqual(["modeltier/slow"])
+    expect(h.modelsOf("modeltier")).toEqual(["slow"])
     expect(changes).toBe(1)
+  })
+  test("refresh and an unchanged tier set keep the signature: onChange does not fire", async () => {
+    const { logger } = makeLogger()
+    const h = fakeHost({ agents: [], providers: { a: { models: ["m"] } }, eager: true })
+    let changes = 0
+    const reg = await registerMarkers(
+      h.ctx,
+      { fast: ["a/x"] },
+      { logger, onChange: () => void changes++ },
+    )
+    await reg.refresh()
+    await reg.setTiers({ fast: ["a/x"] }) // same signature, fresh object
+    await new Promise((r) => setTimeout(r, 0))
+    expect(changes).toBe(0)
+    expect(h.counts().providerReloads).toBe(2)
+    expect(reg.index().get("modeltier/fast")).toBe("fast")
+  })
+  test("dispose is idempotent and later refresh/setTiers are no-ops", async () => {
+    const { logger } = makeLogger()
+    const h = fakeHost({ agents: [], providers: { a: { models: ["m"] } }, eager: true })
+    const reg = await registerMarkers(h.ctx, { fast: ["a/x"] }, { logger })
+    await reg.dispose()
+    await reg.dispose()
+    expect(reg.markers().size).toBe(0)
+    expect(reg.index().size).toBe(0)
+    expect(h.counts().providerCbs).toBe(0)
+    const before = h.counts().providerReloads
+    await reg.refresh()
+    await reg.setTiers({ slow: ["a/z"] })
+    expect(h.counts().providerReloads).toBe(before)
   })
 })
 
@@ -310,14 +409,14 @@ describe("registerAgentOverlay lifecycle", () => {
   const base = () => ({
     readDecl: async (id: string) => decls[id],
     tiers: { fast: ["p/x"] },
-    markers: () => some(["fast", "p"]),
+    markers: () => some("fast"),
   })
 
   test("eager host: decls are pre-read via list(); one registration, no probe", async () => {
     const { logger } = makeLogger()
     const h = fakeHost({ agents: ["a", "b"], providers: {}, eager: true })
     const ov = await registerAgentOverlay(h.ctx, { ...base(), logger })
-    expect(h.agentModels()).toEqual({ a: markerRef("fast", "p"), b: orig })
+    expect(h.agentModels()).toEqual({ a: markerRef("fast"), b: orig })
     expect(h.counts().agentRegs).toBe(1)
     await ov.dispose()
     expect(h.counts().agentCbs).toBe(0)
@@ -327,7 +426,7 @@ describe("registerAgentOverlay lifecycle", () => {
     const h = fakeHost({ agents: ["a", "b"], providers: {} })
     const ov = await registerAgentOverlay(h.ctx, { ...base(), logger })
     // registration made sure the overlay is applied (one reload), without any probe
-    expect(h.agentModels()).toEqual({ a: markerRef("fast", "p"), b: orig })
+    expect(h.agentModels()).toEqual({ a: markerRef("fast"), b: orig })
     expect(h.counts().agentRegs).toBe(1)
     await ov.dispose()
   })
@@ -340,11 +439,11 @@ describe("registerAgentOverlay lifecycle", () => {
     const ov = await registerAgentOverlay(h.ctx, {
       readDecl: async (id) => d[id],
       tiers: { fast: ["p/x"] },
-      markers: () => some(["fast", "p"]),
+      markers: () => some("fast"),
       logger,
     })
     await ov.refresh({ reread: false }) // drains pending sync
-    expect(h.agentModels()).toEqual({ a: markerRef("fast", "p"), late: markerRef("fast", "p") })
+    expect(h.agentModels()).toEqual({ a: markerRef("fast"), late: markerRef("fast") })
   })
   test("list() failure is logged and the callback still discovers agents", async () => {
     const { logger, logs } = makeLogger()
@@ -352,7 +451,7 @@ describe("registerAgentOverlay lifecycle", () => {
     const ov = await registerAgentOverlay(h.ctx, { ...base(), logger })
     await ov.refresh({ reread: false })
     expect(events(logs)).toContain("agent_list_failed")
-    expect(h.agentModels().a).toEqual(markerRef("fast", "p"))
+    expect(h.agentModels().a).toEqual(markerRef("fast"))
   })
   test("refresh({reread:true}) picks up changed declarations", async () => {
     const { logger } = makeLogger()
@@ -361,7 +460,7 @@ describe("registerAgentOverlay lifecycle", () => {
     const ov = await registerAgentOverlay(h.ctx, {
       readDecl: async (id) => d[id],
       tiers: { fast: ["p/x"] },
-      markers: () => some(["fast", "p"]),
+      markers: () => some("fast"),
       logger,
     })
     d.a = {}
@@ -378,13 +477,13 @@ describe("registerAgentOverlay lifecycle", () => {
         return { tier: "fast" }
       },
       tiers: { fast: ["p/x"] },
-      markers: () => some(["fast", "p"]),
+      markers: () => some("fast"),
       logger,
     })
-    expect(h.agentModels().a).toEqual(markerRef("fast", "p"))
+    expect(h.agentModels().a).toEqual(markerRef("fast"))
     fail = true
     await ov.refresh({ reread: true })
-    expect(h.agentModels().a).toEqual(markerRef("fast", "p"))
+    expect(h.agentModels().a).toEqual(markerRef("fast"))
     const log = logs.find((l) => l.event === "agent_decl_unreadable")
     expect(log?.data.preserved).toBe(true)
   })
@@ -395,7 +494,7 @@ describe("registerAgentOverlay lifecycle", () => {
     const ov = await registerAgentOverlay(h.ctx, {
       readDecl: async () => (present ? { tier: "fast" } : undefined),
       tiers: { fast: ["p/x"] },
-      markers: () => some(["fast", "p"]),
+      markers: () => some("fast"),
       logger,
     })
     present = false
@@ -419,10 +518,10 @@ describe("registerAgentOverlay lifecycle", () => {
         readDecl: (agentID) =>
           readAgentDecl({ agentID, projectDir: project, globalDir: join(root, "g"), logger }),
         tiers: { fast: ["p/x"] },
-        markers: () => some(["fast", "p"]),
+        markers: () => some("fast"),
         logger,
       })
-      expect(h.agentModels().a).toEqual(markerRef("fast", "p"))
+      expect(h.agentModels().a).toEqual(markerRef("fast"))
       await writeFile(file, "---\nmodelTier: 5\n---\n")
       await ov.refresh({ reread: true })
       expect(h.agentModels().a).toEqual(orig)
@@ -442,9 +541,9 @@ describe("registerAgentOverlay lifecycle", () => {
       logger,
     })
     expect(h.agentModels().a).toEqual(orig) // marker not registered yet
-    markers = some(["fast", "p"])
+    markers = some("fast")
     await ov.refresh({ reread: false })
-    expect(h.agentModels().a).toEqual(markerRef("fast", "p"))
+    expect(h.agentModels().a).toEqual(markerRef("fast"))
     await ov.setTiers({})
     expect(h.agentModels().a).toEqual(orig)
   })
@@ -466,7 +565,7 @@ describe("registerAgentOverlay lifecycle", () => {
         throw new Error("boom")
       },
       tiers: { fast: ["p/x"] },
-      markers: () => some(["fast", "p"]),
+      markers: () => some("fast"),
       logger,
     })
     expect(h.agentModels().a).toEqual(orig)

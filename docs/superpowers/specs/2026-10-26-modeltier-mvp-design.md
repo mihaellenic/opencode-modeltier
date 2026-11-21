@@ -95,6 +95,8 @@ Web/desktop untested.
 
 ## 5. Approach
 
+> Marker registration (items 2 and 3, the picker limitation in §7 and "Marker registration" in §11) is superseded by [2026-11-21-modeltier-provider.md](../plans/2026-11-21-modeltier-provider.md): markers are now models of a plugin-owned `modeltier` provider.
+
 One sensible approach (alternatives ruled out: a prompt hook without a marker
 cannot attribute a tier to an agent because the TUI resolves the model first;
 core changes are prohibited). Server-only plugin, because no TUI companion is

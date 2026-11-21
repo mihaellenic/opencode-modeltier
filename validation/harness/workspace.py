@@ -162,6 +162,7 @@ class Workspace:
         self._server_out = None
         self._server_err = None
         self._processes: list[subprocess.Popen] = []
+        self.extra_allowed_providers: tuple[str, ...] = ()
 
     @classmethod
     def create(
@@ -170,6 +171,7 @@ class Workspace:
         models: list[str],
         published: list[str] | None = None,
         config: dict | None = None,
+        extra_allowed_providers: tuple[str, ...] = (),
     ) -> "Workspace":
         if not label or not all(c.isalnum() or c in "._-" for c in label):
             raise ValueError(f"invalid workspace label: {label!r}")
@@ -227,8 +229,9 @@ class Workspace:
         workspace.config_path = config_root / "opencode" / "opencode.json"
         workspace.published = set(published if published is not None else models)
         workspace.env = env
+        workspace.extra_allowed_providers = tuple(extra_allowed_providers)
         try:
-            assert_isolated(env, root)
+            assert_isolated(env, root, extra_allowed_providers)
         except BaseException:
             shutil.rmtree(root, ignore_errors=True)
             raise
@@ -238,7 +241,7 @@ class Workspace:
     def start_server(self) -> str:
         if self._server is not None:
             return self.url
-        assert_isolated(self.env, self.root)
+        assert_isolated(self.env, self.root, self.extra_allowed_providers)
         port = _reserve_loopback_port()
         server_out = (self.logs / "server.stdout.log").open("wb")
         server_err = (self.logs / "server.stderr.log").open("wb")
@@ -318,7 +321,7 @@ class Workspace:
     def run(
         self, args: list[str], timeout: int = 45
     ) -> subprocess.CompletedProcess[str]:
-        assert_isolated(self.env, self.root)
+        assert_isolated(self.env, self.root, self.extra_allowed_providers)
         command = ["opencode", *args]
         process = subprocess.Popen(
             command,
@@ -345,7 +348,7 @@ class Workspace:
     def api(self, method: str, path: str, body: dict | None = None) -> dict:
         if not self.url:
             raise RuntimeError("start_server() must be called before api()")
-        assert_isolated(self.env, self.root)
+        assert_isolated(self.env, self.root, self.extra_allowed_providers)
         if not path.startswith("/"):
             raise ValueError("API path must start with '/'")
         data = None

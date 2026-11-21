@@ -208,9 +208,12 @@ export function assertIsolated(env: Record<string, string>, root: string): void 
   const use = (config.policies ?? []).filter((p) => p.action === "provider.use")
   if (!use.some((p) => p.resource === "*" && p.effect === "deny"))
     throw new Error("provider.use must deny *")
-  const allowed = use.filter((p) => p.effect === "allow").map((p) => p.resource)
-  if (allowed.length !== 1 || allowed[0] !== "fake")
-    throw new Error(`only fake may be allowed: ${allowed}`)
+  const allowed = use
+    .filter((p) => p.effect === "allow")
+    .map((p) => p.resource)
+    .sort()
+  if (allowed.join() !== "fake,modeltier")
+    throw new Error(`only fake and modeltier may be allowed: ${allowed}`)
   if (Object.keys(config.providers ?? {}).join() !== "fake")
     throw new Error("only the fake provider may be declared")
   const base = new URL(config.providers?.fake?.settings?.baseURL ?? "http://invalid")
@@ -425,6 +428,7 @@ async function buildWorkspace(
     policies: [
       { action: "provider.use", resource: "*", effect: "deny" },
       { action: "provider.use", resource: "fake", effect: "allow" },
+      { action: "provider.use", resource: "modeltier", effect: "allow" },
     ],
     providers: {
       fake: {

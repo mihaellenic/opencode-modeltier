@@ -165,7 +165,9 @@ is used.
 A `selection` is written for each successful initial tier selection (it is not a request count; see
 Manual testing). Fallbacks, warnings and exhaustion are also written, as JSON lines to
 `$XDG_STATE_HOME/opencode/modeltier.log`, otherwise `~/.local/state/opencode/modeltier.log`.
-Undefined tiers, invalid tier files and large pools are reported there only.
+Undefined tiers, invalid tier files and large pools are reported there only. A `modeltier`
+provider id owned by something else is logged as `marker_provider_collision` (the earlier
+`marker_collision` and `marker_provider_inactive` events no longer exist).
 
 ## Security and trust
 
@@ -204,22 +206,27 @@ The Linux container run is a local, manual validation, not CI. Only the terminal
 
 - Tested on OpenCode 2.1.4 (pinned) and 2.2.0 (observed) only. "All V2 TUI versions" is an
   assumption.
-- **Marker models.** OpenCode cannot create a plugin-owned provider, so the plugin registers a
-  marker model with the reserved id `tier-<name>` under the provider of the first pool entry whose
-  provider is active (for example `anthropic/tier-standard`). Tier agents point at this marker and
-  the plugin replaces it with a real pool member before any request. Consequences:
-  - Markers may appear in the model picker. A deliberate picker choice cannot be told from a
-    remembered default on a new session, so choosing a marker means "use the tier".
-  - A real model that already has the id `tier-<name>` under that provider is never overwritten:
-    the collision is logged (`marker_collision`) and the plugin tries the next provider in the
-    pool. If none qualifies the tier has no marker and its agents keep native resolution.
-    Do not give real models ids starting with `tier-`.
+- **Marker models.** The plugin registers a provider `modeltier` (shown as **ModelTier** in the
+  picker) through `ctx.provider.transform`, with one marker model per tier (`modeltier/standard`,
+  `modeltier/lowCost`). A tier has a marker iff its pool is non-empty. Tier agents point at the
+  marker and the plugin replaces it with a real pool member on the session's first prompt, before
+  dispatch. Consequences:
+  - Markers appear in the model picker under ModelTier. A deliberate picker choice cannot be told
+    from a remembered default on a new session, so choosing a marker means "use the tier".
+  - **`provider.use` policy.** If you run a deny-by-default `provider.use` policy, allow
+    `modeltier`, otherwise the markers are not usable.
+  - **Provider id collision.** If another provider with id `modeltier` that is not this plugin's
+    exists, the plugin registers no markers and logs `marker_provider_collision`. Tiers are then
+    unavailable through the picker; agents are left untouched and keep native resolution.
+  - **Breaking: old markers.** Sessions persisted with `<provider>/tier-<name>` markers (for
+    example `anthropic/tier-standard`) are no longer recognised as markers. Start a new session.
   - **Marker guard.** A marker must never reach a provider. The plugin refuses dispatch of any
-    registered marker, of any stale `tier-*` id that is not a verified real model, and of the
-    legacy `modeltier` provider, on the context, compaction, generate and model-request hooks.
+    model under provider `modeltier` on the context, compaction, generate and model-request hooks.
     The refused request fails with `ModelTier: tier marker ... cannot be used as a model; start a
     new session or choose a concrete model`. Title generation on a marker session is answered with
     a placeholder. Failing closed was chosen over silently rerouting.
+  - Validated on host OpenCode 2.3.2 in the standalone TUI (tmux) with a fake provider only;
+    evidence in `validation/results/evidence/standalone-tmux-picker.json` and `standalone-tmux-agent.json`. No real provider was used.
 - **Subagent child association is key-based.** OpenCode exposes no id linking a `subagent` tool
   call to the child session it creates, so the plugin matches a child to its tier selection by
   (parent session, agent, prompt text). Identical keys cannot be told apart, so ambiguous cases

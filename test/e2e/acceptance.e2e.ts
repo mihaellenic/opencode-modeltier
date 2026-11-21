@@ -246,7 +246,8 @@ describe("ModelTier acceptance (real host, fake provider)", () => {
     const registry = (await ws.api("GET", "/api/model")).data.map(
       (m: any) => `${m.providerID}/${m.id}`,
     )
-    expect(registry).toContain("fake/tier-standard")
+    expect(registry).toContain("modeltier/standard")
+    expect(registry.filter((id: string) => id.startsWith("fake/tier-"))).toEqual([])
     // the one initial binding is logged once, with the marker source and the full pool
     const sel = selections(ws)
     expect(sel).toHaveLength(1)
@@ -527,22 +528,22 @@ describe("marker guards (real host)", () => {
     throw new Error("compaction did not settle")
   }
 
-  test("compaction on a registered marker is refused by the plugin and never dispatched", async () => {
+  test("compaction on a registered marker is refused and never dispatched", async () => {
     const env = await fixture()
     const { fake, ws } = env
-    const id = await sessionOn(env, { providerID: "fake", id: "tier-standard" })
+    const id = await sessionOn(env, { providerID: "modeltier", id: "standard" })
     const before = fake.requests.length
     const c = await compactionOutcome(ws, id)
     expect(c.status).toBe("failed")
-    // The full plugin error, raised from the built plugin file (stack frame), not a host message.
-    expect(c.error.message).toStartWith(
-      "Error: ModelTier: tier marker fake/tier-standard cannot be used as a model; start a new session or choose a concrete model\n",
+    // Host 2.3.x initializes the (route-less) marker model before the plugin hook runs and
+    // refuses it itself; older hosts reach the plugin guard. Either way nothing is dispatched.
+    expect(c.error.message).toMatch(
+      /ModelTier: tier marker modeltier\/standard cannot be used as a model|Cannot initialize modeltier\/standard/,
     )
-    expect(c.error.message).toContain("plugins/modeltier/server.js")
     expect(fake.requests.length).toBe(before)
   })
 
-  test("generate on a registered marker is refused (500) and never dispatched; a real model succeeds", async () => {
+  test("generate on a registered marker is refused and never dispatched; a real model succeeds", async () => {
     const env = await fixture()
     const { fake, ws } = env
     // Control: the same endpoint works on a real model, so the refusal below is model-specific.
@@ -551,12 +552,11 @@ describe("marker guards (real host)", () => {
     await ws.api("POST", `/api/session/${real}/generate`, { prompt: "x" })
     expect(models(fake.requests.slice(beforeReal))).toEqual(["m-b"])
 
-    const id = await sessionOn(env, { providerID: "fake", id: "tier-standard" })
+    const id = await sessionOn(env, { providerID: "modeltier", id: "standard" })
     const before = fake.requests.length
-    // The host reports a plugin hook failure as a bare 500 (no body), distinct from the 503
-    // "Model unavailable" it returns for an unregistered id (next test).
+    // A plugin hook failure is a bare 500; host 2.3.x refuses the route-less marker itself (503).
     await expect(ws.api("POST", `/api/session/${id}/generate`, { prompt: "x" })).rejects.toThrow(
-      /generate -> 500: $/,
+      /generate -> (500: $|503: .*Cannot initialize modeltier\/standard)/,
     )
     expect(fake.requests.length).toBe(before)
   })
@@ -564,7 +564,7 @@ describe("marker guards (real host)", () => {
   test("a stale (unregistered) reserved id is refused by the host and never dispatched", async () => {
     const env = await fixture()
     const { fake, ws } = env
-    const id = await sessionOn(env, { providerID: "fake", id: "tier-gone" })
+    const id = await sessionOn(env, { providerID: "modeltier", id: "gone" })
     const before = fake.requests.length
     // The host has no route for the id and refuses before any ModelTier hook runs; the plugin's
     // own stale-id guard is covered by unit tests (createContextGuard).
@@ -572,10 +572,10 @@ describe("marker guards (real host)", () => {
     expect(c.status).toBe("failed")
     expect(c.error).toEqual({
       type: "provider.no-route",
-      message: "Model unavailable: fake/tier-gone",
+      message: "Model unavailable: modeltier/gone",
     })
     await expect(ws.api("POST", `/api/session/${id}/generate`, { prompt: "x" })).rejects.toThrow(
-      /generate -> 503: .*Model unavailable: fake\/tier-gone/,
+      /generate -> 503: .*Model unavailable: modeltier\/gone/,
     )
     expect(fake.requests.length).toBe(before)
 
@@ -608,7 +608,7 @@ describe("marker guards (real host)", () => {
     }
     expect(models(turn(fake, "titled"))).toEqual(["m-d"])
     expect(title).toBe("FAKE_OK from m-d") // the title request used the resolved real model
-    for (const q of fake.requests) expect(q.model.startsWith("tier-")).toBe(false)
+    for (const q of fake.requests) expect(MODELS).toContain(q.model)
   })
 })
 

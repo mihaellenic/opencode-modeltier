@@ -20,19 +20,19 @@ const fixed = (model = "a/one"): Binding => ({
   createdAt: 1,
   updatedAt: 1,
 })
-const markers = new Map([["p/tier-fast", "fast"]])
+const markers = new Map([["modeltier/fast", "fast"]])
 const concrete = (id: string) => ({ providerID: "a", id })
 
 describe("decidePrompt", () => {
   const cases: [string, Omit<Parameters<typeof decidePrompt>[0], "markers">, unknown][] = [
     [
       "marker, no binding",
-      { managed: false, sessionModel: markerRef("fast", "p"), sessionHasParent: false },
+      { managed: false, sessionModel: markerRef("fast"), sessionHasParent: false },
       { action: "resolve-marker", tier: "fast" },
     ],
     [
       "marker, managed, binding lost fails closed",
-      { managed: true, sessionModel: markerRef("fast", "p"), sessionHasParent: false },
+      { managed: true, sessionModel: markerRef("fast"), sessionHasParent: false },
       { action: "fail-closed", message: expect.stringContaining("binding was lost") },
     ],
     [
@@ -40,7 +40,7 @@ describe("decidePrompt", () => {
       {
         binding: fixed("a/one"),
         managed: false,
-        sessionModel: markerRef("fast", "p"),
+        sessionModel: markerRef("fast"),
         sessionHasParent: false,
       },
       { action: "restore", model: "a/one" },
@@ -50,7 +50,7 @@ describe("decidePrompt", () => {
       {
         binding: tier("a/one"),
         managed: true,
-        sessionModel: markerRef("fast", "p"),
+        sessionModel: markerRef("fast"),
         sessionHasParent: false,
       },
       { action: "restore", model: "a/one" },
@@ -127,17 +127,16 @@ describe("decidePrompt", () => {
       { action: "keep" },
     ],
     [
-      "verified real model that only looks like a marker is adopted, not resolved",
+      "tier-* id under a real provider is a concrete model, adopted",
       {
         managed: false,
         sessionModel: { providerID: "p", id: "tier-real" },
         sessionHasParent: false,
-        knownReal: (m: { id: string }) => m.id === "tier-real",
       },
       { action: "adopt", model: "p/tier-real" },
     ],
   ]
-  const stale = { providerID: "p", id: "tier-gone" }
+  const stale = { providerID: "modeltier", id: "gone" }
   test("stale marker absent from an empty index is not adopted", () => {
     const d = decidePrompt({
       markers: new Map(),
@@ -157,7 +156,7 @@ describe("decidePrompt", () => {
     })
     expect(d).toEqual({ action: "restore", model: "a/one" })
   })
-  test("verified real tier-* model with empty index is adopted and fixed", () => {
+  test("knownReal cannot make a modeltier model concrete", () => {
     const knownReal = () => true
     expect(
       decidePrompt({
@@ -166,8 +165,8 @@ describe("decidePrompt", () => {
         sessionModel: stale,
         sessionHasParent: false,
         knownReal,
-      }),
-    ).toEqual({ action: "adopt", model: "p/tier-gone" })
+      }).action,
+    ).toBe("fail-closed")
     expect(
       decidePrompt({
         markers: new Map(),
@@ -176,6 +175,26 @@ describe("decidePrompt", () => {
         sessionModel: stale,
         sessionHasParent: false,
         knownReal,
+      }),
+    ).toEqual({ action: "restore", model: "a/one" })
+  })
+  test("tier-* under a real provider with empty index is adopted, and fixed over a binding", () => {
+    const real = { providerID: "p", id: "tier-gone" }
+    expect(
+      decidePrompt({
+        markers: new Map(),
+        managed: false,
+        sessionModel: real,
+        sessionHasParent: false,
+      }),
+    ).toEqual({ action: "adopt", model: "p/tier-gone" })
+    expect(
+      decidePrompt({
+        markers: new Map(),
+        binding: fixed("a/one"),
+        managed: true,
+        sessionModel: real,
+        sessionHasParent: false,
       }),
     ).toEqual({ action: "fix", model: "p/tier-gone", reason: "manual-override" })
   })
@@ -235,7 +254,7 @@ describe("binding store", () => {
     expect(await store.get("s")).toBeUndefined()
     const managed = await store.isManaged("s")
     expect(managed).toBe(true)
-    for (const sessionModel of [markerRef("fast", "p"), concrete("one"), undefined]) {
+    for (const sessionModel of [markerRef("fast"), concrete("one"), undefined]) {
       expect(decidePrompt({ managed, sessionModel, markers, sessionHasParent: false }).action).toBe(
         "fail-closed",
       )
@@ -314,7 +333,7 @@ describe("binding store", () => {
     expect(
       decidePrompt({
         managed: true,
-        sessionModel: markerRef("fast", "p"),
+        sessionModel: markerRef("fast"),
         markers,
         sessionHasParent: false,
       }).action,

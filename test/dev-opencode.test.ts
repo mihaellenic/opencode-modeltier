@@ -237,11 +237,9 @@ describe("scripts/dev-opencode.sh", () => {
     const { tiers, diagnostics } = parseTierFile(readFileSync(file, "utf8"), file)
     expect(diagnostics).toEqual([])
     expect(Object.keys(tiers).sort()).toEqual(["low-cost", "premium", "standard"])
-    const markers = Object.entries(tiers).map(([tier, pool]) =>
-      modelString(markerRef(tier, (pool[0] ?? "").slice(0, (pool[0] ?? "").indexOf("/")))),
-    )
+    const markers = Object.keys(tiers).map((tier) => modelString(markerRef(tier)))
     expect(new Set(markers).size).toBe(3)
-    expect(markers).toContain("openai/tier-premium")
+    expect(markers).toContain("modeltier/premium")
   })
 
   test("MODELTIER_DEV_MODELS overrides only the standard pool", () => {

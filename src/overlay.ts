@@ -1,27 +1,11 @@
 // Agent overlay and marker registration.
 //
-// Step 1 spike outcome: OUTCOME B (runtime-verified, 2026-10-27). Host: installed `opencode`
-// v2.2.0 (plugin types @opencode/plugin 2.1.4) in an isolated scratch root on loopback with a
-// fake provider config and no network/provider calls. A scratch plugin called, inside
-// ctx.model.transform, editor.update("modeltier", "standard", ...) and
-// editor.update("fake", "tier-standard", ...). Both calls returned without throwing, but after
-// ctx.model.reload() the host registry (GET /api/model) contained fake/tier-standard and NO
-// modeltier/* model ("cannot create an unavailable provider" in the ModelEditor types). A
-// session can be created with an unregistered model ref, so that is not evidence of
-// resolution. Therefore markers are registered under the provider of the tier's FIRST pool
-// entry with the reserved id `tier-<tier>`, and the Task 8 fail-closed `context` guard must
-// reject any marker that reaches dispatch. markerRef/parseMarker (src/marker.ts) match.
-// Because a marker is a model under a REAL provider, registration (a) only uses providers that
-// are active (editor.list(provider) nonempty), trying the pool's providers in order, and
-// (b) never overwrites an existing model: if provider/tier-<tier> already exists it is a real
-// model, the collision is logged and that provider is skipped. A marker is therefore only
-// recognised through the live registration index (registerMarkers().index(), see
-// parseMarker in src/marker.ts), never by its id prefix. If no provider qualifies the tier has
-// no marker and agents declaring it stay untouched (warning), never silently rerouted.
-//
-// Task 8 obligation: the fail-closed `context` guard must reject any request whose model is in
-// the index (a marker must never be dispatched) and should also refuse `looksReserved` models
-// that are not registered real models while a tier of that name exists.
+// Markers are models of a plugin-owned `modeltier` provider registered through
+// ctx.provider.transform (ProviderEditor.add), so the picker shows a ModelTier provider with the
+// tiers under it. A marker must never be dispatched: the prompt hook resolves it to a real pool
+// model before dispatch and the fail-closed guard rejects any marker that still reaches it.
+// A tier has a marker iff its pool is non-empty. If a provider `modeltier` already exists and is
+// not ours, nothing is registered (marker_provider_collision) and agents stay untouched.
 //
 // Lifecycle (installed types: `Transform<T> = (cb: (input: T) => void) => Promise<Registration>`):
 // the host may run a transform callback synchronously at registration, later, or on every
@@ -45,28 +29,27 @@ import type { Plugin } from "@opencode/plugin"
 import type { AgentDecl } from "./config/agents"
 import type { TierMap } from "./config/tiers"
 import type { Logger } from "./log"
-import { type MarkerIndex, type ModelRef, markerRef, modelString, parseModelString } from "./marker"
+import {
+  MARKER_PROVIDER,
+  type MarkerIndex,
+  type ModelRef,
+  markerRef,
+  modelString,
+  parseModelString,
+} from "./marker"
 
 type AgentHost = Pick<Plugin.Context["agent"], "transform" | "reload" | "list">
-type ModelHost = Pick<Plugin.Context["model"], "transform" | "reload" | "list">
+type ProviderHost = Pick<Plugin.Context["provider"], "transform" | "reload" | "list">
 type AgentEditor = Parameters<Parameters<AgentHost["transform"]>[0]>[0]
-type ModelEditor = Parameters<Parameters<ModelHost["transform"]>[0]>[0]
+type ProviderEditor = Parameters<Parameters<ProviderHost["transform"]>[0]>[0]
+type ProviderInfo = Parameters<ProviderEditor["add"]>[0]["info"]
+type ModelInfo = Parameters<ProviderEditor["add"]>[0]["models"][number]
 type AgentItem = ReturnType<AgentEditor["list"]>[number]
 type Decls = Map<string, AgentDecl | undefined>
 export type Markers = ReadonlyMap<string, ModelRef>
 
 // Host refs carry branded id types; the strings are the same at runtime.
 const hostRef = (ref: ModelRef) => ref as unknown as NonNullable<AgentItem["model"]>
-
-/** Distinct provider ids of a pool, in pool order. */
-export function poolProviders(pool: readonly string[] | undefined): string[] {
-  const out: string[] = []
-  for (const entry of pool ?? []) {
-    const p = parseModelString(entry)?.providerID
-    if (p !== undefined && !out.includes(p)) out.push(p)
-  }
-  return out
-}
 
 function onceLogger(logger: Logger) {
   const seen = new Set<string>()
@@ -165,10 +148,50 @@ export type MarkerRegistration = {
   dispose(): Promise<void>
 }
 
-const markerName = (tier: string) => `ModelTier ${tier}`
+// "low-cost" / "lowCost" -> "Low-Cost", "standard" -> "Standard".
+const markerName = (tier: string) =>
+  tier
+    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+    .split(/[-_\s]+/)
+    .filter(Boolean)
+    .map((w) => w[0]?.toUpperCase() + w.slice(1))
+    .join("-")
+const OURS = "ModelTier"
+const OWNER = "opencode-modeltier"
+
+// Handwritten records; the package is never exercised because a marker never dispatches.
+const providerInfo = {
+  id: MARKER_PROVIDER,
+  name: OURS,
+  activation: "enabled",
+  package: "@opencode/ai/providers/openai-compatible",
+  settings: { modeltierOwner: OWNER },
+} as unknown as ProviderInfo
+
+const modelInfo = (tier: string) =>
+  ({
+    id: tier,
+    modelID: tier,
+    providerID: MARKER_PROVIDER,
+    name: markerName(tier),
+    capabilities: {
+      tools: true,
+      temperature: true,
+      reasoning: false,
+      attachment: false,
+      input: ["text"],
+      output: ["text"],
+    },
+    variants: [],
+    time: { released: 0 },
+    cost: [],
+    status: "active",
+    enabled: true,
+    limit: { context: 128000, output: 8192 },
+  }) as unknown as ModelInfo
 
 export async function registerMarkers(
-  ctx: { model: ModelHost },
+  ctx: { provider: ProviderHost },
   initial: TierMap,
   o: { logger: Logger; onChange?: () => void | Promise<void> },
 ): Promise<MarkerRegistration> {
@@ -179,37 +202,28 @@ export async function registerMarkers(
   let disposed = false
   let signature = ""
 
-  const callback = (editor: ModelEditor) => {
+  const callback = (editor: ProviderEditor) => {
+    const existing = editor.get(MARKER_PROVIDER)
+    // Ownership is proven by our settings tag, never by the display name.
+    const foreign =
+      existing !== undefined &&
+      (existing.provider.settings as Record<string, unknown> | undefined)?.modeltierOwner !== OWNER
+    if (foreign) warnOnce(o.logger, "marker_provider_collision", { provider: MARKER_PROVIDER })
     const nextMarkers = new Map<string, ModelRef>()
     const nextIndex = new Map<string, string>()
-    for (const tier of Object.keys(tiers)) {
-      let chosen: ModelRef | undefined
-      for (const providerID of poolProviders(tiers[tier])) {
-        const ref = markerRef(tier, providerID)
-        const existing = editor.get(providerID, ref.id)
-        // Our own earlier update (same registration, same name) is not a collision.
-        const ours = index.get(modelString(ref)) === tier && existing?.name === markerName(tier)
-        if (existing !== undefined && !ours) {
-          warnOnce(o.logger, "marker_collision", { tier, provider: providerID, model: ref.id })
-          continue
-        }
-        if (editor.list(providerID).length === 0) {
-          warnOnce(o.logger, "marker_provider_inactive", { tier, provider: providerID })
-          continue
-        }
-        editor.update(providerID, ref.id, (model) => {
-          model.name = markerName(tier) as typeof model.name
-        })
-        chosen = ref
-        break
-      }
-      if (chosen === undefined) {
+    const models: ModelInfo[] = []
+    for (const tier of foreign ? [] : Object.keys(tiers)) {
+      if ((tiers[tier] ?? []).length === 0) {
         warnOnce(o.logger, "marker_unavailable", { tier })
         continue
       }
-      nextMarkers.set(tier, chosen)
-      nextIndex.set(modelString(chosen), tier)
+      const ref = markerRef(tier)
+      models.push(modelInfo(tier))
+      nextMarkers.set(tier, ref)
+      nextIndex.set(modelString(ref), tier)
     }
+    if (existing !== undefined && !foreign) editor.remove(MARKER_PROVIDER)
+    if (models.length > 0) editor.add({ info: providerInfo, models })
     markers = nextMarkers
     index = nextIndex
     const sig = JSON.stringify([...nextIndex].sort())
@@ -228,22 +242,26 @@ export async function registerMarkers(
     }
   }
 
-  const registration = await ctx.model.transform(callback)
-  if (!ran) await ctx.model.reload()
-  // Host 2.3.0 runs model transform callbacks only when the catalog is read: neither transform()
-  // nor reload() triggers them, so waiting for them without reading stalls for the whole timeout.
-  if (!ran) await ctx.model.list()
+  const registration = await ctx.provider.transform(callback)
+  if (!ran) await ctx.provider.reload()
+  // Host 2.3.x runs provider transform callbacks only when the catalog is read.
+  if (!ran) await ctx.provider.list()
   if (!ran) o.logger("warn", "marker_registration_not_applied", {})
+
+  const reread = async () => {
+    await ctx.provider.reload()
+    await ctx.provider.list()
+  }
 
   return {
     markers: () => markers,
     index: () => index,
     async setTiers(next) {
       tiers = next
-      if (!disposed) await ctx.model.reload()
+      if (!disposed) await reread()
     },
     async refresh() {
-      if (!disposed) await ctx.model.reload()
+      if (!disposed) await reread()
     },
     async dispose() {
       if (disposed) return

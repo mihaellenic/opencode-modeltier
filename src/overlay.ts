@@ -48,7 +48,7 @@ import type { Logger } from "./log"
 import { type MarkerIndex, type ModelRef, markerRef, modelString, parseModelString } from "./marker"
 
 type AgentHost = Pick<Plugin.Context["agent"], "transform" | "reload" | "list">
-type ModelHost = Pick<Plugin.Context["model"], "transform" | "reload">
+type ModelHost = Pick<Plugin.Context["model"], "transform" | "reload" | "list">
 type AgentEditor = Parameters<Parameters<AgentHost["transform"]>[0]>[0]
 type ModelEditor = Parameters<Parameters<ModelHost["transform"]>[0]>[0]
 type AgentItem = ReturnType<AgentEditor["list"]>[number]
@@ -167,13 +167,6 @@ export type MarkerRegistration = {
 
 const markerName = (tier: string) => `ModelTier ${tier}`
 
-const FIRST_RUN_WAIT_MS = 2000
-
-async function waitUntil(done: () => boolean, timeoutMs: number): Promise<void> {
-  const deadline = Date.now() + timeoutMs
-  while (!done() && Date.now() < deadline) await new Promise((r) => setTimeout(r, 5))
-}
-
 export async function registerMarkers(
   ctx: { model: ModelHost },
   initial: TierMap,
@@ -237,9 +230,9 @@ export async function registerMarkers(
 
   const registration = await ctx.model.transform(callback)
   if (!ran) await ctx.model.reload()
-  // The host may deliver the callback after both promises resolve (observed ~25ms on a real
-  // start), so wait for the first run, bounded, before reporting it as not applied.
-  if (!ran) await waitUntil(() => ran, FIRST_RUN_WAIT_MS)
+  // Host 2.3.0 runs model transform callbacks only when the catalog is read: neither transform()
+  // nor reload() triggers them, so waiting for them without reading stalls for the whole timeout.
+  if (!ran) await ctx.model.list()
   if (!ran) o.logger("warn", "marker_registration_not_applied", {})
 
   return {

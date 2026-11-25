@@ -90,12 +90,13 @@ export function mergeTiers(global: TierMap, project: TierMap): TierMap {
   return out
 }
 
-async function readLayer(
+export async function readTierLayer(
   dir: string,
-): Promise<TierConfig & { diagnostics: Diagnostic[]; present: boolean; failed: boolean }> {
+  read = readIfExists,
+): Promise<TierConfig & { diagnostics: Diagnostic[]; files: string[]; failed: boolean }> {
   const jsonc = join(dir, "modeltier.jsonc")
   const json = join(dir, "modeltier.json")
-  const [a, b] = await Promise.all([readIfExists(jsonc), readIfExists(json)])
+  const [a, b] = await Promise.all([read(jsonc), read(json)])
   const diagnostics: Diagnostic[] = []
   for (const r of [a, b])
     if (r.error) diagnostics.push({ file: r.file ?? dir, level: "error", message: r.error })
@@ -105,7 +106,13 @@ async function readLayer(
       level: "error",
       message: `${jsonc} and ${json} both exist (ambiguous); neither is used. Remove one.`,
     })
-    return { tiers: Object.create(null), order: [], diagnostics, present: true, failed: true }
+    return {
+      tiers: Object.create(null),
+      order: [],
+      diagnostics,
+      files: [jsonc, json],
+      failed: true,
+    }
   }
   const chosen =
     a.text !== undefined
@@ -119,14 +126,14 @@ async function readLayer(
       tiers: Object.create(null),
       order: [],
       diagnostics,
-      present: readFailed,
+      files: [],
       failed: readFailed,
     }
   const parsed = parseTierFile(chosen.text, chosen.file)
   return {
     ...parsed,
     diagnostics: [...diagnostics, ...parsed.diagnostics],
-    present: true,
+    files: [chosen.file],
     failed: parsed.diagnostics.some((d) => d.level === "error") || readFailed,
   }
 }
@@ -148,8 +155,8 @@ export async function loadTierConfig(o: {
   logger?: Logger
 }): Promise<TierConfig> {
   try {
-    const g = await readLayer(o.globalDir)
-    const p = await readLayer(o.projectDir)
+    const g = await readTierLayer(o.globalDir)
+    const p = await readTierLayer(o.projectDir)
     for (const d of [...g.diagnostics, ...p.diagnostics]) {
       o.logger?.(d.level, "tier_file_diagnostic", { file: d.file, message: d.message })
     }

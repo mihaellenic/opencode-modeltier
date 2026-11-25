@@ -178,6 +178,21 @@ function callsOf(root: Session, known: Set<string>, problems: string[]): Calls {
   return calls
 }
 
+/** Root-session `skill` tool invocations by the skill name in the tool input. */
+export function skillLoads(root: Session): Record<string, number> {
+  const out: Record<string, number> = {}
+  for (const m of root.messages) {
+    if (m.type !== "assistant") continue
+    for (const part of m.content ?? []) {
+      if (part?.type !== "tool" || part.name !== "skill") continue
+      const input = part.state?.input as { id?: string; name?: string } | undefined
+      const key = String(input?.id ?? input?.name ?? "unknown")
+      out[key] = (out[key] ?? 0) + 1
+    }
+  }
+  return out
+}
+
 export function measureArm(rootID: string, sessions: Session[]): ArmMeasurement {
   const problems: string[] = []
   const root = sessions.find((s) => s.id === rootID)
@@ -241,17 +256,21 @@ export type Comparison = {
 export function compare(
   treatment: { measurement: ArmMeasurement; grade: Grade },
   solo: { measurement: ArmMeasurement; grade: Grade },
+  /** "skill": both arms may delegate; neither delegating is a valid outcome, so only quality and telemetry gate the delta. */
+  mode: "delegation" | "skill" = "delegation",
 ): Comparison {
   const reasons: string[] = []
   if (!treatment.grade.pass) reasons.push("treatment failed grading")
   if (!solo.grade.pass) reasons.push("solo failed grading")
-  if (treatment.measurement.calls.executed === 0) reasons.push("treatment did not delegate")
-  if (
-    solo.measurement.calls.executed > 0 ||
-    solo.measurement.calls.childSessions.length > 0 ||
-    solo.measurement.descendants.length > 0
-  ) {
-    reasons.push("solo arm leaked delegation")
+  if (mode === "delegation") {
+    if (treatment.measurement.calls.executed === 0) reasons.push("treatment did not delegate")
+    if (
+      solo.measurement.calls.executed > 0 ||
+      solo.measurement.calls.childSessions.length > 0 ||
+      solo.measurement.descendants.length > 0
+    ) {
+      reasons.push("solo arm leaked delegation")
+    }
   }
   const a = treatment.measurement.primary
   const b = solo.measurement.primary

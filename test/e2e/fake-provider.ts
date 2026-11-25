@@ -16,7 +16,7 @@ export type FakeProvider = {
   stop(): Promise<void>
 }
 
-function messageText(message: unknown): string {
+export function messageText(message: unknown): string {
   const content = (message as { content?: unknown } | undefined)?.content
   if (typeof content === "string") return content
   if (Array.isArray(content)) {

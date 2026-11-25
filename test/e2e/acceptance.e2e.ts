@@ -2,7 +2,12 @@
 // loopback fake provider. Run with `bun run build && bun run test:e2e`; no network, no paid calls.
 import { afterEach, describe, expect, test } from "bun:test"
 import { rngFromEnv } from "../../src/policy/select"
-import { type FakeProvider, startFakeProvider } from "./fake-provider"
+import {
+  type FakeProvider,
+  messageText,
+  type RecordedRequest,
+  startFakeProvider,
+} from "./fake-provider"
 import { createWorkspace, settleAll, throwAggregated, type Workspace } from "./harness"
 
 // m-a is the host default (native) model; m-e only exists as the cheap tier's pool, so a cheap
@@ -24,9 +29,8 @@ const BAD_EVENTS = [
   "marker_collision",
   "tier_marker_unavailable",
 ]
-// Reservation-missing is normal at info level (a child that did not start on a tier marker, e.g.
-// an explicit-model or untiered child, is legitimately unreserved). Only the warn/error level,
-// which the plugin emits when a marker child lacks its reservation, is a failure.
+// Reservation-missing at info level is normal for unreserved concrete-model children.
+// A warning is a failure unless the test intentionally spawns a child on an explicit marker.
 const RESERVATION_MISSING = "child_reservation_missing"
 const isFailure = (l: Record<string, unknown>) =>
   BAD_EVENTS.includes(String(l.event)) || (l.event === RESERVATION_MISSING && l.level !== "info")
@@ -37,7 +41,7 @@ const agent = (name: string, front: string) =>
     `---\ndescription: ${name}\n${front}\n---\nYou are ${name}.\n`,
   ] as const
 
-type Env = { fake: FakeProvider; ws: Workspace }
+type Env = { fake: FakeProvider; ws: Workspace; expectedUnreservedMarkerChild?: string }
 const open: Env[] = []
 
 async function fixture(
@@ -128,7 +132,7 @@ afterEach(async () => {
   // written while the plugin shuts down, so the log is scanned afterwards. A failure in one
   // step never skips the remaining steps or the remaining workspaces.
   for (const { ws } of envs) note("host stop", await settleAll([() => ws.stop()]))
-  for (const { fake, ws } of envs) {
+  for (const { fake, ws, expectedUnreservedMarkerChild } of envs) {
     note(
       "log inspection",
       await settleAll([
@@ -139,9 +143,20 @@ afterEach(async () => {
           for (const r of fake.requests) {
             if (!MODELS.includes(r.model)) problems.push(`non-real model dispatched: ${r.model}`)
           }
+          let expected = expectedUnreservedMarkerChild
           for (const l of ws.logLines()) {
+            if (
+              expected !== undefined &&
+              l.sessionID === expected &&
+              l.event === RESERVATION_MISSING &&
+              l.level === "warn"
+            ) {
+              expected = undefined
+              continue
+            }
             if (isFailure(l)) problems.push(`unexpected plugin event ${JSON.stringify(l)}`)
           }
+          if (expected !== undefined) problems.push(`missing reservation warning for ${expected}`)
         },
       ]),
     )
@@ -626,6 +641,69 @@ describe("marker guards (real host)", () => {
   })
 })
 
+describe("ModelTier routing guidance (real host)", () => {
+  const heading = "ModelTier: routing new subagents"
+  const guidance = (req: RecordedRequest | undefined) =>
+    (req?.messages ?? [])
+      .filter((m) => ["system", "developer"].includes((m as { role: string }).role))
+      .map(messageText)
+      .join("\n")
+      .split(heading)
+
+  test("guidance describes both routes and reflects reloads without accumulating", async () => {
+    const { fake, ws } = await fixture({
+      tiers: { tiers: { ...GLOBAL_TIERS.tiers, empty: [], unavailable: ["fake/missing"] } },
+    })
+    expect((await ws.run({ prompt: "show-guidance", agent: "build" })).code).toBe(0)
+    const [first] = turn(fake, "show-guidance")
+    const firstBlocks = guidance(first)
+    expect(firstBlocks).toHaveLength(2)
+    const text = firstBlocks[1] as string
+    expect(text).toContain("Leave `model` unset")
+    expect(text).toContain("`modeltier/<tier>`")
+    expect(text).toContain("Available tier selectors: `modeltier/cheap`, `modeltier/standard`")
+    expect(text).toContain("`thrifty` → `cheap`, `worker` → `standard`")
+    expect(text).not.toContain("`tiered` →")
+    expect(text).not.toContain("`lost` →")
+    expect(text).not.toContain("modeltier/empty")
+    expect(text).not.toContain("modeltier/unavailable")
+    expect(text).not.toContain("fake/m-b")
+
+    const session = await parentOf(ws)
+    ws.writeGlobal("opencode/modeltier.jsonc", '{"tiers":{"fresh":["fake/m-b"]}}')
+    ws.writeProject(...agent("worker", "mode: subagent\nmodelTier: fresh"))
+    await ws.api("POST", "/api/location/reload")
+    expect((await ws.run({ prompt: "show-reloaded-guidance", agent: "build", session })).code).toBe(
+      0,
+    )
+    const [second] = turn(fake, "show-reloaded-guidance")
+    const secondBlocks = guidance(second)
+    expect(secondBlocks).toHaveLength(2)
+    const updated = secondBlocks[1] as string
+    expect(updated).toContain("Available tier selectors: `modeltier/fresh`")
+    expect(updated).toContain("Configured subagent defaults: `worker` → `fresh`")
+    expect(updated).not.toContain("modeltier/standard")
+    expect(second?.messages.filter((m) => messageText(m).includes(heading))).toHaveLength(1)
+    const history = await ws.api("GET", `/api/session/${session}/message`)
+    expect(JSON.stringify(history.data)).not.toContain(heading)
+  })
+
+  test("omits guidance when subagent spawning is denied", async () => {
+    const { fake, ws } = await fixture({ start: false })
+    ws.writeProject(
+      ...agent(
+        "solo",
+        'mode: primary\npermissions:\n  - { action: subagent, resource: "*", effect: deny }',
+      ),
+    )
+    await ws.start()
+    expect((await ws.run({ prompt: "no-delegation-guidance", agent: "solo" })).code).toBe(0)
+    const [request] = turn(fake, "no-delegation-guidance")
+    expect(request).toBeDefined()
+    expect(guidance(request)).toHaveLength(1)
+  })
+})
+
 describe("subagent model precedence (real host)", () => {
   const spawnOne = (fake: FakeProvider, trigger: string, extra: Record<string, unknown>) => {
     fake.toolCalls[trigger] = [
@@ -662,6 +740,40 @@ describe("subagent model precedence (real host)", () => {
     const facts = await childFacts(ws, await parentOf(ws))
     expect(facts["TOKEN-D"]).toEqual({ agent: "dual", sessionModel: "fake/m-c", answered: ["m-c"] })
     expect(reservationLogs(ws)).toEqual([])
+  })
+
+  test("an explicit modeltier/standard marker routes a subagent assigned to cheap", async () => {
+    const env = await fixture({ seed: seedFor(3, 0) })
+    const { fake, ws } = env
+    const token = "TOKEN-MARKER"
+    fake.intercept = (r) => (r.model === "m-b" && r.lastUser.endsWith(token) ? "429" : undefined)
+    spawnOne(fake, "SPAWN-MARKER", { agent: "thrifty", prompt: token, model: "modeltier/standard" })
+
+    const result = await ws.run({ prompt: "SPAWN-MARKER", agent: "build" })
+    expect(result.code).toBe(0)
+    const seen = childRequests(fake, token)
+    expect(seen).toHaveLength(2)
+    expect(seen[0]).toBe("m-b")
+    expect(POOL.slice(1)).toContain(seen[1] as string)
+    const parent = await parentOf(ws)
+    const kids = await children(ws, parent)
+    expect(kids).toHaveLength(1)
+    const [kid] = kids
+    // An explicit model skips the spawn reservation; the first child prompt resolves the marker.
+    env.expectedUnreservedMarkerChild = kid.id
+    expect(await sessionModel(ws, kid.id)).toBe(`fake/${seen[1]}`)
+    const facts = await childFacts(ws, parent)
+    expect(facts[token]?.answered).toContain(seen[1] as string)
+    const picks = selections(ws)
+    expect(picks).toHaveLength(1)
+    expect(picks[0]).toMatchObject({
+      sessionID: kid.id,
+      agentID: "thrifty",
+      tier: "standard",
+      model: "fake/m-b",
+      pool: poolIDs,
+      source: "marker",
+    })
   })
 
   test("a subagent with neither model nor tier gets a real default model, unreserved", async () => {

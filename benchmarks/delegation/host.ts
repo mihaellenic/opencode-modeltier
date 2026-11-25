@@ -1,7 +1,7 @@
 // Private OpenCode host lifecycle and API access for benchmark arms. No model calls from this module.
 
 import { Database } from "bun:sqlite"
-import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync } from "node:fs"
+import { cpSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync } from "node:fs"
 import net from "node:net"
 import { homedir, tmpdir } from "node:os"
 import { join } from "node:path"
@@ -17,6 +17,8 @@ export type ArmConfig = {
   agents: Record<string, unknown>
   /** Process-level policies, never grant. */
   policies?: unknown[]
+  /** Operator skills (by directory name under ~/.config/opencode/skills) copied into the arm's own config. */
+  skills?: string[]
 }
 
 export type JobInfo = { status: string; kind?: string }
@@ -72,6 +74,11 @@ export async function startArm(cfg: ArmConfig): Promise<ArmHandle> {
   for (const d of ["config/opencode", "cache", "state", "project"])
     mkdirSync(join(root, d), { recursive: true })
   const project = join(root, "project")
+  for (const skill of cfg.skills ?? []) {
+    const src = join(homedir(), ".config/opencode/skills", skill)
+    if (!existsSync(join(src, "SKILL.md"))) throw new Error(`skill ${skill} not found at ${src}`)
+    cpSync(src, join(root, "config/opencode/skills", skill), { recursive: true })
+  }
   const password = crypto.randomUUID()
   const config = JSON.stringify({
     permissions: cfg.rules,

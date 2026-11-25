@@ -49,18 +49,14 @@ function frontmatter(text: string): unknown {
 }
 
 // Each reader returns undefined when the file or entry is absent and throws when invalid.
-async function fromMarkdown(file: string): Promise<Layer> {
-  const text = await readIfExists(file)
-  if (text === undefined) return undefined
+function fromMarkdown(text: string): Layer {
   const fm = frontmatter(text)
   if (fm === undefined || fm === null) return { disabled: false, decl: {} }
   if (!isPlainObject(fm)) throw new Error("frontmatter must be a mapping")
   return extract(fm)
 }
 
-async function fromJson(file: string, agentID: string): Promise<Layer> {
-  const text = await readIfExists(file)
-  if (text === undefined) return undefined
+function fromJson(text: string, agentID: string): Layer {
   const errors: ParseError[] = []
   const root: unknown = parseJsonc(text, errors, { allowTrailingComma: true })
   if (errors.length > 0) {
@@ -94,52 +90,70 @@ function safeSegments(agentID: string): string[] | undefined {
 // Not covered: ancestor-directory layering, OPENCODE_CONFIG file, inline content, managed
 // system config, and the legacy `agent`/`mode` JSON keys. An invalid source fails closed:
 // the result is undefined (with a warning) rather than silently using the other layers.
-export async function readAgentDecl(o: {
+type AgentLookup = {
   agentID: string
   projectDir: string
   globalDir: string
   logger: Logger
-}): Promise<AgentDecl | undefined> {
+}
+
+type AgentSource = { file: string; scope: "global" | "project"; kind: "json" | "markdown" }
+
+export async function inspectAgentDecl(o: AgentLookup & { read?: typeof readIfExists }) {
   const parts = safeSegments(o.agentID)
+  const result: {
+    decl?: AgentDecl
+    layers: (AgentSource & NonNullable<Layer>)[]
+    files: AgentSource[]
+    invalid?: string
+  } = { layers: [], files: [] }
   if (!parts) {
     o.logger("warn", "agent_decl_invalid", { agentID: o.agentID, message: "unsafe agent id" })
-    return undefined
+    return { ...result, invalid: "unsafe agent id" }
   }
-  const sources: { file: string; read: () => Promise<Layer> }[] = []
-  const json = (dir: string) => {
+  const read = o.read ?? readIfExists
+  const sources: AgentSource[] = []
+  const json = (dir: string, scope: AgentSource["scope"]) => {
     for (const name of ["opencode.json", "opencode.jsonc"]) {
       const file = join(dir, name)
-      sources.push({ file, read: () => fromJson(file, o.agentID) })
+      sources.push({ file, scope, kind: "json" })
     }
   }
-  const markdown = (dir: string) => {
+  const markdown = (dir: string, scope: AgentSource["scope"]) => {
     const subs = ["agent", "agents", ...(parts.length === 1 ? ["mode", "modes"] : [])]
     for (const sub of subs) {
       const file = `${join(dir, sub, ...parts)}.md`
-      sources.push({ file, read: () => fromMarkdown(file) })
+      sources.push({ file, scope, kind: "markdown" })
     }
   }
-  json(o.globalDir)
-  markdown(o.globalDir)
-  json(dirname(o.projectDir))
-  json(o.projectDir)
-  markdown(o.projectDir)
+  json(o.globalDir, "global")
+  markdown(o.globalDir, "global")
+  json(dirname(o.projectDir), "project")
+  json(o.projectDir, "project")
+  markdown(o.projectDir, "project")
 
-  let result: AgentDecl | undefined
-  for (const { file, read } of sources) {
+  result.files = sources
+  for (const source of sources) {
+    const { file, kind } = source
     try {
-      const layer = await read()
+      const text = await read(file)
+      if (text === undefined) continue
+      const layer = kind === "markdown" ? fromMarkdown(text) : fromJson(text, o.agentID)
       if (!layer) continue
-      if (layer.disabled) result = {}
-      result = { ...result, ...layer.decl }
+      result.layers.push({ ...source, ...layer })
+      result.decl = { ...(layer.disabled ? undefined : result.decl), ...layer.decl }
     } catch (e) {
       o.logger("warn", "agent_decl_invalid", {
         file,
         agentID: o.agentID,
         message: (e as Error).message,
       })
-      return undefined
+      return { ...result, decl: undefined, invalid: file }
     }
   }
   return result
+}
+
+export async function readAgentDecl(o: AgentLookup): Promise<AgentDecl | undefined> {
+  return (await inspectAgentDecl(o)).decl
 }

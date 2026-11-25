@@ -86,7 +86,7 @@ class _Handler(BaseHTTPRequestHandler):
         first = {
             **base,
             "choices": [
-                {"index": 0, "delta": {"role": "assistant", "content": "FAKE_OK"}}
+                {"index": 0, "delta": {"role": "assistant", "content": provider.text_for(request)}}
             ],
         }
         last = {
@@ -294,6 +294,7 @@ class FakeProvider:
                     "sequence": sequence,
                     "model": request.get("model"),
                     "messages": request.get("messages", []),
+                    "tools": request.get("tools", []),
                     "headers": headers,
                 }
             )
@@ -354,6 +355,9 @@ class FakeProvider:
                 if count == 1:
                     return "rate_limit"
         return self.behaviors.get(str(request.get("model")), "ok")
+
+    def text_for(self, request: dict) -> str:
+        return "FAKE_OK"
 
     def tool_calls_for(self, request: dict) -> list[dict[str, Any]]:
         if not self.tool_calls:

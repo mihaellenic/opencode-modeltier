@@ -499,6 +499,96 @@ describe("server plugin", () => {
     })
   })
 
+  describe("dashboard rpc", () => {
+    const failure = {
+      code: "counts_unavailable",
+      message: "Dashboard counts unavailable",
+      data: {},
+    }
+    const err = (code: string, message: string, data: unknown) => ({ code, message, data })
+    const rpcCtx = () => ({ error: err, signal: new AbortController().signal })
+
+    test("registers the new id beside the routes rpc and disposes it", async () => {
+      const h = makeCtx()
+      const dispose = await server.setup(h.ctx)
+      await tick()
+      expect(h.rpcHandlers["modeltier-dashboard"]).toBeDefined()
+      expect(h.rpcHandlers["modeltier-routes"]).toBeDefined()
+      await (dispose as () => Promise<void>)()
+      expect(h.regs.find((r) => r.name === "rpc:modeltier-dashboard")?.disposed).toBe(true)
+    })
+
+    test("serves counts and surfaces failures as counts_unavailable", async () => {
+      const h = makeCtx()
+      const dispose = await server.setup(h.ctx)
+      await tick()
+      const handlers = h.rpcHandlers["modeltier-dashboard"]
+      mkdirSync(join(logFile(), ".."), { recursive: true })
+      appendFileSync(
+        logFile(),
+        `${JSON.stringify({ level: "info", event: "selection", sessionID: "s", tier: "fast", model: "p/one" })}\n`,
+      )
+      const out = await handlers.counts({ scope: "global" }, rpcCtx())
+      expect(out.counts).toEqual([{ tier: "fast", model: "p/one", count: 1 }])
+      expect(await handlers.counts({ scope: "bogus" }, rpcCtx())).toEqual(failure)
+      await (dispose as () => Promise<void>)()
+    })
+
+    test("a throwing session lookup does not reject routing or the handler", async () => {
+      const h = makeCtx()
+      h.ctx.session.get = async () => {
+        throw new Error("secret /path")
+      }
+      const dispose = await server.setup(h.ctx)
+      await tick()
+      mkdirSync(join(logFile(), ".."), { recursive: true })
+      appendFileSync(
+        logFile(),
+        `${JSON.stringify({ level: "info", event: "selection", sessionID: "s", tier: "fast", model: "m" })}\n`,
+      )
+      const out = await h.rpcHandlers["modeltier-dashboard"].counts({ scope: "project" }, rpcCtx())
+      expect(out.counts).toEqual([])
+      expect(out.excludedSessions).toBe(1)
+      await (dispose as () => Promise<void>)()
+    })
+
+    test("a failing registration is logged and the routes rpc still registers", async () => {
+      const h = makeCtx()
+      const original = h.ctx.rpc.register
+      h.ctx.rpc.register = async (definition: any, handlers: any) => {
+        if (definition.id === "modeltier-dashboard") throw new Error("nope")
+        return original(definition, handlers)
+      }
+      const dispose = await server.setup(h.ctx)
+      await tick()
+      expect(logLines().some((l) => l.event === "dashboard_rpc_failed")).toBe(true)
+      expect(h.rpcHandlers["modeltier-routes"]).toBeDefined()
+      await (dispose as () => Promise<void>)()
+    })
+
+    test("a registration that lands after disposal is released immediately", async () => {
+      const h = makeCtx()
+      const original = h.ctx.rpc.register
+      let finish: (r: Reg) => void = () => {}
+      const late: Reg = {
+        name: "late",
+        disposed: false,
+        dispose: async () => {
+          late.disposed = true
+        },
+      }
+      h.ctx.rpc.register = (definition: any, handlers: any) =>
+        definition.id === "modeltier-dashboard"
+          ? new Promise<Reg>((r) => (finish = r))
+          : original(definition, handlers)
+      const dispose = await server.setup(h.ctx)
+      await (dispose as () => Promise<void>)()
+      finish(late)
+      await tick()
+      expect(late.disposed).toBe(true)
+    })
+  })
+
   test("agent.updated re-registers the overlay and disposes the first", async () => {
     const h = makeCtx()
     const dispose = await server.setup(h.ctx)

@@ -138,8 +138,9 @@ managed system config, and legacy `agent`/`mode` JSON keys.
 
 ### Precedence
 
-1. A model given explicitly at invocation (`opencode run --model ...`, or a `model` passed when
-   spawning a subagent). It bypasses the tier.
+1. An explicit model at invocation (`opencode run --model ...`, or `model` when spawning a
+   subagent). A concrete model bypasses tier routing; a `modeltier/<tier>` selector picks that tier
+   for the new session.
 2. The agent's `modelTier`.
 3. The agent's `model`. If both are set, the tier wins.
 
@@ -149,6 +150,14 @@ chooser prompt.
 
 A concrete model chosen by hand on an existing managed session is respected and ends tier
 management for that session. Fixed sessions are never rerolled.
+
+### Routing from the assistant
+
+When subagent spawning is available, ModelTier adds a short routing guide to the assistant's
+system context. It lists usable tier selectors and configured subagent defaults for the current
+project. To use an agent's `modelTier`, omit `model` when spawning it. To override that default for
+a new subagent, pass a listed `modeltier/<tier>` selector as `model`. A concrete `provider/model`
+still bypasses tier routing. The guide doesn't change the current session or persist in its history.
 
 ## Fallback
 
@@ -198,6 +207,53 @@ On OpenCode 2.1.4, the TUI smoke test verifies tier rows, session switching, and
 session. The acceptance suite verifies descendant totals through the sidebar RPC after real child
 routing against a local fake provider. On 2.3.2, an installed copy was checked for the heading and
 `No routing yet` only.
+
+## /modeltier configuration
+
+Run `/modeltier` (or **Manage ModelTier configuration** in the command palette) for a
+read-only review of project and global tier files, effective pools, agent assignments, and
+available models. If slash completion is open, Enter accepts the command and a second Enter runs it.
+
+Add a plain-language request to initialize, repair, or update the setup, for example:
+
+```text
+/modeltier Initialize a standard tier for this project and suggest suitable available models
+/modeltier Assign reviewer to standard in this project
+/modeltier Remove the global cheap tier
+```
+
+The selected concrete model interprets the request using a summary of the current setup.
+It has no write tools. The plugin validates the proposed change and shows the exact diff,
+including the scope and provider changes. Use `/modeltier apply <preview-id>` in the same
+view to approve it, or `/modeltier cancel <preview-id>` to discard it. Previews expire after
+five minutes and cannot be reused. If config inputs or the model catalog changed, request
+a new preview. Run `/reload` after applying, then start a new session to use the new config.
+
+Bare review works without a model. For natural-language requests, select an available
+concrete model rather than a `ModelTier` entry. Syntactically invalid config, duplicate tier
+files, and unsafe file paths must be resolved manually. The command does not edit provider
+settings, credentials, or existing session bindings.
+
+## /modeltier-stats dashboard
+
+`/modeltier-stats` (slash command or command palette) opens a read-only page in the TUI.
+
+- Per configured tier and model, "Times selected" = `selection` plus `fallback` records in
+  `modeltier.log`. Zero rows are shown. Models present in the log but not in the current tier
+  config appear in an "Unconfigured" section.
+- Scope starts at all projects. `g` toggles the current project. Project scope counts only sessions
+  the host still knows in this project directory; other logged sessions are excluded and the page
+  says how many.
+- Keys: `g` scope, `r` refresh, `q` / `esc` close.
+- A missing log shows "Nothing recorded yet"; an existing log with no routing records shows zero
+  rows. A read failure or timeout shows "Dashboard unavailable", never zeros. More than 1024 logged sessions or tier/model pairs, or an oversized record, also
+  makes the page unavailable (no partial numbers).
+- Counts are selection counts from the log. They are not usage, failed or completed calls, or
+  billing, and only cover what the log still retains.
+- It never changes routing or the log.
+
+Validated on OpenCode 2.1.4 and 2.3.2 in the standalone TUI (tmux, fake provider) by
+`validation/gates/dashboard_page.py`.
 
 ## Security and trust
 

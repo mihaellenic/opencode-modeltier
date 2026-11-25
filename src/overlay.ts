@@ -276,6 +276,7 @@ export async function registerMarkers(
 // ---- agent overlay ----
 
 export type AgentOverlay = {
+  declaredTier(agentID: string): Promise<string | undefined>
   /**
    * Re-evaluate and reload. `reread: true` re-reads every known agent's declaration first;
    * `reread: false` only resolves agents not yet read and re-applies current tiers/markers.
@@ -355,6 +356,8 @@ export async function registerAgentOverlay(
   await chain
 
   return {
+    // The host can expose agents to a request before the lazy overlay refresh has read them.
+    declaredTier: async (id) => (decls.has(id) ? decls.get(id) : await o.readDecl(id))?.tier,
     refresh: (opts) =>
       serial(async () => {
         if (disposed) return

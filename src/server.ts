@@ -10,11 +10,15 @@ import {
   projectTierFile,
   type TierMap,
 } from "./config/tiers"
+import { createDashboardHandler } from "./dashboard-handler"
+import { ModelCountsRpc } from "./dashboard-rpc"
 import { createContextGuard, createPromptHook, createTitleGuard } from "./hooks/prompt"
 import { createRetryHook } from "./hooks/retry"
+import { routingGuidance } from "./hooks/routing-guidance"
 import { createSessionSerial } from "./hooks/serial"
 import { createReservations, wrapSubagent } from "./hooks/subagent"
 import { createLogger, defaultLogPath } from "./log"
+import { registerManagement } from "./management/server"
 import { MARKER_PROVIDER, type ModelRef, modelString } from "./marker"
 import { type AgentOverlay, registerAgentOverlay, registerMarkers } from "./overlay"
 import { rngFromEnv } from "./policy/select"
@@ -163,7 +167,8 @@ async function setup(ctx: Plugin.Context): Promise<() => Promise<void>> {
     }
 
     let overlay: AgentOverlay | undefined
-    const markers = await registerMarkers(ctx, await loadCurrentTiers(), {
+    let configuredTiers = await loadCurrentTiers()
+    const markers = await registerMarkers(ctx, configuredTiers, {
       logger,
       onChange: async () => {
         await refreshCatalog()
@@ -218,7 +223,31 @@ async function setup(ctx: Plugin.Context): Promise<() => Promise<void>> {
     for (const reg of [
       await ctx.session.hook("prompt", (e) => promptHook(e as never)),
       await ctx.session.hook("retry", (e) => retryHook(e as never)),
-      await ctx.session.hook("context", (e) => guard(e as never)),
+      await ctx.session.hook("context", (e) => {
+        guard(e as never)
+        const tiers = configuredTiers
+        if (!e.tools || !Object.hasOwn(e.tools, "subagent") || Object.keys(tiers).length === 0)
+          return
+        // Guidance is advisory and must not block an otherwise valid model request.
+        return Promise.all([ctx.model.list(), ctx.agent.list().catch(() => undefined)])
+          .then(async ([models, agents]) => {
+            const current = overlay
+            const defaults = await Promise.all(
+              (agents?.data ?? [])
+                .filter((a) => !a.hidden && (a.mode === "subagent" || a.mode === "all"))
+                .map(async ({ id }) => ({ id, tier: await current?.declaredTier(id) })),
+            )
+            if (tiers !== configuredTiers || current !== overlay) return
+            const text = routingGuidance({
+              tiers,
+              markers: markers.index(),
+              models: models.data,
+              defaults,
+            })
+            if (text !== undefined) e.system.push({ type: "text", text })
+          })
+          .catch(() => {})
+      }),
       // Every other path that sends a request on the session model must also refuse a marker.
       await ctx.session.hook("compaction", (e) => guard(e as never)),
       await ctx.session.hook("generate", (e) => guard(e as never)),
@@ -282,6 +311,7 @@ async function setup(ctx: Plugin.Context): Promise<() => Promise<void>> {
         return
       }
       overlay = next
+      configuredTiers = options.tiers
       lastSig = applied
       await previous?.dispose()
     }
@@ -402,6 +432,55 @@ async function setup(ctx: Plugin.Context): Promise<() => Promise<void>> {
       })()
     }
 
+    // Read-only dashboard counts (model dimension). Same non-awaited, dispose-safe registration;
+    // a failure here never touches routing.
+    {
+      const dashboard = createDashboardHandler({
+        logPath: defaultLogPath(env, home),
+        directory: ctx.location.directory,
+        getSession: (sessionID, signal) => ctx.session.get({ sessionID }, { signal }),
+        loadConfig: () => loadTierConfig({ globalDir, projectDir }),
+      })
+      let dashboardClosed = false
+      let dashboardReg: { dispose: () => Promise<void> | void } | undefined
+      const releaseDashboard = (reg: { dispose: () => Promise<void> | void }) => {
+        try {
+          void Promise.resolve(reg.dispose()).catch(() => {})
+        } catch {}
+      }
+      disposers.push(() => {
+        dashboardClosed = true
+        if (dashboardReg) releaseDashboard(dashboardReg)
+      })
+      void (async () => {
+        try {
+          const reg = await ctx.rpc.register(ModelCountsRpc, {
+            counts: async (input, { error, signal }) =>
+              (await dashboard(input, signal)) ??
+              error("counts_unavailable", "Dashboard counts unavailable", {}),
+          })
+          if (dashboardClosed) releaseDashboard(reg)
+          else dashboardReg = reg
+        } catch (e) {
+          if (!dashboardClosed)
+            logger("warn", "dashboard_rpc_failed", { message: (e as Error).message })
+        }
+      })()
+    }
+
+    {
+      let registration: Awaited<ReturnType<typeof registerManagement>> | undefined
+      disposers.push(() => registration?.dispose())
+      void (async () => {
+        try {
+          const pending = await registerManagement(ctx, { globalDir, projectDir })
+          if (disposed) await pending.dispose()
+          else registration = pending
+        } catch (e) {
+          if (!disposed) logger("warn", "management_rpc_failed", { message: (e as Error).message })
+        }
+      })()
+    }
     return dispose
   } catch (e) {
     logger("error", "plugin_setup_failed", { message: (e as Error).message })

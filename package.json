@@ -8,6 +8,14 @@
     "model-tier",
     "fallback"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mihaellenic/opencode-modeltier.git"
+  },
+  "homepage": "https://github.com/mihaellenic/opencode-modeltier#readme",
+  "bugs": {
+    "url": "https://github.com/mihaellenic/opencode-modeltier/issues"
+  },
   "license": "MIT",
   "author": "Mihael Lenic",
   "type": "module",
@@ -41,15 +49,25 @@
     "yaml": "^2.9.1"
   },
   "peerDependencies": {
-    "@opencode/plugin": "^2"
+    "@opencode/plugin": "^2",
+    "@opentui/solid": "^0.8.0",
+    "solid-js": "^1.9.17"
+  },
+  "peerDependenciesMeta": {
+    "@opentui/solid": {
+      "optional": true
+    },
+    "solid-js": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.3",
     "@opencode/client": "2.1.4",
     "@opencode/plugin": "2.1.4",
-    "@opentui/solid": "0.6.8",
+    "@opentui/solid": "0.8.0",
     "@types/bun": "^1.4.4",
-    "solid-js": "1.9.15",
+    "solid-js": "1.9.17",
     "typescript": "5.7.3"
   }
 }

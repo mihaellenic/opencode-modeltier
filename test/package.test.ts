@@ -37,6 +37,12 @@ describe("package manifest", () => {
     expect(manifest.engines).toBeUndefined()
   })
 
+  test("marks the host-provided tui peers optional, but not the plugin", () => {
+    expect(manifest.peerDependenciesMeta["@opentui/solid"]).toEqual({ optional: true })
+    expect(manifest.peerDependenciesMeta["solid-js"]).toEqual({ optional: true })
+    expect(manifest.peerDependenciesMeta["@opencode/plugin"]).toBeUndefined()
+  })
+
   test("publishes publicly", () => {
     expect(manifest.publishConfig.access).toBe("public")
   })
@@ -47,8 +53,13 @@ describe("package manifest", () => {
     }
   })
 
-  test("does not declare an unverified repository (publish asserts it before releasing)", () => {
-    expect(manifest.repository).toBeUndefined()
+  test("declares the verified repository, homepage and issue tracker", () => {
+    expect(manifest.repository).toEqual({
+      type: "git",
+      url: "git+https://github.com/mihaellenic/opencode-modeltier.git",
+    })
+    expect(manifest.homepage).toBe("https://github.com/mihaellenic/opencode-modeltier#readme")
+    expect(manifest.bugs.url).toBe("https://github.com/mihaellenic/opencode-modeltier/issues")
   })
 
   test("builds server and tui bundles into a fresh outdir; the server default export is the plugin, re-exported by server.js", async () => {

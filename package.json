@@ -1,6 +1,6 @@
 {
   "name": "opencode-modeltier",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Model tiers with random fallback for OpenCode V2.",
   "keywords": [
     "opencode",

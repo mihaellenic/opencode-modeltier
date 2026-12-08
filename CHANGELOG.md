@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.1.0](https://github.com/mihaellenic/opencode-modeltier/compare/v1.0.0...v1.1.0) (2026-12-08)
+
+
+### Features
+
+* support #&lt;effort&gt; in tier entries and stop switching models mid-session ([ec5a4eb](https://github.com/mihaellenic/opencode-modeltier/commit/ec5a4eb641b6e86001ef8149bcf547f69ae0b590))
+* support #&lt;effort&gt; in tier entries and stop switching models mid-session ([bbc0574](https://github.com/mihaellenic/opencode-modeltier/commit/bbc05742a8a7aec2fbb7f33b199b12af4573cce8))
+
+
+### Bug Fixes
+
+* route agents that set model to modeltier/&lt;tier&gt; ([b3027c3](https://github.com/mihaellenic/opencode-modeltier/commit/b3027c3da5dd7ed516c16e042d290daa16ee72b5))
+* route agents that set model to modeltier/&lt;tier&gt; ([5a73c6c](https://github.com/mihaellenic/opencode-modeltier/commit/5a73c6c1f7c26cc7efefa6e39c4cef84458470a1))
+
 ## 1.0.0 (2026-12-08)
 
 

@@ -206,3 +206,15 @@ test("an invalid lower layer fails closed", async () => {
   expect(r.decl).toBeUndefined()
   expect(r.logs).toContain("warn")
 })
+
+test("a modeltier/<tier> model declares the tier; an explicit modelTier wins", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "mt-agents-"))
+  const projectDir = join(dir, ".opencode")
+  mkdirSync(join(projectDir, "agents"), { recursive: true })
+  const decl = (front: string) => {
+    writeFileSync(join(projectDir, "agents", "a.md"), `---\n${front}\n---\n`)
+    return readAgentDecl({ agentID: "a", projectDir, globalDir: join(dir, "g"), logger: () => {} })
+  }
+  expect(await decl("model: modeltier/cheap")).toEqual({ tier: "cheap", model: "modeltier/cheap" })
+  expect((await decl("model: modeltier/cheap\nmodelTier: standard"))?.tier).toBe("standard")
+})

@@ -123,7 +123,7 @@ describe("documentation", () => {
       "override your global tiers",
       "sent to another provider",
       "never rotated",
-      "have not run on GitHub yet",
+      "have run on GitHub",
       "Debian 12",
     ]) {
       expect(text).toContain(needle)

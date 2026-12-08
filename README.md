@@ -10,10 +10,8 @@ untried model in the same pool. It never crosses tiers and never silently reroll
 It has a server plugin and a TUI entry that adds a read-only [ModelTier sidebar block](#sidebar).
 It patches nothing in OpenCode and uses only the public plugin and TUI APIs.
 
-> **Status: pre-release (0.0.0).** The package has not been published, and its GitHub Actions
-> workflows (CI, release) have not run on GitHub yet. Read
-> [Known limitations](#known-limitations) and [Supported OpenCode versions](#supported-opencode-versions)
-> before relying on it.
+> Read [Known limitations](#known-limitations) and
+> [Supported OpenCode versions](#supported-opencode-versions) before relying on it.
 
 ## Install
 
@@ -28,9 +26,10 @@ opencode plugin add opencode-modeltier
 on `@opencode/plugin`. The TUI entry adds no runtime dependency; OpenCode supplies the TUI runtime.
 
 What has been verified: the built server bundle loaded as a directory plugin (`plugins: ["/path/to/dir"]`
-whose `package.json` exports `./server`) against real OpenCode hosts. Resolving the bare package
-name from the npm registry could not be checked because nothing has been published yet. The TUI
-entry loads and renders in an installed copy on OpenCode 2.3.2; see [Sidebar](#sidebar).
+whose `package.json` exports `./server`) against real OpenCode hosts. The packed tarball passes the
+acceptance suite against the pinned OpenCode 2.1.4 host. Installing from the registry with
+`opencode plugin add opencode-modeltier` has not been verified end to end yet. The TUI entry loads
+and renders in an installed copy on OpenCode 2.3.2; see [Sidebar](#sidebar).
 
 ### Local install
 
@@ -278,7 +277,7 @@ Read this before enabling the plugin.
 
 | Version | Status |
 | --- | --- |
-| 2.1.4 | Pinned, validated host. The end-to-end suite (26 cases against a loopback fake provider, no network and no paid calls) passed on exactly this version in a Linux container (Debian 12 bookworm, aarch64, Node 24, Bun 1.4.4, host installed from the pinned lock) and was run on macOS during development. The GitHub Actions workflows that repeat this on `ubuntu-latest` are written but have not run on GitHub yet, so there is no CI evidence so far. |
+| 2.1.4 | Pinned, validated host. The end-to-end suite (26 cases against a loopback fake provider, no network and no paid calls) passed on exactly this version in a Linux container (Debian 12 bookworm, aarch64, Node 24, Bun 1.4.4, host installed from the pinned lock) and was run on macOS during development. The GitHub Actions workflows that repeat this on `ubuntu-latest` have run on GitHub: the CI suite and the end-to-end suite against the packed 1.0.0 release tarball both passed. |
 | 2.2.0 | Observed locally with the same suite. Not a substitute for 2.1.4 and not run in CI. |
 | Other 2.x | Supported by intent (`@opencode/plugin` `^2`, no `engines` cap), untested. |
 

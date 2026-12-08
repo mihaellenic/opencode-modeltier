@@ -1,7 +1,7 @@
 import type { AgentDecl } from "../config/agents"
 import type { TierMap } from "../config/tiers"
 import type { Logger } from "../log"
-import { type ModelRef, parseModelString } from "../marker"
+import { type ModelRef, parseModelString, sameModel } from "../marker"
 import { dedupe, pickRandom, type Rng, resolvePrecedence } from "../policy/select"
 
 /**
@@ -131,11 +131,14 @@ export function createReservations(
     // child model different from the chosen one means it is not the spawn this entry belongs to.
     if (all.length === 1) {
       const only = queued[0]
-      if (only && (model === undefined || only.r.model === undefined || only.r.model === model)) {
+      if (
+        only &&
+        (model === undefined || only.r.model === undefined || sameModel(only.r.model, model))
+      ) {
         entry = only
       }
     } else if (model !== undefined) {
-      const mine = queued.filter((e) => e.r.model === model)
+      const mine = queued.filter((e) => e.r.model !== undefined && sameModel(e.r.model, model))
       const first = mine[0]
       if (first && mine.every((e) => samePool(e.r, first.r))) entry = first
     }

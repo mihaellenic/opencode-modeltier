@@ -1,4 +1,12 @@
-import { looksReserved, type MarkerIndex, type ModelRef, modelString, parseMarker } from "./marker"
+import {
+  baseModel,
+  entryString,
+  looksReserved,
+  type MarkerIndex,
+  type ModelRef,
+  modelString,
+  parseMarker,
+} from "./marker"
 
 export type Binding =
   | {
@@ -155,15 +163,15 @@ export function decidePrompt(i: {
     sm !== undefined &&
     i.binding?.mode === "tier" &&
     i.binding.pending &&
-    modelString(sm) === i.binding.pending.from &&
-    modelString(sm) !== i.binding.current
+    modelString(sm) === baseModel(i.binding.pending.from) &&
+    modelString(sm) !== baseModel(i.binding.current)
   ) {
     return { action: "restore", model: i.binding.current }
   }
   const matchesBinding =
     sm !== undefined &&
     i.binding !== undefined &&
-    modelString(sm) === (i.binding.mode === "tier" ? i.binding.current : i.binding.model)
+    modelString(sm) === baseModel(i.binding.mode === "tier" ? i.binding.current : i.binding.model)
   if (sm && looksReserved(sm) && !matchesBinding) {
     // Unverified reserved-looking model outside the live index: never persist it as concrete.
     if (i.binding?.mode === "tier") return { action: "restore", model: i.binding.current }
@@ -177,13 +185,14 @@ export function decidePrompt(i: {
   if (!i.binding) {
     if (i.managed) return lost
     return i.sessionModel
-      ? { action: "adopt", model: modelString(i.sessionModel) }
+      ? { action: "adopt", model: entryString(i.sessionModel) }
       : { action: "keep" }
   }
   if (!i.sessionModel) return { action: "keep" }
+  // Changing only the variant by hand is not a model change.
   const model = modelString(i.sessionModel)
   const expected = i.binding.mode === "tier" ? i.binding.current : i.binding.model
-  return model === expected
+  return model === baseModel(expected)
     ? { action: "keep" }
-    : { action: "fix", model, reason: "manual-override" }
+    : { action: "fix", model: entryString(i.sessionModel), reason: "manual-override" }
 }

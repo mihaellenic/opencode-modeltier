@@ -1,6 +1,6 @@
 import type { Binding, BindingStore } from "../binding"
 import type { Logger } from "../log"
-import { type ModelRef, modelString, parseModelString } from "../marker"
+import { baseModel, type ModelRef, modelString, parseModelString } from "../marker"
 import { isQualifyingFailure } from "../policy/classify"
 import { dedupe, nextUntried, type Rng } from "../policy/select"
 import { createSessionSerial, type SessionSerial } from "./serial"
@@ -82,7 +82,10 @@ export function createRetryHook(d: RetryDeps): (event: RetryEvent) => Promise<vo
     if (!isQualifyingFailure(event.error)) return
 
     const failed = asModel(event.model)
-    const failedStr = failed ? modelString(failed) : binding.current
+    const failedStr =
+      failed && modelString(failed) !== baseModel(binding.current)
+        ? modelString(failed)
+        : binding.current
     const pool = dedupe(binding.pool)
     if (!pool.includes(failedStr)) return
 

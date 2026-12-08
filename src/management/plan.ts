@@ -333,7 +333,7 @@ export function createPlanner(
             Object.hasOwn(beforePools, name) ? (beforePools[name] ?? []) : [],
           )
           const after = providers(Object.hasOwn(afterPools, name) ? (afterPools[name] ?? []) : [])
-          return `${name} providers: ${before.join(", ") || "none"} → ${after.join(", ") || "none"}.${after.length > 1 ? " Fallback can send session history across these providers." : ""}`
+          return `${name} providers: ${before.join(", ") || "none"} → ${after.join(", ") || "none"}.${after.length > 1 ? " Sessions can go to any of these providers." : ""}`
         }),
         `Targets: ${changes.map(({ path }) => basename(path)).join(", ")}.`,
       ],

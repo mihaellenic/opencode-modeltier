@@ -19,7 +19,7 @@ import { createSessionSerial } from "./hooks/serial"
 import { createReservations, wrapSubagent } from "./hooks/subagent"
 import { createLogger, defaultLogPath } from "./log"
 import { registerManagement } from "./management/server"
-import { MARKER_PROVIDER, type ModelRef, modelString } from "./marker"
+import { catalogEntries, MARKER_PROVIDER, type ModelRef, modelString } from "./marker"
 import { type AgentOverlay, registerAgentOverlay, registerMarkers } from "./overlay"
 import { rngFromEnv } from "./policy/select"
 import { createRouteCounts } from "./route-counts"
@@ -32,6 +32,8 @@ type Disposer = () => Promise<void> | void
 const MAX_REAPPLY = 20
 const REAPPLY_WINDOW_MS = 10_000
 const LISTENER_STOP_MS = 1_000
+// Disabled for now: a session never changes model after its initial pick.
+const FALLBACK_ENABLED: boolean = false
 
 async function setup(ctx: Plugin.Context): Promise<() => Promise<void>> {
   const env = process.env
@@ -142,7 +144,7 @@ async function setup(ctx: Plugin.Context): Promise<() => Promise<void>> {
         for (const m of res?.data ?? []) {
           if ((m as { enabled?: boolean }).enabled === false) continue
           if (String(m.providerID) === MARKER_PROVIDER) continue
-          next.add(`${String(m.providerID)}/${String(m.id)}`)
+          for (const entry of catalogEntries(m)) next.add(entry)
         }
       } catch (e) {
         failure = e as Error
@@ -222,7 +224,7 @@ async function setup(ctx: Plugin.Context): Promise<() => Promise<void>> {
     const titleGuard = createTitleGuard(guard, "New session")
     for (const reg of [
       await ctx.session.hook("prompt", (e) => promptHook(e as never)),
-      await ctx.session.hook("retry", (e) => retryHook(e as never)),
+      ...(FALLBACK_ENABLED ? [await ctx.session.hook("retry", (e) => retryHook(e as never))] : []),
       await ctx.session.hook("context", (e) => {
         guard(e as never)
         const tiers = configuredTiers

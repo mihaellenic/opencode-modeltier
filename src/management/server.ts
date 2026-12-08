@@ -1,4 +1,5 @@
 import type { Plugin } from "@opencode/plugin"
+import { catalogEntries } from "../marker"
 import { createManagementCommand } from "./command"
 import { createManagementContext, type Locations } from "./context"
 import { createPlanner } from "./plan"
@@ -12,7 +13,7 @@ export function registerManagement(ctx: Plugin.Context, dirs: Locations) {
     listModels: async () =>
       (await ctx.model.list()).data
         .filter(({ enabled }) => enabled !== false)
-        .map(({ providerID, id }) => `${providerID}/${id}`),
+        .flatMap(catalogEntries),
   }
   const execute = createManagementCommand({
     load: createManagementContext(deps),

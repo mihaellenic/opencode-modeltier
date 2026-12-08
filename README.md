@@ -17,16 +17,13 @@ It patches nothing in OpenCode and uses only the public plugin and TUI APIs.
 
 ## Install
 
-Add the plugin to your OpenCode configuration. OpenCode V2 reads plugins from the `plugins` array:
+Requires OpenCode V2.
 
-```jsonc
-// opencode.jsonc (global or project)
-{
-  "plugins": ["opencode-modeltier"]
-}
+```sh
+opencode plugin add opencode-modeltier
 ```
 
-The package exposes two entry points: `opencode-modeltier/server` (the plugin) and
+`plugin add` registers the package's two entry points: `opencode-modeltier/server` (the plugin) and
 `opencode-modeltier/tui` (the sidebar block, see [Sidebar](#sidebar)). It has a `^2` peer dependency
 on `@opencode/plugin`. The TUI entry adds no runtime dependency; OpenCode supplies the TUI runtime.
 

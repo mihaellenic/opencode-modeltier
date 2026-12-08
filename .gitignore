@@ -3,3 +3,4 @@ dist
 .superpowers
 validation/results/*/tmp
 __pycache__/
+.sdlc/

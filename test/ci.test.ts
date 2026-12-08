@@ -18,12 +18,15 @@ const root = fileURLToPath(new URL("..", import.meta.url))
 const read = (path: string): string => readFileSync(`${root}${path}`, "utf8")
 
 type Step = {
+  id?: string
+  if?: string
   uses?: string
   run?: string
   env?: Record<string, string>
   with?: Record<string, unknown>
 }
 type Job = {
+  if?: string
   steps: Step[]
   "timeout-minutes"?: number
   "runs-on"?: string
@@ -193,7 +196,8 @@ describe("CI workflows run the fake-provider e2e on the exact host", () => {
     expect(publish?.needs).toContain("verify-release")
     expect(publish?.needs).toContain("e2e-release")
     expect(publish?.permissions).toEqual({ "id-token": "write" })
-    expect(publish?.environment).toBe("npm-publish")
+    // matches the sibling plugins: OIDC trusted publishing bound to this workflow, no environment
+    expect(publish?.environment).toBeUndefined()
     const pUses = publish?.steps.map((s) => s.uses ?? "") ?? []
     expect(pUses.some((u) => u.startsWith("actions/checkout@"))).toBe(false)
     expect(pUses).not.toContain("./.github/actions/e2e-host")
@@ -315,19 +319,33 @@ describe("CI workflows run the fake-provider e2e on the exact host", () => {
       checkout: RELEASE,
     }
 
-    test("checks out release-please's sha, before building or packing", () => {
-      expect(verify?.steps[0]?.with?.ref).toBe("${{ needs.release-please.outputs.sha }}")
+    test("checks out the resolved release commit, before building or packing", () => {
+      const resolve = verify?.steps.find((s) => s.id === "release")
+      const checkout = verify?.steps.find((s) => s.uses?.startsWith("actions/checkout@"))
+      // On push the sha is release-please's output; on dispatch the supplied tag is resolved to a
+      // commit through the API. Either way the bind check below re-reads the tag and refuses a
+      // moved one, so the checkout ref is never taken on trust from the ref alone.
+      expect(resolve?.env?.RELEASE_SHA).toBe("${{ needs.release-please.outputs.sha }}")
+      expect(resolve?.env?.RELEASE_TAG).toBe("${{ needs.release-please.outputs.tag_name }}")
+      expect(resolve?.env?.DISPATCH_TAG).toBe("${{ inputs.tag }}")
+      expect(resolve?.run).toContain('if [ "$EVENT_NAME" = "workflow_dispatch" ]')
+      expect(checkout?.with?.ref).toBe("${{ steps.release.outputs.sha }}")
       expect(release.jobs["release-please"]).toBeDefined()
       expect(releaseText).toContain("sha: ${{ steps.release.outputs.sha }}")
       const idx = verify?.steps.findIndex((s) => s.run?.includes("TRIGGER_SHA")) ?? -1
+      const checkoutIdx =
+        verify?.steps.findIndex((s) => s.uses?.startsWith("actions/checkout@")) ?? -1
       const first = verify?.steps.findIndex((s) => s.run?.includes("bun install")) ?? -1
-      expect(idx).toBeGreaterThan(0)
+      expect(checkoutIdx).toBeGreaterThan(-1)
+      expect(idx).toBeGreaterThan(checkoutIdx)
       expect(idx).toBeLessThan(first)
       expect(step?.env?.TRIGGER_SHA).toBe("${{ github.sha }}")
     })
 
     test("checks out full history so ancestry can be validated", () => {
-      expect(verify?.steps[0]?.with?.["fetch-depth"]).toBe(0)
+      const checkout = verify?.steps.find((s) => s.uses?.startsWith("actions/checkout@"))
+      expect(checkout?.with?.["fetch-depth"]).toBe(0)
+      expect(checkout?.with?.["persist-credentials"]).toBe(false)
       expect(step?.run).toContain("git/ref/tags/")
     })
 
@@ -444,6 +462,46 @@ describe("CI workflows run the fake-provider e2e on the exact host", () => {
       ])
         expect(assertRun({ ...base, repository: { url } }).code).toBe(0)
     })
+  })
+
+  test("dispatch recovery requires a GitHub Release and a version not behind the registry", () => {
+    const verify = release.jobs["verify-release"]
+    const steps = verify?.steps.filter((s) => s.run !== undefined) ?? []
+    const gate = steps.find(
+      (s) => s.if?.includes("workflow_dispatch") && s.run?.includes("releases/tags/"),
+    )
+    expect(gate).toBeDefined()
+    expect(gate?.env?.GH_TOKEN).toBe("${{ github.token }}")
+    expect(gate?.env?.TAG_NAME).toBe("${{ steps.release.outputs.tag }}")
+    expect(gate?.run).toContain("npm view opencode-modeltier versions --json")
+    expect(gate?.run).toContain("E404")
+    expect(gate?.run).toContain("cmp(target, highest) < 0")
+    // the tag and its version reach the script through env, never interpolated into the run block
+    expect(gate?.run).not.toContain("${{")
+  })
+
+  test("publish skips only identical bytes and fails when the registry lookup errors", () => {
+    const step = release.jobs.publish?.steps.find((s) => s.run?.includes("npm publish"))
+    expect(step?.run).toContain("dist.integrity")
+    expect(step?.run).toContain('openssl dgst -sha512 -binary "$TARBALL"')
+    expect(step?.run).toContain("sha512-")
+    expect(step?.run).toContain("E404")
+    expect(step?.run).toContain("already published, identical bytes")
+    const at = (needle: string) => step?.run?.indexOf(needle) ?? -1
+    expect(at("dist.integrity")).toBeGreaterThan(-1)
+    expect(at("dist.integrity")).toBeLessThan(at('npm publish "$TARBALL"'))
+    expect(at("publish refused: ")).toBeLessThan(at('npm publish "$TARBALL"'))
+  })
+
+  test("e2e-release and publish only run from main, like release-please", () => {
+    expect(release.jobs["release-please"]?.if).toBe("github.event_name == 'push'")
+    for (const name of ["e2e-release", "publish"]) {
+      const cond = release.jobs[name]?.if ?? ""
+      expect(cond).toContain("!cancelled()")
+      expect(cond).toContain("github.ref == 'refs/heads/main'")
+      expect(cond).toContain("needs.verify-release.result == 'success'")
+    }
+    expect(release.jobs.publish?.if).toContain("needs.e2e-release.result == 'success'")
   })
 
   test("the gate job keeps a timeout so a hung host cannot stall release PR validation", () => {

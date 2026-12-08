@@ -2,16 +2,27 @@ name: Release
 on:
   push:
     branches: [main]
+  # Manual recovery path: re-run verify -> e2e -> publish for a tag whose first publish failed,
+  # without re-running release-please. Only allowed from main (guarded in verify-release).
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to recover, for example v0.2.0
+        required: true
+        type: string
 
 permissions:
   contents: read
 
+# GitHub keeps one pending run per group: a second release run displaces the first pending one, so
+# a displaced release must be recovered by dispatching its tag (workflow_dispatch, input `tag`).
 concurrency:
   group: release
   cancel-in-progress: false
 
 jobs:
   release-please:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -81,7 +92,7 @@ jobs:
   # `e2e-release` job, which cannot write to this job's artifact.
   verify-release:
     needs: release-please
-    if: needs.release-please.outputs.release_created == 'true'
+    if: ${{ !cancelled() && ((github.event_name == 'push' && needs.release-please.outputs.release_created == 'true') || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -90,10 +101,97 @@ jobs:
       tarball: ${{ steps.pack.outputs.tarball }}
       sha256: ${{ steps.pack.outputs.sha256 }}
       sha: ${{ steps.sha.outputs.sha }}
+      tag: ${{ steps.release.outputs.tag }}
     steps:
+      - name: Require workflow_dispatch from the main branch
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          test "$GITHUB_REF" = "refs/heads/main" \
+            || { echo "release recovery must be dispatched from refs/heads/main, got $GITHUB_REF" >&2; exit 1; }
+      # release-please supplies the tag and its commit on push. On workflow_dispatch it is skipped,
+      # so resolve the supplied tag through the API to the commit it points at and use that commit
+      # as the release sha. The bind check below still re-reads the tag and refuses a moved tag.
+      - name: Resolve the release tag and commit
+        id: release
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          DISPATCH_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ needs.release-please.outputs.tag_name }}
+          RELEASE_SHA: ${{ needs.release-please.outputs.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            tag="$DISPATCH_TAG"
+            [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "unexpected tag name: ${tag:-<empty>}" >&2; exit 1; }
+            read -r tag_type tag_sha < <(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq '.object.type + " " + .object.sha')
+            if [ "$tag_type" = "tag" ]; then
+              read -r tag_type tag_sha < <(gh api "repos/$GITHUB_REPOSITORY/git/tags/$tag_sha" --jq '.object.type + " " + .object.sha')
+            fi
+            if [ "$tag_type" != "commit" ]; then
+              echo "release refused: tag $tag points at $tag_type, not a commit" >&2
+              exit 1
+            fi
+            sha="$tag_sha"
+          else
+            tag="$RELEASE_TAG"
+            sha="$RELEASE_SHA"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      # A recovery dispatch must never release an out-of-order or hand-made tag: release-please
+      # creates the GitHub Release, and a tag older than the newest published version would let an
+      # old artifact be pushed over a newer one. Registry E404 means nothing is published yet.
+      - name: Require a GitHub Release and no newer published version
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ steps.release.outputs.tag }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG_NAME" >/dev/null \
+            || { echo "release refused: no GitHub Release for $TAG_NAME" >&2; exit 1; }
+          version="${TAG_NAME#v}"
+          stderr="$(mktemp)"
+          if published="$(npm view opencode-modeltier versions --json 2>"$stderr")"; then
+            :
+          elif grep -q 'E404' "$stderr"; then
+            published='[]'
+          else
+            echo "npm view opencode-modeltier versions failed: $(cat "$stderr")" >&2
+            exit 1
+          fi
+          TAG_VERSION="$version" PUBLISHED_VERSIONS="$published" node -e '
+            const parse = (v) => {
+              const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(String(v).replace(/^v/, ""))
+              return m && m.slice(1).map(Number)
+            }
+            const cmp = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]
+            const target = parse(process.env.TAG_VERSION)
+            if (!target) {
+              console.error("release refused: bad version " + process.env.TAG_VERSION)
+              process.exit(1)
+            }
+            let versions
+            try {
+              versions = JSON.parse(process.env.PUBLISHED_VERSIONS || "[]")
+            } catch {
+              console.error("release refused: could not parse npm versions output")
+              process.exit(1)
+            }
+            if (!Array.isArray(versions)) versions = [versions]
+            let highest = null
+            for (const v of versions) {
+              const p = parse(v)
+              if (p && (!highest || cmp(p, highest) > 0)) highest = p
+            }
+            if (highest && cmp(target, highest) < 0) {
+              console.error("release refused: " + process.env.TAG_VERSION +
+                " is lower than the highest published " + highest.join("."))
+              process.exit(1)
+            }
+          '
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
-          ref: ${{ needs.release-please.outputs.sha }}
+          ref: ${{ steps.release.outputs.sha }}
           fetch-depth: 0
           persist-credentials: false
       # release-please's `sha` output is the commit the release was tagged at. With queued pushes the
@@ -105,8 +203,8 @@ jobs:
       - name: Bind the release tag to the release commit
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
-          RELEASE_SHA: ${{ needs.release-please.outputs.sha }}
+          TAG_NAME: ${{ steps.release.outputs.tag }}
+          RELEASE_SHA: ${{ steps.release.outputs.sha }}
           TRIGGER_SHA: ${{ github.sha }}
         run: |
           test -n "$TAG_NAME" && test -n "$RELEASE_SHA" || { echo "missing tag or release sha" >&2; exit 1; }
@@ -158,6 +256,7 @@ jobs:
   # published tarball (publish downloads its own copy and re-verifies the digest).
   e2e-release:
     needs: [release-please, verify-release]
+    if: ${{ !cancelled() && needs.verify-release.result == 'success' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -199,12 +298,12 @@ jobs:
 
   # Minimal protected job: no checkout, no dependency install, no repository code. It only
   # re-checks the digest and package identity of the tarball and publishes it with OIDC.
-  # Protect the `npm-publish` environment (required reviewers) and bind the npm trusted
-  # publisher to this workflow file and environment.
+  # The npm trusted publisher is bound to this workflow file (no environment), matching the
+  # sibling plugin repositories.
   publish:
     needs: [release-please, verify-release, e2e-release]
+    if: ${{ !cancelled() && needs.verify-release.result == 'success' && needs.e2e-release.result == 'success' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
-    environment: npm-publish
     permissions:
       id-token: write
     steps:
@@ -230,7 +329,7 @@ jobs:
       - name: Assert tarball identity and repository
         env:
           TARBALL: ${{ runner.temp }}/release/${{ needs.verify-release.outputs.tarball }}
-          TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
+          TAG_NAME: ${{ needs.verify-release.outputs.tag }}
         run: |
           tar -xOf "$TARBALL" package/package.json | node -e '
             const pkg = JSON.parse(require("fs").readFileSync(0, "utf8"))
@@ -248,4 +347,24 @@ jobs:
       - name: Publish the verified tarball
         env:
           TARBALL: ${{ runner.temp }}/release/${{ needs.verify-release.outputs.tarball }}
-        run: npm publish "$TARBALL" --access public
+          TAG_NAME: ${{ needs.verify-release.outputs.tag }}
+        run: |
+          version="${TAG_NAME#v}"
+          stderr="$(mktemp)"
+          # E404 means this version is not on the registry yet, so publish. Any other npm view
+          # failure is a registry problem and must fail the run, never be read as "not published".
+          if published="$(npm view "opencode-modeltier@$version" dist.integrity 2>"$stderr")"; then
+            if [ -n "$published" ]; then
+              actual="sha512-$(openssl dgst -sha512 -binary "$TARBALL" | base64 | tr -d '\n')"
+              if [ "$actual" = "$published" ]; then
+                echo "opencode-modeltier@$version already published, identical bytes; nothing to do"
+                exit 0
+              fi
+              echo "publish refused: opencode-modeltier@$version has integrity $published, tarball is $actual" >&2
+              exit 1
+            fi
+          elif ! grep -q 'E404' "$stderr"; then
+            echo "npm view opencode-modeltier@$version failed: $(cat "$stderr")" >&2
+            exit 1
+          fi
+          npm publish "$TARBALL" --access public

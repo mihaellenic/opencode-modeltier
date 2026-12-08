@@ -58,10 +58,10 @@ is a local run on 2.1.4 in a Linux container (Debian 12, aarch64, Node 24, Bun 1
   the e2e on the release branch and the separate `report-release-pr` job (only `statuses: write`,
   no checkout, no repository code) posts the `release-pr-quality` commit status.
 - Publishing is split. `verify-release` (read-only, no `id-token`) checks, builds, runs the e2e
-  and packs the tarball, uploading it with its sha256. `publish` has only `id-token: write`, runs
-  in the `npm-publish` environment, does no checkout and no install, re-checks the digest, asserts
-  the package name, that the version equals the tag and that `repository.url` is
-  `https://github.com/$GITHUB_REPOSITORY`, then publishes that exact tarball.
+  and packs the tarball, uploading it with its sha256. `publish` has only `id-token: write`, does
+  no checkout and no install, re-checks the digest, asserts the package name, that the version
+  equals the tag and that `repository.url` is `https://github.com/$GITHUB_REPOSITORY`, then
+  publishes that exact tarball.
 
 ### Before the first release (maintainer checklist)
 
@@ -75,7 +75,7 @@ is a local run on 2.1.4 in a Linux container (Debian 12, aarch64, Node 24, Bun 1
   to merge the release PR after `release-pr-quality` is green (ruleset bypass list), or give
   release-please a PAT/GitHub App token via the action's `token` input (adds a secret, not done
   here) so ordinary checks run on release PRs.
-- Create the `npm-publish` environment with required reviewers and configure npm trusted
-  publishing for the package against `release.yml` and that environment.
+- Configure the npm trusted publisher for the package against repo
+  `mihaellenic/opencode-modeltier`, workflow `release.yml`, environment field left blank.
 - Verify all of the above on GitHub; none of it has run there.
 - `CHANGELOG.md` is managed by release-please. Do not edit it by hand.

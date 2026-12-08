@@ -34,10 +34,36 @@ MODELTIER_E2E_HOST_VERSION=2.2.0 bun run test:e2e   # uses `opencode` from PATH
 
 `MODELTIER_E2E_OPENCODE` selects the binary, `MODELTIER_E2E_TMP` the (absolute) scratch root.
 
-## CI and releases
+## Local install
 
-None of the workflows below has run on GitHub yet; they are untested there. The only e2e evidence
-is a local run on 2.1.4 in a Linux container (Debian 12, aarch64, Node 24, Bun 1.4.4).
+Installs a built copy outside the repo. The bundles need no `node_modules`.
+
+```sh
+bun install
+D=~/.config/opencode/local-plugins/opencode-modeltier
+MODELTIER_BUILD_OUTDIR="$D/dist" bun run build
+cp package.json server.js tui.js LICENSE "$D/"
+ln -sfn "$D" ~/.config/opencode/plugins/modeltier
+```
+
+Restart OpenCode. A `plugins` entry in `opencode.jsonc` loads only the server half, so no sidebar;
+do not use both. To update, rerun the build and restart.
+
+## Manual testing
+
+```sh
+scripts/dev-opencode.sh                 # throwaway scratch project
+scripts/dev-opencode.sh ~/code/my-app   # existing project
+scripts/dev-opencode.sh --doctor        # preflight only
+MODELTIER_DEV_MODELS=provider/model-a,provider/model-b scripts/dev-opencode.sh  # replaces `standard`
+```
+
+It runs a standalone OpenCode with isolated config and state, and prints the fixture tiers, agents
+and log path. **It uses your real credentials and session database, so prompts can cost money.**
+Test fallback and exhaustion with the fake provider instead (`bun test test/retry-hook.test.ts`,
+`bun run test:e2e`).
+
+## CI and releases
 
 - All third-party actions are pinned to commit SHAs (the tag is in a trailing comment) and Bun to
   `1.4.4`. Update them deliberately; verify a SHA with
@@ -63,19 +89,4 @@ is a local run on 2.1.4 in a Linux container (Debian 12, aarch64, Node 24, Bun 1
   equals the tag and that `repository.url` is `https://github.com/$GITHUB_REPOSITORY`, then
   publishes that exact tarball.
 
-### Before the first release (maintainer checklist)
-
-- `package.json` has no `repository` field because no repository URL has been decided. Add the
-  real one before publishing; the `publish` job refuses to publish until it matches the repository
-  the workflow runs in (npm trusted publishing and provenance need it as well).
-- Branch protection on `main`: require `quality` and `e2e`. Do **not** require `release-pr-quality`
-  (it only exists on release PRs, so ordinary PRs would wait forever). Because release PRs
-  created with `GITHUB_TOKEN` never get `quality`/`e2e`, requiring them also blocks the release
-  PR. Resolve it one of two ways: let a maintainer or the repository admin role bypass the rule
-  to merge the release PR after `release-pr-quality` is green (ruleset bypass list), or give
-  release-please a PAT/GitHub App token via the action's `token` input (adds a secret, not done
-  here) so ordinary checks run on release PRs.
-- Configure the npm trusted publisher for the package against repo
-  `mihaellenic/opencode-modeltier`, workflow `release.yml`, environment field left blank.
-- Verify all of the above on GitHub; none of it has run there.
 - `CHANGELOG.md` is managed by release-please. Do not edit it by hand.

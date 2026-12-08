@@ -130,6 +130,11 @@ export function review(snapshot: ManagementContext): string {
     "Agent assignments:",
     ...snapshot.agents.map(({ id, tier, invalid, model, declaredTiers }) => {
       if (invalid) return `  ${id}: invalid declaration`
+      if (tier === undefined && model?.startsWith("modeltier/")) {
+        const name = model.slice("modeltier/".length)
+        const missing = tiers.get(name)?.models.length ? "" : " (undefined or empty)"
+        return `  ${id} → ${name} [model: ${model}]${missing}`
+      }
       if (tier === undefined) return `  ${id}: native resolution${model ? ` (${model})` : ""}`
       const usable = tiers.get(tier)?.models.length
       const declarations = declaredTiers.map(({ scope, name }) => `${scope}: ${name}`).join(", ")

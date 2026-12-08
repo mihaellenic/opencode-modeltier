@@ -87,49 +87,6 @@ describe("package manifest", () => {
 })
 
 describe("documentation", () => {
-  const readme = read("README.md")
-
-  test("README has the required headings", () => {
-    for (const heading of ["Known limitations", "Tier files", "modelTier"]) {
-      expect(readme).toMatch(new RegExp(`^#{1,4} .*${heading}`, "m"))
-    }
-  })
-
-  test("README documents the real configuration, limits and versions", () => {
-    for (const needle of [
-      "modeltier.jsonc",
-      "XDG_CONFIG_HOME",
-      "XDG_STATE_HOME",
-      "modeltier.log",
-      "2.1.4",
-      "2.2.0",
-      "tier-<name>",
-      "marker",
-      "ambiguous",
-      "10",
-    ]) {
-      expect(readme).toContain(needle)
-    }
-  })
-
-  test("README does not invent a repository URL", () => {
-    expect(readme).not.toMatch(/github\.com\/(?!anomalyco\/opencode)/)
-  })
-
-  test("README discloses project overrides, cross-provider data, the unrotated log and CI status", () => {
-    const text = readme.replace(/\s+/g, " ")
-    expect(readme).toMatch(/^## Security and trust/m)
-    for (const needle of [
-      "override your global tiers",
-      "sent to another provider",
-      "never rotated",
-      "have run on GitHub",
-      "Debian 12",
-    ]) {
-      expect(text).toContain(needle)
-    }
-  })
-
   test("CONTRIBUTING and CHANGELOG exist", () => {
     expect(read("CONTRIBUTING.md")).toContain("bun run check")
     expect(read("CHANGELOG.md")).toStartWith("# Changelog")

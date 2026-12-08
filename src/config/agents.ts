@@ -3,6 +3,7 @@ import { dirname, join } from "node:path"
 import { type ParseError, parse as parseJsonc, printParseErrorCode } from "jsonc-parser"
 import { parse as parseYaml } from "yaml"
 import type { Logger } from "../log"
+import { MARKER_PROVIDER, parseModelString } from "../marker"
 
 export type AgentDecl = { tier?: string; model?: string }
 
@@ -155,5 +156,9 @@ export async function inspectAgentDecl(o: AgentLookup & { read?: typeof readIfEx
 }
 
 export async function readAgentDecl(o: AgentLookup): Promise<AgentDecl | undefined> {
-  return (await inspectAgentDecl(o)).decl
+  const { decl } = await inspectAgentDecl(o)
+  // `model: modeltier/<tier>` declares the tier, same as `modelTier`, which wins if both are set.
+  const ref = decl?.model ? parseModelString(decl.model) : undefined
+  if (decl?.tier || ref?.providerID !== MARKER_PROVIDER) return decl
+  return { ...decl, tier: ref.id }
 }

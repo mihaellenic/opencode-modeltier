@@ -396,6 +396,20 @@ describe("ModelTier acceptance (real host, fake provider)", () => {
     expect(POOL).toContain(seen[0] as string)
   })
 
+  test("(e2) `model: modeltier/<tier>` on an agent routes like modelTier", async () => {
+    const { fake, ws } = await fixture({
+      agents: [agent("selector", "mode: primary\nmodel: modeltier/standard")],
+    })
+    expect((await ws.run({ prompt: "selector", agent: "selector" })).code).toBe(0)
+    const seen = models(turn(fake, "selector"))
+    expect(seen).toHaveLength(1)
+    expect(POOL).toContain(seen[0] as string)
+    expect(selections(ws)[0]).toMatchObject({ agentID: "selector", tier: "standard" })
+    // the same selector given at invocation
+    expect((await ws.run({ prompt: "invoked", model: "modeltier/standard" })).code).toBe(0)
+    expect(POOL).toContain(models(turn(fake, "invoked"))[0] as string)
+  })
+
   test("(f) a 429 falls back to another untried member within the same turn", async () => {
     const { fake, ws } = await fixture({ seed: seedFor(3, 0) })
     const failed = new Set<string>()

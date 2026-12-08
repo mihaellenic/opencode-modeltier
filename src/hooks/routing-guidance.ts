@@ -1,8 +1,8 @@
 import type { TierMap } from "../config/tiers"
-import { MARKER_PROVIDER, type MarkerIndex, type ModelRef, modelString } from "../marker"
+import { catalogEntries, MARKER_PROVIDER, type MarkerIndex, type ModelRef } from "../marker"
 
 type AgentDefault = { id: string; tier: string | undefined }
-type Model = ModelRef & { enabled?: boolean }
+type Model = ModelRef & { enabled?: boolean; variants?: readonly { id: string }[] }
 
 // Project-controlled names go into system context. Only display short, single-token identifiers.
 const identifier = /^[a-zA-Z0-9][a-zA-Z0-9._/-]{0,95}$/
@@ -21,7 +21,7 @@ export function routingGuidance(o: {
   models: readonly Model[]
   defaults: readonly AgentDefault[]
 }): string | undefined {
-  const enabled = new Set(o.models.filter((m) => m.enabled !== false).map(modelString))
+  const enabled = new Set(o.models.filter((m) => m.enabled !== false).flatMap(catalogEntries))
   const routedTiers = new Set(
     Object.entries(o.tiers)
       .filter(
@@ -44,7 +44,7 @@ export function routingGuidance(o: {
 
   return [
     "ModelTier: routing new subagents",
-    "ModelTier lets a new subagent use a pool of models instead of a single fixed model. It picks a model from the selected tier and can fall back to another model in that same tier.",
+    "ModelTier lets a new subagent use a pool of models instead of a single fixed model. It picks a model from the selected tier once, when the subagent starts.",
     "When spawning a subagent, choose a permitted agent that fits the task. Leave `model` unset to use its configured default.",
     selectors.length > 0
       ? "If the task or user calls for a different tier, set `model` to a `modeltier/<tier>` selector from the list below. Don’t guess tier names."

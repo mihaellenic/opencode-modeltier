@@ -1,10 +1,10 @@
 # opencode-modeltier
 
-Model tiers with random same-tier fallback for OpenCode V2.
+Model tiers for OpenCode V2.
 
-Define a pool of models once, then use `modeltier/<tier>` wherever you would name a model. Each
-session gets a random model from the pool and keeps it. If that model fails, the session switches to
-another one in the same tier.
+Define a pool of models once, then use `modeltier/<tier>` wherever you would name a model.
+
+**New model dropped? Change one line, not every agent.** Add it to a tier and everything using that tier can pick it up from the next session.
 
 ![A session routed through the standard tier, with the ModelTier sidebar block](docs/images/sidebar.png)
 
@@ -29,10 +29,7 @@ Project: `.opencode/modeltier.jsonc`.
 ```
 
 - Entries are `provider/model`, from providers you have configured.
-- A project tier replaces the global tier of the same name. An invalid project file disables all
-  tiers.
-- `.json` works too, but not both at one location.
-- Changes apply to new sessions only.
+- A project tier replaces the global tier of the same name.
 
 ## Use a tier
 
@@ -62,20 +59,13 @@ subagent, and in the model picker:
 
 ![ModelTier provider in the model picker](docs/images/picker.png)
 
-A concrete model chosen by hand ends tier management for that session.
+## When a model is picked
 
-### modelTier
+Once, at the start of a session: a random model from the tier. The session keeps it for every
+following turn, even if the model fails or you edit the tier. It changes only if you pick another one.
 
-`modelTier: standard` in an agent definition is an alternative. It wins over `model`, and if the tier
-is undefined or empty the agent falls back to its normal model.
-
-## Fallback
-
-Triggered by rate limits, server errors, unavailable models, connection failures and auth errors. Not
-by malformed requests, context overflow, cancellation or tool errors.
-
-The session switches to a random untried model in its tier and retries, keeping completed output. It
-never leaves the tier. If every model fails, the turn errors and names what was tried.
+Each subagent is its own session, so it gets its own pick. In the TUI, `/new` keeps the previous
+model; select the tier again for a new pick.
 
 ## Commands
 
@@ -93,6 +83,23 @@ refreshes, `q` closes.
 ![/modeltier-stats dashboard](docs/images/stats.png)
 
 Screenshots use a local fake provider.
+
+## FAQ
+
+### Can I set the reasoning effort?
+
+**Yes, per model.** Add `#<effort>` to any entry and tune each one separately:
+`"openai/gpt-6.1-terra#high"`.
+
+### Can I create my own tiers?
+
+**Absolutely. As many as you like, named however you like.** `cheap`, `deep-thinker`,
+`friday-afternoon`: define the pool, then use `modeltier/<tier-name>` anywhere you would name a model.
+
+### Can the agent pick the tier itself?
+
+**Yes, the right muscle for every task.** Just ask, for example "use a cheap subagent to find every
+TODO in `src/`". The agent already knows your tiers, so there is nothing to configure.
 
 ## License
 

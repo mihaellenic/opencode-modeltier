@@ -15,10 +15,16 @@ export const safeId = (value: unknown): value is string =>
 export const safeRef = (value: unknown): value is string =>
   typeof value === "string" && value.length <= 256 && value.split("/").every(safeId)
 
-export const realModel = (value: unknown): value is string =>
-  safeRef(value) && value.includes("/") && !value.startsWith("modeltier/")
+const safeEntry = (value: unknown): value is string => {
+  if (typeof value !== "string") return false
+  const [base, variant, ...rest] = value.split("#")
+  return rest.length === 0 && safeRef(base) && (variant === undefined || safeId(variant))
+}
 
-const displayId = (value: string) => (safeRef(value) ? value : "(unsupported identifier)")
+export const realModel = (value: unknown): value is string =>
+  safeEntry(value) && value.includes("/") && !value.startsWith("modeltier/")
+
+const displayId = (value: string) => (safeEntry(value) ? value : "(unsupported identifier)")
 
 export function createManagementContext(
   d: Locations & {

@@ -272,7 +272,6 @@ describe("server plugin", () => {
       "generate",
       "model.request",
       "prompt",
-      "retry",
       "title",
     ])
     const names = h.regs.map((r) => r.name)

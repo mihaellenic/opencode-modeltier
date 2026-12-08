@@ -107,7 +107,7 @@ test("global edits touch only global files and describe the current project's ov
     })
     expect(text).toContain("Project overrides global tier old")
     expect(text).toContain("old providers: q → p, q")
-    expect(text).toContain("Fallback can send session history")
+    expect(text).toContain("Sessions can go to any of these providers")
     const local = await readFile(f.tierFile, "utf8")
     expect((await previews.apply("owner", id)).written).toEqual([file])
     expect(JSON.parse(await readFile(file, "utf8"))).toEqual({

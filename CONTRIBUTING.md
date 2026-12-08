@@ -60,8 +60,7 @@ MODELTIER_DEV_MODELS=provider/model-a,provider/model-b scripts/dev-opencode.sh  
 
 It runs a standalone OpenCode with isolated config and state, and prints the fixture tiers, agents
 and log path. **It uses your real credentials and session database, so prompts can cost money.**
-Test fallback and exhaustion with the fake provider instead (`bun test test/retry-hook.test.ts`,
-`bun run test:e2e`).
+Fallback is disabled (`FALLBACK_ENABLED` in `src/server.ts`).
 
 ## CI and releases
 

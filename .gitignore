@@ -4,3 +4,4 @@ dist
 validation/results/*/tmp
 __pycache__/
 .sdlc/
+docs/superpowers/

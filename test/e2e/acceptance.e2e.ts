@@ -410,7 +410,36 @@ describe("ModelTier acceptance (real host, fake provider)", () => {
     expect(POOL).toContain(models(turn(fake, "invoked"))[0] as string)
   })
 
-  test("(f) a 429 falls back to another untried member within the same turn", async () => {
+  test("(f0) a 429 never changes the session's model", async () => {
+    const { fake, ws } = await fixture({ seed: seedFor(3, 0) })
+    let n = 0
+    fake.intercept = (r) => (r.lastUser === "sticky" && n++ < 1 ? "429" : undefined)
+    expect((await ws.run({ prompt: "sticky", agent: "tiered" })).code).toBe(0)
+    expect(models(turn(fake, "sticky"))).toEqual(["m-b", "m-b"])
+  })
+
+  test("(f1) a #variant entry sends that effort, in a primary session and a subagent", async () => {
+    const { fake, ws } = await fixture({ tiers: { tiers: { standard: ["fake/m-b#high"] } } })
+    fake.toolCalls.SPAWN = [
+      {
+        name: "subagent",
+        arguments: { agent: "worker", description: "d", prompt: "CHILD-V", background: false },
+      },
+    ]
+    expect((await ws.run({ prompt: "primary", agent: "tiered" })).code).toBe(0)
+    expect((await ws.run({ prompt: "SPAWN", agent: "build" })).code).toBe(0)
+    const child = fake.requests.filter((q) => q.lastUser.includes("CHILD-V"))
+    for (const seen of [turn(fake, "primary"), child]) {
+      expect(seen.map((q) => [q.model, q.effort])).toEqual([["m-b", "high"]])
+    }
+    expect(selections(ws).map((s) => [s.model, s.source])).toEqual([
+      ["fake/m-b#high", "marker"],
+      ["fake/m-b#high", "reservation"],
+    ])
+  })
+
+  // Fallback is disabled (FALLBACK_ENABLED in src/server.ts); re-enable these with it.
+  test.skip("(f) a 429 falls back to another untried member within the same turn", async () => {
     const { fake, ws } = await fixture({ seed: seedFor(3, 0) })
     const failed = new Set<string>()
     fake.intercept = (r) => {
@@ -428,7 +457,7 @@ describe("ModelTier acceptance (real host, fake provider)", () => {
     expect(r.stdout).toContain(`FAKE_OK from ${seen[1]}`)
   })
 
-  test("(f2) two consecutive failures still never repeat a member", async () => {
+  test.skip("(f2) two consecutive failures still never repeat a member", async () => {
     const { fake, ws } = await fixture({ seed: seedFor(3, 1) })
     let n = 0
     fake.intercept = (r) => (r.lastUser === "twice" && n++ < 2 ? "429" : undefined)
@@ -438,7 +467,7 @@ describe("ModelTier acceptance (real host, fake provider)", () => {
     expect(new Set(seen).size).toBe(3)
   })
 
-  test("(g) every member failing exhausts the tier: non-zero exit, names tier and models, no outside request", async () => {
+  test.skip("(g) every member failing exhausts the tier: non-zero exit, names tier and models, no outside request", async () => {
     const { fake, ws } = await fixture({ seed: 5 })
     for (const m of POOL) fake.behavior[m] = "429"
     const r = await ws.run({ prompt: "doomed", agent: "tiered" })
@@ -760,24 +789,21 @@ describe("subagent model precedence (real host)", () => {
     const env = await fixture({ seed: seedFor(3, 0) })
     const { fake, ws } = env
     const token = "TOKEN-MARKER"
-    fake.intercept = (r) => (r.model === "m-b" && r.lastUser.endsWith(token) ? "429" : undefined)
     spawnOne(fake, "SPAWN-MARKER", { agent: "thrifty", prompt: token, model: "modeltier/standard" })
 
     const result = await ws.run({ prompt: "SPAWN-MARKER", agent: "build" })
     expect(result.code).toBe(0)
     const seen = childRequests(fake, token)
-    expect(seen).toHaveLength(2)
-    expect(seen[0]).toBe("m-b")
-    expect(POOL.slice(1)).toContain(seen[1] as string)
+    expect(seen).toEqual(["m-b"])
     const parent = await parentOf(ws)
     const kids = await children(ws, parent)
     expect(kids).toHaveLength(1)
     const [kid] = kids
     // An explicit model skips the spawn reservation; the first child prompt resolves the marker.
     env.expectedUnreservedMarkerChild = kid.id
-    expect(await sessionModel(ws, kid.id)).toBe(`fake/${seen[1]}`)
+    expect(await sessionModel(ws, kid.id)).toBe("fake/m-b")
     const facts = await childFacts(ws, parent)
-    expect(facts[token]?.answered).toContain(seen[1] as string)
+    expect(facts[token]?.answered).toContain("m-b")
     const picks = selections(ws)
     expect(picks).toHaveLength(1)
     expect(picks[0]).toMatchObject({

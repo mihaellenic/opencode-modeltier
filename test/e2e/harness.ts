@@ -436,7 +436,12 @@ async function buildWorkspace(
         env: ["FAKE_API_KEY"],
         package: "@opencode/ai/providers/openai-compatible",
         settings: { baseURL: `${o.fakeUrl}/v1` },
-        models: Object.fromEntries(o.models.map((m) => [m, { name: m }])),
+        models: Object.fromEntries(
+          o.models.map((m) => [
+            m,
+            { name: m, variants: [{ id: "high", body: { reasoning_effort: "high" } }] },
+          ]),
+        ),
       },
     },
     plugins: [pluginDir],

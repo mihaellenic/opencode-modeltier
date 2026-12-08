@@ -1,12 +1,11 @@
 {
   "name": "opencode-modeltier",
   "version": "1.0.0",
-  "description": "Model tiers with random fallback for OpenCode V2.",
+  "description": "Model tiers for OpenCode V2.",
   "keywords": [
     "opencode",
     "opencode-plugin",
-    "model-tier",
-    "fallback"
+    "model-tier"
   ],
   "repository": {
     "type": "git",

@@ -205,7 +205,11 @@ export default Plugin.define({
           void untrack(poll)
         })
 
-        const heading = text("ModelTier · current session")
+        const heading = jsx("box", {
+          flexDirection: "row",
+          gap: 1,
+          children: [text("ModelTier", "base", 0), text("· current session", "muted")],
+        })
         return jsx("box", {
           flexDirection: "column",
           get children() {

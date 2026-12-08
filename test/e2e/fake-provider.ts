@@ -3,7 +3,12 @@
 
 export type Behavior = "ok" | "429" | "404" | "500"
 export type ToolCall = { name: string; arguments: Record<string, unknown> | string; id?: string }
-export type RecordedRequest = { model: string; lastUser: string; messages: unknown[] }
+export type RecordedRequest = {
+  model: string
+  lastUser: string
+  messages: unknown[]
+  effort?: unknown
+}
 
 export type FakeProvider = {
   url: string
@@ -61,7 +66,8 @@ export async function startFakeProvider(): Promise<FakeProvider> {
       const messages = Array.isArray(body.messages) ? body.messages : []
       const last = messages[messages.length - 1] as { role?: string } | undefined
       const lastUser = last?.role === "user" ? messageText(last) : ""
-      state.requests.push({ model: body.model, lastUser, messages })
+      const effort = (body as { reasoning_effort?: unknown }).reasoning_effort
+      state.requests.push({ model: body.model, lastUser, messages, effort })
       const id = ++sequence
 
       const behavior =

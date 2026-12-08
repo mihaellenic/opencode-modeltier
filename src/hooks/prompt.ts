@@ -2,6 +2,7 @@ import { type Binding, type BindingStore, decidePrompt } from "../binding"
 import type { TierMap } from "../config/tiers"
 import type { Logger } from "../log"
 import {
+  baseModel,
   looksReserved,
   type MarkerIndex,
   type ModelRef,
@@ -58,7 +59,11 @@ const asModel = (v: unknown): ModelRef | undefined => {
   if (typeof v !== "object" || v === null) return undefined
   const m = v as Record<string, unknown>
   return typeof m.providerID === "string" && typeof m.id === "string" && m.providerID && m.id
-    ? { providerID: m.providerID, id: m.id }
+    ? {
+        providerID: m.providerID,
+        id: m.id,
+        ...(typeof m.variant === "string" && m.variant ? { variant: m.variant } : {}),
+      }
     : undefined
 }
 
@@ -194,7 +199,10 @@ export function createPromptHook(
         let claim = claimFor(false, decision.model)
         // The child's actual model must belong to the reservation pool; otherwise (a swap or
         // override) the reservation does not describe this child: give it back, adopt as fixed.
-        if (claim && !claim.reservation.pool.includes(decision.model)) {
+        const member = [decision.model, baseModel(decision.model)].find((m) =>
+          claim?.reservation.pool.includes(m),
+        )
+        if (claim && member === undefined) {
           d.logger("warn", "reservation_model_outside_pool", {
             sessionID,
             tier: claim.reservation.tier,
@@ -210,7 +218,7 @@ export function createPromptHook(
               mode: "tier",
               tier: claim.reservation.tier,
               pool: dedupe(claim.reservation.pool),
-              current: decision.model,
+              current: member ?? decision.model,
               tried: [],
               createdAt: now,
               updatedAt: now,
@@ -234,7 +242,7 @@ export function createPromptHook(
           logSelection(
             "reservation",
             claim.reservation.tier,
-            decision.model,
+            member ?? decision.model,
             dedupe(claim.reservation.pool),
           )
         }
